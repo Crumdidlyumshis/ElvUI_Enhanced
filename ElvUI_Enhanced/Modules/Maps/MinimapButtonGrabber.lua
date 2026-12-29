@@ -1,7 +1,7 @@
 local E, L, V, P, G = unpack(ElvUI)
 local MBG = E:NewModule("Enhanced_MinimapButtonGrabber", "AceHook-3.0", "AceTimer-3.0")
 
-local pairs, ipairs = pairs, ipairs
+local pairs, ipairs, pcall = pairs, ipairs, pcall
 local select = select
 local unpack = unpack
 local ceil = math.ceil
@@ -131,8 +131,11 @@ end
 
 function MBG:GrabMinimapButtons()
 	for _, frame in ipairs(self.minimapFrames) do
-		for i = 1, frame:GetNumChildren() do
-			local object = select(i, frame:GetChildren())
+		-- GetChildren errors with a stack overflow when there are too many, ie: Questie icons
+		local children = {pcall(frame.GetChildren, frame)}
+
+		for i = 2, children[1] and #children or 0 do
+			local object = children[i]
 
 			if object and object:IsObjectType("Button") then
 				self:SkinMinimapButton(object)
