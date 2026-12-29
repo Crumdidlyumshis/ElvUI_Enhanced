@@ -13,7 +13,6 @@ local forceUpdate = false
 local displayString = ""
 
 local curMin, curMax
-local lastPanel
 
 local function OnUpdate(self, t)
 	if not updateTargetRange then return end
@@ -34,8 +33,6 @@ local function OnUpdate(self, t)
 		self.text:SetText("")
 	end
 	forceUpdate = false
-
-	lastPanel = self
 end
 
 local function OnEvent(self)
@@ -48,13 +45,8 @@ local function OnEvent(self)
 	end
 end
 
-local function ValueColorUpdate(hex)
+local function ApplySettings(self, hex)
 	displayString = join("", "%s: ", hex, "%d|r - ", hex, "%d|r")
-
-	if lastPanel ~= nil then
-		OnEvent(lastPanel)
-	end
 end
-E.valueColorUpdateFuncs[ValueColorUpdate] = true
 
-DT:RegisterDatatext("Target Range", {"PLAYER_TARGET_CHANGED"}, OnEvent, OnUpdate, nil, nil, nil, EE:ColorizeSettingName(L["Target Range"]))
+DT:RegisterDatatext("Target Range", L["Enhanced"], {"PLAYER_TARGET_CHANGED"}, OnEvent, OnUpdate, nil, nil, nil, EE:ColorizeSettingName(L["Target Range"]), nil, ApplySettings)
