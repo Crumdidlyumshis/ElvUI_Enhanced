@@ -162,6 +162,9 @@ L["Hidden"] = "隱藏"
 L["Party"] = "隊伍"
 L["PvP"] = true
 L["Raid"] = "團隊"
+L["Color quests by difficulty and progress in the Quest Tracker."] = true
+L["Colorize Quests"] = true
+L["Display quest levels at Quest Tracker."] = true
 
 --
 L["Drag"] = true

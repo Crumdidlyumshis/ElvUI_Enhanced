@@ -171,6 +171,9 @@ L["City (Resting)"] = "城市 (休息)"
 L["PvP"] = true
 L["Party"] = "小队"
 L["Raid"] = "团队"
+L["Color quests by difficulty and progress in the Quest Tracker."] = true
+L["Colorize Quests"] = true
+L["Display quest levels at Quest Tracker."] = true
 
 --
 L["Drag"] = "拖动"

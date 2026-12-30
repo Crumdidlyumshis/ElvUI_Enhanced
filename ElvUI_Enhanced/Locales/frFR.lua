@@ -162,6 +162,9 @@ L["City (Resting)"] = "Ville (repos)"
 L["PvP"] = "PvP"
 L["Party"] = "Groupe"
 L["Raid"] = "Raid"
+L["Color quests by difficulty and progress in the Quest Tracker."] = true
+L["Colorize Quests"] = true
+L["Display quest levels at Quest Tracker."] = true
 
 --
 L["Drag"] = true
