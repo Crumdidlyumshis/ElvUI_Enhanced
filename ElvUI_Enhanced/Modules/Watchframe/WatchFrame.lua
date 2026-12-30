@@ -197,30 +197,39 @@ local function RestoreQuestColors()
 	WF:UpdateWatchFrame()
 end
 
+local function ResetLineColors()
+	for _, link in ipairs(WATCHFRAME_LINKBUTTONS or {}) do
+		if link.lines and link.startLine and link.lastLine then
+			for i = link.startLine, link.lastLine do
+				local line = link.lines[i]
+				if line and line.text then
+					if i == link.startLine then
+						line.text:SetTextColor(0.75, 0.61, 0)
+					else
+						line.text:SetTextColor(0.8, 0.8, 0.8)
+					end
+				end
+			end
+		end
+	end
+end
+
 function WF:QuestLevelToggle()
-	if WF.db.level or WF:IsHooked('WatchFrame_Update') then
+	if WF.db.level or WF.db.color then
 		if not WF:IsHooked('WatchFrame_Update') then
 			WF:SecureHook('WatchFrame_Update', 'UpdateWatchFrame')
 		end
-	elseif not WF.db.level and not WF.db.color then
-		if WF:IsHooked('WatchFrame_Update') then
-			WF:Unhook('WatchFrame_Update')
-		end
+	elseif WF:IsHooked('WatchFrame_Update') then
+		WF:Unhook('WatchFrame_Update')
 	end
 	WatchFrame_Update()
 end
 
 function WF:QuestColorToggle()
-	if WF.db.color or WF:IsHooked('WatchFrame_Update') then
-		if not WF:IsHooked('WatchFrame_Update') then
-			WF:SecureHook('WatchFrame_Update', 'UpdateWatchFrame')
-		end
-	elseif not WF.db.color and not WF.db.level then
-		if WF:IsHooked('WatchFrame_Update') then
-			WF:Unhook('WatchFrame_Update')
-		end
+	if not WF.db.color then
+		ResetLineColors()
 	end
-	WatchFrame_Update()
+	WF:QuestLevelToggle()
 end
 
 function WF:Initialize()
