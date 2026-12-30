@@ -162,6 +162,9 @@ L["City (Resting)"] = true
 L["PvP"] = true
 L["Party"] = true
 L["Raid"] = true
+L["Color quests by difficulty and progress in the Quest Tracker."] = "Colorir as missões por dificuldade e progresso no Rastreador de Missões."
+L["Colorize Quests"] = "Colorir Missões"
+L["Display quest levels at Quest Tracker."] = "Mostrar o nível das missões no Rastreador de Missões."
 
 --
 L["Drag"] = true

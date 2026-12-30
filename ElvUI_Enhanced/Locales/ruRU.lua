@@ -162,6 +162,9 @@ L["Hidden"] = "Скрыть"
 L["Party"] = "Группа"
 L["PvP"] = "PvP"
 L["Raid"] = "Рейд"
+L["Color quests by difficulty and progress in the Quest Tracker."] = "Окрашивать задания в списке отслеживания в зависимости от сложности и прогресса."
+L["Colorize Quests"] = "Окрашивать задания"
+L["Display quest levels at Quest Tracker."] = "Отображать уровни заданий в списке отслеживания заданий."
 
 --
 L["Drag"] = "Перетащить"

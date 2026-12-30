@@ -162,6 +162,9 @@ L["Hidden"] = "Versteckt"
 L["Party"] = "Gruppe"
 L["PvP"] = "PvP"
 L["Raid"] = "Schlachtzug"
+L["Color quests by difficulty and progress in the Quest Tracker."] = true
+L["Colorize Quests"] = true
+L["Display quest levels at Quest Tracker."] = true
 
 --
 L["Drag"] = true
