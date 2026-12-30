@@ -978,7 +978,7 @@ function module:PaperDollFrame_UpdateStatCategory(categoryFrame)
 	local categoryInfo = PAPERDOLL_STATCATEGORIES[category]
 
 	if category == "ITEM_LEVEL" then
-		if PersonalGearScore then
+		if GearScore_GetScore then
 			categoryFrame.NameText:SetText("Gear Score")
 		else
 			categoryFrame.NameText:SetText(L["Item Level"])
