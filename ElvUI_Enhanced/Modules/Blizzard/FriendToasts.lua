@@ -8,12 +8,13 @@ local FT = E:NewModule("Enhanced_FriendToasts", "AceEvent-3.0", "AceHook-3.0")
 
 local _G = _G
 local format, gsub, match, trim = string.format, string.gsub, string.match, string.trim
-local cos, min, pi = math.cos, math.min, math.pi
+local cos, max, min, pi = math.cos, math.max, math.min, math.pi
 local ipairs, pairs, tinsert, tremove, wipe = ipairs, pairs, table.insert, table.remove, wipe
 
 local LCG = E.Libs.CustomGlow
 
 local BNConnected = BNConnected
+local CreateFrame = CreateFrame
 local GetFriendInfo = GetFriendInfo
 local GetGuildRosterInfo = GetGuildRosterInfo
 local GetNumFriends = GetNumFriends
@@ -31,6 +32,7 @@ local CLASS_ICONS = [[Interface\Glues\CharacterCreate\UI-CharacterCreate-Classes
 local TOAST_ICONS = [[Interface\FriendsFrame\UI-Toast-ToastIcons]]
 local MAX_LINE_WIDTH = BN_TOAST_MAX_LINE_WIDTH or 196
 local PULSES, PULSE_TIME = 3, 1
+local SHINES, SHINE_TIME, SHINE_LENGTH, SHINE_SIZE = 2, 1.2, 110, 2
 local BORDER_KEY = "FriendToasts"
 
 local queue, classes, whispers = {}, {}, {}
@@ -100,29 +102,104 @@ local function PulseGlow(self, elapsed)
 	end
 end
 
+local function CreateGlow(toast)
+	local glow = toast:CreateShadow(6, true)
+	glow:SetScript("OnUpdate", PulseGlow)
+
+	return glow
+end
+
+-- the part of the shine which is on this side, brighter towards its head
+local function UpdateSide(side, head, first, length, color)
+	local from, to = max(head - SHINE_LENGTH, first), min(head, first + length)
+	if to <= from then
+		side:Hide()
+		return
+	end
+
+	local tail = head - SHINE_LENGTH
+	local dim, bright = (from - tail) / SHINE_LENGTH, (to - tail) / SHINE_LENGTH
+	local r, g, b = color.r, color.g, color.b
+
+	side:ClearAllPoints()
+	if side.vertical then -- the gradient starts at the bottom, the shine goes down
+		side:SetPoint(side.point, 0, first - from)
+		side:SetHeight(to - from)
+		side:SetGradientAlpha("VERTICAL", r, g, b, bright, r, g, b, dim)
+	else
+		side:SetPoint(side.point, from - first, 0)
+		side:SetWidth(to - from)
+		side:SetGradientAlpha("HORIZONTAL", r, g, b, dim, r, g, b, bright)
+	end
+	side:Show()
+end
+
+-- goes from the top left corner along both ways and meets in the bottom right one
+local function MoveShine(self, elapsed)
+	self.timer = self.timer + elapsed
+
+	local progress = self.timer / SHINE_TIME
+	if progress >= SHINES then
+		self:Hide()
+		return
+	end
+
+	local width, height = self:GetWidth(), self:GetHeight()
+	local head = (progress % 1) * (width + height + SHINE_LENGTH)
+	UpdateSide(self.top, head, 0, width, self.color)
+	UpdateSide(self.right, head, width, height, self.color)
+	UpdateSide(self.left, head, 0, height, self.color)
+	UpdateSide(self.bottom, head, height, width, self.color)
+end
+
+local function CreateShine(toast)
+	local shine = CreateFrame("Frame", nil, toast)
+	shine:SetAllPoints()
+	shine:SetFrameLevel(toast:GetFrameLevel() + 8)
+	shine:SetScript("OnUpdate", MoveShine)
+
+	for name, point in pairs({top = "TOPLEFT", left = "TOPLEFT", right = "TOPRIGHT", bottom = "BOTTOMLEFT"}) do
+		local side = shine:CreateTexture(nil, "OVERLAY")
+		side:SetTexture(E.media.blankTex)
+		side:SetBlendMode("ADD")
+		side:SetWidth(SHINE_SIZE)
+		side:SetHeight(SHINE_SIZE)
+		side.point = point
+		side.vertical = name == "left" or name == "right"
+		shine[name] = side
+	end
+
+	return shine
+end
+
 function FT:StopAnimation()
 	LCG.PixelGlow_Stop(_G.BNToastFrame, BORDER_KEY)
+	LCG.AutoCastGlow_Stop(_G.BNToastFrame, BORDER_KEY)
 
-	if self.Glow then
-		self.Glow:Hide()
-	end
+	if self.Glow then self.Glow:Hide() end
+	if self.Shine then self.Shine:Hide() end
 end
 
 function FT:StartAnimation()
 	self:StopAnimation()
 
+	local toast, color = _G.BNToastFrame, shown.color
 	local animation = E.db.enhanced.friendToasts.animation
-	local color = shown.color
-	if animation == "BORDER" then
-		LCG.PixelGlow_Start(_G.BNToastFrame, {color.r, color.g, color.b, 1}, 8, 0.25, nil, 2, 0, 0, false, BORDER_KEY)
-	elseif animation == "GLOW" then
-		local glow = self.Glow
-		if not glow then
-			glow = _G.BNToastFrame:CreateShadow(6, true)
-			glow:SetScript("OnUpdate", PulseGlow)
-			self.Glow = glow
-		end
+	if animation == "SHINE" or animation == "SHINEGLOW" then
+		self.Shine = self.Shine or CreateShine(toast)
+		self.Shine.timer, self.Shine.color = 0, color
+		MoveShine(self.Shine, 0)
+		self.Shine:Show()
+	elseif animation == "SPARKLES" then
+		LCG.AutoCastGlow_Start(toast, {color.r, color.g, color.b, 1}, 8, 0.2, 1.2, 0, 0, BORDER_KEY)
+	elseif animation == "BORDER" then
+		LCG.PixelGlow_Start(toast, {color.r, color.g, color.b, 1}, 8, 0.25, nil, 2, 0, 0, false, BORDER_KEY)
+	end
 
+	if animation == "GLOW" or animation == "SHINEGLOW" then
+		self.Glow = self.Glow or CreateGlow(toast)
+
+		local glow = self.Glow
 		glow.timer = 0
 		glow:SetAlpha(0)
 		glow:SetBackdropBorderColor(color.r, color.g, color.b, 1)
@@ -221,6 +298,14 @@ end
 
 function FT:Test()
 	self:AddToast({name = E.myname, online = true, level = E.mylevel, class = E.myclass, zone = GetRealZoneText(), test = true})
+end
+
+function FT:Preview() -- plays the chosen animation again
+	if shown and _G.BNToastFrame:IsShown() then
+		self:StartAnimation()
+	else
+		self:Test()
+	end
 end
 
 function FT:CHAT_MSG_SYSTEM(_, message)

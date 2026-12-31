@@ -394,3 +394,6 @@ L["Animation"] = true
 L["Plays when the alert appears, in the class color of the player."] = true
 L["Pulsing Glow"] = true
 L["Moving Border"] = true
+L["Border Shine"] = true
+L["Border Shine and Glow"] = true
+L["Sparkles"] = true

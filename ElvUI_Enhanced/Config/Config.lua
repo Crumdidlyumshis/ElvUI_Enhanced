@@ -361,7 +361,7 @@ local function FriendToastsOptions(page)
 	look.args.details = ACH:Toggle(L["Level and Zone"], nil, 1)
 	look.args.classIcon = ACH:Toggle(L["Class Icon"], nil, 2)
 	look.args.sound = ACH:Toggle(L["Sound"], nil, 3)
-	look.args.animation = ACH:Select(L["Animation"], L["Plays when the alert appears, in the class color of the player."], 4, {NONE = L["None"], GLOW = L["Pulsing Glow"], BORDER = L["Moving Border"]})
+	look.args.animation = ACH:Select(L["Animation"], L["Plays when the alert appears, in the class color of the player."], 4, {NONE = L["None"], SHINE = L["Border Shine"], SHINEGLOW = L["Border Shine and Glow"], GLOW = L["Pulsing Glow"], BORDER = L["Moving Border"], SPARKLES = L["Sparkles"]}, nil, nil, nil, function(_, value) E.db.enhanced.friendToasts.animation = value FT:Preview() end)
 	look.args.duration = ACH:Range(L["Duration"], nil, 5, {min = 1, max = 15, step = 0.5})
 
 	local chat = InlineGroup(L["Chat"], 5, nil, nil, disabled)
