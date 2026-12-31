@@ -1,38 +1,34 @@
 local E, L, V, P, G = unpack(ElvUI)
 local mod = E:GetModule("Enhanced_Blizzard")
-local LSM = LibStub("LibSharedMedia-3.0")
 
-local defaultSettings = {
-	width = 512,
-	height = 60,
-	font = "PT Sans Narrow",
-	fontSize = 15,
-	fontOutline = "NONE"
-}
-
-function mod:ErrorFrameSize(db)
-	db = db or E.db.enhanced.blizzard.errorFrame
+-- ElvUI sets the font and with it the size of the frame, so this has to come after it
+function mod:ErrorFrameSize()
+	local db = E.db.enhanced.blizzard.errorFrame
+	if not db.enable then return end
 
 	UIErrorsFrame:Size(db.width, db.height)
-	UIErrorsFrame:SetFont(LSM:Fetch("font", db.font), db.fontSize, db.fontOutline)
-
-	if not UIErrorsFrame.mover then
-		E:CreateMover(UIErrorsFrame, "UIErrorsFrameMover", L["Error Frame"], nil, nil, nil, "ALL,GENERAL", nil, "elvuiPlugins,enhanced,miscGroup,errorFrame")
-	end
 end
 
-function mod:CustomErrorFrameToggle()
+function mod:ErrorFrameToggle()
 	if E.db.enhanced.blizzard.errorFrame.enable then
+		if not self:IsHooked(E, "UpdateBlizzardFonts") then
+			self:SecureHook(E, "UpdateBlizzardFonts", "ErrorFrameSize")
+		end
+
 		self:ErrorFrameSize()
-		E:EnableMover(UIErrorsFrame.mover:GetName())
-	else
-		self:ErrorFrameSize(defaultSettings)
+
+		if not UIErrorsFrame.mover then
+			E:CreateMover(UIErrorsFrame, "UIErrorsFrameMover", L["Error Frame"], nil, nil, nil, "ALL,GENERAL", nil, "enhanced,blizzard,errorFrame")
+		else
+			E:EnableMover(UIErrorsFrame.mover:GetName())
+		end
+	elseif UIErrorsFrame.mover then
+		self:Unhook(E, "UpdateBlizzardFonts")
+		E:DisableMover(UIErrorsFrame.mover:GetName())
+
+		UIErrorsFrame:ClearAllPoints()
 		UIErrorsFrame:Point("TOP", 0, -122)
 
-		if UIErrorsFrame.mover then
-			E:DisableMover(UIErrorsFrame.mover:GetName())
-			UIErrorsFrame.mover:ClearAllPoints()
-			UIErrorsFrame.mover:Point("TOP", 0, -122)
-		end
+		E:UpdateBlizzardFonts()
 	end
 end

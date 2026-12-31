@@ -442,7 +442,7 @@ function MBG:Initialize()
 	self.frame.backdrop:SetPoint("BOTTOMRIGHT", self.frame, "BOTTOMRIGHT", -E.Spacing, E.Spacing)
 	self.frame.backdrop:Hide()
 
-	E:CreateMover(self.frame, "MinimapButtonGrabberMover", L["Minimap Button Grabber"], nil, nil, nil, "ALL,GENERAL")
+	E:CreateMover(self.frame, "MinimapButtonGrabberMover", L["Minimap Button Grabber"], nil, nil, nil, "ALL,GENERAL", nil, "enhanced,maps,minimapButtons")
 
 	if self.frame.mover:GetScript("OnSizeChanged") then
 		self.frame.mover:SetScript("OnSizeChanged", nil)

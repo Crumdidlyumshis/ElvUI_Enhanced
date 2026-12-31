@@ -348,7 +348,7 @@ function LC:Initialize()
 
 	self:UpdateSettings()
 
-	E:CreateMover(self.frame, "LossControlMover", L["Loss Control"], nil, nil, nil, "ALL,ARENA")
+	E:CreateMover(self.frame, "LossControlMover", L["Loss Control"], nil, nil, nil, "ALL,ARENA", nil, "enhanced,combat,loseControl")
 
 	self:UpdateSpellNames()
 	self.wyvernStingName = GetSpellInfo(19386)

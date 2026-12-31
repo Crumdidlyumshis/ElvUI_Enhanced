@@ -44,22 +44,10 @@ function M:DeclineDuel()
 	end
 end
 
-function M:HideZone()
-	if E.db.enhanced.general.hideZoneText then
-		ZoneTextFrame:UnregisterAllEvents()
-	else
-		ZoneTextFrame:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-		ZoneTextFrame:RegisterEvent("ZONE_CHANGED_INDOORS")
-		ZoneTextFrame:RegisterEvent("ZONE_CHANGED")
-	end
-end
-
 function M:Initialize()
 	self:AutoRelease()
 	self:DeclineDuel()
-	self:HideZone()
 	self:ToggleQuestReward()
-	self:WatchedFaction()
 	self:LoadMoverTransparancy()
 	self:QuestLevelToggle()
 	self:BuyStackToggle()

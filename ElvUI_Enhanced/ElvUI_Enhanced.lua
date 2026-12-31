@@ -148,6 +148,70 @@ function addon:DBConversions()
 
 		E.db.fogofwar = nil
 	end
+
+	self:MovedToElvUI()
+end
+
+-- ElvUI does these by itself now, keep what was set here
+function addon:MovedToElvUI()
+	local general = E.db.enhanced.general
+
+	if general.autoRepChange then
+		E.db.general.autoTrackReputation = true
+	end
+
+	if general.hideZoneText then
+		E.db.general.hideZoneText = true
+		E:GetModule("Misc"):ZoneTextToggle()
+	end
+
+	general.autoRepChange, general.hideZoneText = nil, nil
+
+	if E.private.general.selectQuestReward ~= nil then
+		E.private.enhanced.selectQuestReward = E.private.general.selectQuestReward
+		E.private.general.selectQuestReward = nil
+	end
+
+	local errorFrame = E.db.enhanced.blizzard.errorFrame
+	if errorFrame.font or errorFrame.fontSize or errorFrame.fontOutline then
+		if errorFrame.enable then
+			local errortext = E.db.general.fonts.errortext
+			errortext.enable = true
+			errortext.font = errorFrame.font or "PT Sans Narrow"
+			errortext.size = errorFrame.fontSize or 12
+			errortext.outline = errorFrame.fontOutline or "NONE"
+
+			E:UpdateBlizzardFonts()
+		end
+
+		errorFrame.font, errorFrame.fontSize, errorFrame.fontOutline = nil, nil, nil
+	end
+
+	local nameplates = E.db.enhanced.nameplates
+	if nameplates.titleCache then
+		local units = E.db.nameplates.units
+		self:MoveTitle(units.FRIENDLY_PLAYER.title, nameplates.guild, "guild")
+		self:MoveTitle(units.FRIENDLY_NPC.title, nameplates.npc, "npctitle")
+		self:MoveTitle(units.ENEMY_NPC.title, nameplates.npc, "npctitle")
+
+		nameplates.rememberTitles = true
+		E:GetModule("NamePlates"):ConfigureAll()
+	end
+
+	nameplates.titleCache, nameplates.guild, nameplates.npc = nil, nil, nil
+
+	-- lists of the old titles, new ones are saved by name
+	EnhancedDB.UnitTitle, EnhancedDB.GuildList, EnhancedDB.NPCList = nil, nil, nil
+end
+
+function addon:MoveTitle(title, old, tag)
+	if title.enable then return end -- already uses the one of ElvUI
+
+	title.enable = true
+	title.font = old and old.font or "PT Sans Narrow"
+	title.fontSize = old and old.fontSize or 11
+	title.fontOutline = old and old.fontOutline or "OUTLINE"
+	title.format = format("%s[%s%s]", old and old.reactionColor and "[reactioncolor]" or "", tag, old and old.separator == "<" and ":brackets" or "")
 end
 
 function addon:PrintAddonMerged(mergedAddonName)

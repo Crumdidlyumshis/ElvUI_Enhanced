@@ -1,5 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
 local EI = E:NewModule("Enhanced_EquipmentInfo", "AceHook-3.0", "AceEvent-3.0")
+local Misc = E:GetModule("Misc")
 
 local _G = _G
 local format = string.format
@@ -35,6 +36,13 @@ local slots = {
 --	["AmmoSlot"] = false,
 }
 
+-- ElvUI has its own item levels, but only together with the Enhanced Character Frame
+function EI:HasItemLevel(unit)
+	if not E.private.enhanced.character.enable then return end
+
+	return E.db.general.itemLevel[unit == "player" and "displayCharacterInfo" or "displayInspectInfo"]
+end
+
 function EI:UpdatePaperDoll(unit)
 	if not self.initialized then return end
 
@@ -55,6 +63,7 @@ function EI:UpdatePaperDoll(unit)
 	local frame, slotID, itemID
 	local _, rarity, itemLevel
 	local current, maximum, r, g, b
+	local showItemLevel = E.db.enhanced.equipment.itemlevel.enable and not self:HasItemLevel(unit)
 
 	for slotName, durability in pairs(slots) do
 		frame = _G[format("%s%s", baseName, slotName)]
@@ -64,7 +73,7 @@ function EI:UpdatePaperDoll(unit)
 
 			frame.ItemLevel:SetText()
 
-			if E.db.enhanced.equipment.itemlevel.enable then
+			if showItemLevel then
 				itemID = GetInventoryItemID(unit, slotID)
 
 				if itemID then
@@ -181,7 +190,7 @@ end
 function EI:UpdateText()
 	self:UpdatePaperDoll("player")
 
-	if self.initializedInspect and InspectFrame.unit then
+	if self.initializedInspect and InspectFrame and InspectFrame.unit then
 		self:UpdatePaperDoll()
 	end
 end
@@ -208,6 +217,10 @@ function EI:ToggleState(init)
 			self:OnEvent("ADDON_LOADED", "Blizzard_InspectUI")
 		else
 			self:RegisterEvent("ADDON_LOADED", "OnEvent")
+		end
+
+		if not self:IsHooked(Misc, "ToggleItemLevelInfo") then
+			self:SecureHook(Misc, "ToggleItemLevelInfo", "UpdateText")
 		end
 
 		self:UpdateText()

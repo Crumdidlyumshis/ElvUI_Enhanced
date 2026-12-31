@@ -3,8 +3,6 @@ local L = E.Libs.ACL:NewLocale("ElvUI", "ruRU")
 
 -- DESC locales
 L["ENH_LOGIN_MSG"] = "Вы используете |cff1784d1ElvUI|r |cff1784d1Enhanced|r |cffff8000(WotLK)|r версии %s%s|r."
-L["DURABILITY_DESC"] = "Настройка параметров информации о прочности предметов в окне персонажа."
-L["ITEMLEVEL_DESC"] = "Настройка параметров информации об уровне предмета в окне персонажа."
 L["WATCHFRAME_DESC"] = "Настройте отображение списка заданий (квест лог) исходя из ваших личных предпочтений."
 
 -- Incompatibility
@@ -22,18 +20,10 @@ L["Filter DPS meters Spam"] = "Фильтровать спам DPS-метров"
 L["Replaces reports from damage meters with a clickable hyperlink to reduce chat spam"] = "Заменяет отчеты счетчиков урона кликабельной ссылкой для уменьшения спама в чате"
 
 -- Datatext
-L["Ammo/Shard Counter"] = "Счетчик боеприпасов/осколков"
-L["Combat Indicator"] = "Индикатор боя"
 L["Distance"] = "Дистанция"
-L["In Combat"] = "В бою"
-L["New Mail"] = "Новое письмо"
-L["No Mail"] = "Нет писем"
-L["Out of Combat"] = "Вне боя"
-L["Reincarnation"] = "Перерождение"
 L["Target Range"] = "Дальность до цели"
 
 -- Death Recap
-L["Death Recap Frame"] = "Окно отчета о смерти"
 L["%s %s"] = "Урон: %s %s"
 L["%s by %s"] = "%s - %s"
 L["%s sec before death at %s%% health."] = "%s сек. до смерти при %s%% здоровья"
@@ -63,7 +53,6 @@ L["Pet Background"] = "Фон окна питомца"
 L["Damaged Only"] = "Только поврежденные"
 L["Enable/Disable the display of durability information on the character screen."] = "Включить/выключить отображение информации о прочности предметов в окне персонажа."
 L["Enable/Disable the display of item levels on the character screen."] = "Включить/выключить отображение уровня предмета в окне персонажа."
-L["Only show durabitlity information for items that are damaged."] = "Показывать прочность только поврежденных предметов."
 L["Quality Color"] = "Цвет качества"
 
 -- General
@@ -72,7 +61,6 @@ L["Add button to Trainer frame with ability to train all available skills in one
 L["Alt-Click Merchant"] = "Alt-клик у торговца"
 L["Already Known"] = "Уже изучено"
 L["Animated Achievement Bars"] = "Анимированные полосы достижений"
-L["Automatically change your watched faction on the reputation bar to the faction you got reputation points for."] = "Автоматически переключать отслеживание репутации на фракцию, очки которой вы только что получили."
 L["Automatically release body when killed inside a battleground."] = "Автоматически покидать тело после смерти на полях боя."
 L["Automatically select the quest reward with the highest vendor sell value."] = "Автоматически выбирать самую дорогую награду за задание."
 L["Change color of item icons which already known."] = "Окрашивать значки предметов, которые уже изучены."
@@ -91,7 +79,6 @@ L["Undress"] = "Раздеть"
 
 -- HD Models Portrait Fix
 L["Debug"] = "Отладка"
-L["List of models with broken portrait camera. Separete each model name with ';' simbol"] = "Список моделей со сломанной камерой портрета. Разделяйте имена моделей символом ';'"
 L["Models to fix"] = "Модели для исправления"
 L["Portrait HD Fix"] = "Исправление HD-портретов"
 L["Print to chat model names of units with enabled 3D portraits."] = "Выводить в чат имена моделей для целей с включенными 3D-портретами."
@@ -200,7 +187,6 @@ L["Titles"] = "Звания"
 L["Total Companions"] = "Всего спутников"
 L["Total Mounts"] = "Всего средств передвижения"
 
-L["ALT_KEY"] = "ALT"
 
 L["%d mails\nShift-Click to remove empty mails."] = "%d писем\nShift-клик для удаления пустых писем."
 L["Addon |cffFFD100%s|r was merged into |cffFFD100ElvUI_Enhanced|r.\nPlease remove it to avoid conflicts."] = "Модификация |cffFFD100%s|r была объединена с |cffFFD100ElvUI_Enhanced|r.\nПожалуйста, удалите её во избежание конфликтов."
@@ -209,7 +195,6 @@ L["Check Achievements"] = "Проверять достижения"
 L["Collected "] = "Собрано: "
 L["Collection completed."] = "Сбор завершен."
 L["Collection stopped, inventory is full."] = "Сбор остановлен, сумки переполнены."
-L["Color based on reaction type."] = "Окрашивать в зависимости от типа реакции."
 L["Compact mode"] = "Компактный режим"
 L["Companion Background"] = "Фон спутников"
 L["Desaturate"] = "Обесцветить"
@@ -221,17 +206,12 @@ L["Error Frame"] = "Окно ошибок"
 L["Everywhere"] = "Везде"
 L["Fog of War"] = "Туман войны"
 L["Grow direction"] = "Направление роста"
-L["Guild"] = "Гильдия"
 L["Inside Minimap"] = "Внутри миникарты"
 L["Key Press Animation"] = "Анимация нажатия клавиш"
-L["Map"] = "Карта"
 L["Minimap Button Grabber"] = "Сборщик кнопок миникарты"
-L["NPC"] = "НИП"
 L["Overlay Color"] = "Цвет наложения"
-L["Reaction Color"] = "Цвет реакции"
 L["Reported by %s"] = "Сообщено от %s"
 L["Rotation"] = "Вращение"
-L["Separator"] = "Разделитель"
 L["Set the height of Error Frame. Higher frame can show more lines at once."] = "Задает высоту окна ошибок. Высокое окно может отображать больше строк одновременно."
 L["Set the width of Error Frame. Too narrow frame may cause messages to be split in several lines"] = "Задает ширину окна ошибок. Слишком узкое окно может переносить сообщения на несколько строк."
 L["Show Everywhere"] = "Показывать везде"
@@ -244,3 +224,52 @@ L["Take Cash"] = "Забрать деньги"
 L["This addon has been disabled. You should install an updated version."] = "Эта модификация была отключена. Вам следует установить обновленную версию."
 L["Where to show"] = "Где отображать"
 L["seconds"] = "сек."
+
+-- Options
+L["Reload UI"] = true
+L["Small helpers for merchants, trainers and the mailbox."] = true
+L["Add buttons to the mailbox which take all items or only the money."] = true
+L["Shows the durability and the item level on the slots of the character screen."] = true
+L["Only show durability information for items that are damaged."] = true
+L["Only used while ElvUI does not show its own item levels, which need the Enhanced Character Frame."] = true
+L["Options of ElvUI"] = true
+L["Shows a big icon with the time left while you are stunned, silenced or can't control your character."] = true
+L["Shows the cooldowns of the interrupts used by enemy players."] = true
+L["Shows big numbers in the middle of the screen before a battleground, an arena or a pull starts."] = true
+L["DBM Timer Type"] = true
+L["Challenge Mode"] = true
+L["Player Countdown"] = true
+L["Shows the last hits you took after you died."] = true
+L["Shows the areas of the world map which you have not discovered yet."] = true
+L["Moves the location text above the minimap, with the coordinates next to it, and hides the minimap in combat."] = true
+L["Collects the minimap buttons of other addons in a bar. ElvUI leaves these buttons alone while this is enabled."] = true
+L["Mouse Over"] = true
+L["Quest levels in the quest log and a preselected quest reward."] = true
+L["Quest Tracker"] = true
+L["Social"] = true
+L["Less spam from other players."] = true
+L["Plays an animation on an action button when you press it."] = true
+L["Corrects the camera of 3D portraits which show the wrong part of a model when HD patches are used."] = true
+L["List of models with broken portrait camera. Separate each model name with a ';' symbol."] = true
+L["Separates the portrait from the unit frame, so it can be moved and sized on its own."] = true
+L["Separates the portrait from the unit frame and shows the class of your target as an icon."] = true
+L["Size of the indicator icon."] = true
+L["NamePlates"] = true
+L["Remembers what the nameplates can't know by themselves and shows chat messages above them."] = true
+L["Remember the class of friendly players between sessions."] = true
+L["Remember guilds and NPC titles between sessions. How they look is set at the title of each unit in the nameplate options of ElvUI."] = true
+L["Changes how a nameplate grows and shrinks, for example when you target it."] = true
+L["Shows the raid progress of a player on the tooltip."] = true
+L["BlizzUI Improvements"] = true
+L["Replaces the character screen with the one of later expansions, with its stats on the side."] = true
+L["Enable/Disable the display of the Cata+ character frame stats panel"] = true
+L["Disabled if WotLK HD client interface enabled"] = true
+L["Makes the dressing room bigger and adds a button to undress the model."] = true
+L["Changes the size of the frame with the red error messages and lets you move it. The font is set in the font options of ElvUI."] = true
+L["Fills the bars of the achievement window with an animation."] = true
+L["Miscellaneous"] = true
+L["Everything that does not fit anywhere else."] = true
+L["Moved to ElvUI"] = true
+L["ElvUI has these options by itself now. What you had set here was carried over."] = true
+L["Error Font"] = true
+L["Guilds and NPC Titles"] = true

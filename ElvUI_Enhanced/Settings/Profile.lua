@@ -3,12 +3,10 @@ local E, L, V, P, G = unpack(ElvUI)
 P.enhanced = {
 	general = {
 		pvpAutoRelease = false,
-		autoRepChange = false,
 		altBuyMaxStack = false,
 		moverTransparancy = 0.8,
 		showQuestLevel = false,
 		declineduel = false,
-		hideZoneText = false,
 		trainAllSkills = false,
 		undressButton = false,
 		alreadyKnown = false,
@@ -28,10 +26,7 @@ P.enhanced = {
 		errorFrame = {
 			enable = false,
 			width = 300,
-			height = 60,
-			font = "PT Sans Narrow",
-			fontSize = 12,
-			fontOutline = "NONE"
+			height = 60
 		},
 		takeAllMail = false
 	},
@@ -105,34 +100,7 @@ P.enhanced = {
 		keepAuraSize = false,
 		classCache = false,
 		chatBubbles = false,
-		titleCache = false,
-		guild = {
-			font = "PT Sans Narrow",
-			fontSize = 11,
-			fontOutline = "OUTLINE",
-			separator = " ",
-			colors = {
-				raid = {r = 1, g = 127/255, b = 0},
-				party = {r = 118/255, g = 200/255, b = 1},
-				guild = {r = 64/255, g = 1, b = 64/255},
-				none = {r = 1, g = 1, b = 1}
-			},
-			visibility = {
-				city = true,
-				pvp = true,
-				arena = true,
-				party = true,
-				raid = true
-			}
-		},
-		npc = {
-			font = "PT Sans Narrow",
-			fontSize = 11,
-			fontOutline = "OUTLINE",
-			reactionColor = false,
-			color = {r = 1, g = 1, b = 1},
-			separator = " ",
-		}
+		rememberTitles = false
 	},
 	tooltip = {
 		tooltipIcon = {

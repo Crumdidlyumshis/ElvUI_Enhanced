@@ -5,7 +5,7 @@ function mod:Initialize()
 	self:DeathRecap()
 	self:AddonList()
 	self:DressUpFrame()
-	self:ErrorFrameSize()
+	self:ErrorFrameToggle()
 end
 
 local function InitializeCallback()

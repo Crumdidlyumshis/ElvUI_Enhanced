@@ -4,106 +4,31 @@ local NP = E:GetModule("NamePlates")
 local M = E:GetModule("Misc")
 local CH = E:GetModule("Chat")
 
-local _G = _G
 local ipairs, next, pairs = ipairs, next, pairs
 local sub, gsub = string.sub, string.gsub
-local find, match, gmatch, format, lower = string.find, string.match, string.gmatch, string.format, string.lower
+local match, gmatch, format, lower = string.match, string.gmatch, string.format, string.lower
 local tinsert, tremove = table.insert, table.remove
 
 local CreateFrame = CreateFrame
-local GetGuildInfo = GetGuildInfo
 local GetTime = GetTime
-local IsInGuild = IsInGuild
-local IsInInstance = IsInInstance
-local IsResting = IsResting
 local UnitClass = UnitClass
-local UnitInParty = UnitInParty
-local UnitInRaid = UnitInRaid
 local UnitIsPlayer = UnitIsPlayer
 local UnitName = UnitName
-local UnitPlayerControlled = UnitPlayerControlled
 local UnitReaction = UnitReaction
 local ICON_LIST = ICON_LIST
 local ICON_TAG_LIST = ICON_TAG_LIST
 local UNKNOWN = UNKNOWN
 
 local classMap = {}
-local guildMap = {}
-local npcTitleMap = {}
-
-local function UpdateNameplateByName(name)
-	for frame in pairs(NP.VisiblePlates) do
-		if frame.UnitName == name then
-			NP.OnShow(frame:GetParent(), nil, true)
-		end
-	end
-end
 
 function ENP:UPDATE_MOUSEOVER_UNIT()
-	if UnitIsPlayer("mouseover") and UnitReaction("mouseover", "player") ~= 2 then
-		local name, realm = UnitName("mouseover")
-		if realm or not name or name == UNKNOWN then return end
+	if not UnitIsPlayer("mouseover") or UnitReaction("mouseover", "player") == 2 then return end
 
-		if E.db.enhanced.nameplates.classCache then
-			local _, class = UnitClass("mouseover")
-			class = classMap[class]
+	local name, realm = UnitName("mouseover")
+	if realm or not name or name == UNKNOWN then return end
 
-			if EnhancedDB.UnitClass[name] ~= class then
-				EnhancedDB.UnitClass[name] = class
-			end
-		end
-
-		if E.db.enhanced.nameplates.titleCache then
-			local guildName = GetGuildInfo("mouseover")
-			if not guildName then
-				if EnhancedDB.UnitTitle[name] then
-					EnhancedDB.UnitTitle[name] = nil
-					UpdateNameplateByName(name)
-				end
-				return
-			end
-
-			if not guildMap[guildName] then
-				tinsert(EnhancedDB.GuildList, guildName)
-				guildMap[guildName] = #EnhancedDB.GuildList
-			end
-
-			if EnhancedDB.UnitTitle[name] ~= guildMap[guildName] then
-				EnhancedDB.UnitTitle[name] = guildMap[guildName]
-				UpdateNameplateByName(name)
-			end
-		end
-	elseif E.db.enhanced.nameplates.titleCache then
-		self.scanner:ClearLines()
-		self.scanner:SetUnit("mouseover")
-
-		local name = _G["Enhanced_ScanningTooltipTextLeft1"]:GetText()
-		if not name then return end
-		local description = _G["Enhanced_ScanningTooltipTextLeft2"]:GetText()
-		if not description then return end
-
-		name = gsub(gsub((name), "|c........", "" ), "|r", "")
-		if name ~= UnitName("mouseover") then return end
-		if UnitPlayerControlled("mouseover") then return end
-
-		if match(description, UNIT_LEVEL_TEMPLATE) or find(description, "??", 1, true) then -- no title, bosses have ?? as level
-			if EnhancedDB.UnitTitle[name] then
-				EnhancedDB.UnitTitle[name] = nil
-				UpdateNameplateByName(name)
-			end
-			return
-		end
-
-		if not npcTitleMap[description] then
-			tinsert(EnhancedDB.NPCList, description)
-			npcTitleMap[description] = #EnhancedDB.NPCList
-		end
-
-		if EnhancedDB.UnitTitle[name] ~= npcTitleMap[description] then
-			EnhancedDB.UnitTitle[name] = npcTitleMap[description]
-			UpdateNameplateByName(name)
-		end
-	end
+	local _, class = UnitClass("mouseover")
+	EnhancedDB.UnitClass[name] = classMap[class]
 end
 
 -- Class Cache
@@ -295,117 +220,16 @@ function ENP:SmoothScale()
 	end
 end
 
--- Title Cache
-local separatorMap = {
-	[" "] = "%s",
-	["<"] = "<%s>",
-	["("] = "(%s)",
-	["["] = "[%s]",
-	["{"] = "{%s}"
-}
-
-local function Update_NameHook(self, frame)
-	if not E.db.enhanced.nameplates.titleCache then return end
-
-	local units = self.db.units[frame.UnitType]
-	if frame.Health:IsShown() or (units and units.title.enable) then -- the title of ElvUI goes first
-		if frame.EnhancedTitle then
-			frame.EnhancedTitle:SetText()
-			frame.EnhancedTitle:Hide()
-		end
-		return
-	end
-
-	local guildName = EnhancedDB.GuildList[EnhancedDB.UnitTitle[frame.UnitName]]
-	if frame.UnitType == "FRIENDLY_PLAYER" and guildName then
-		local db = E.db.enhanced.nameplates.guild
-
-		local shown
-		if IsResting() then
-			shown = db.visibility.city
-		else
-			local _, instanceType = IsInInstance()
-			if instanceType == "pvp" then
-				shown = db.visibility.pvp
-			elseif instanceType == "arena" then
-				shown = db.visibility.arena
-			elseif instanceType == "party" then
-				shown = db.visibility.party
-			elseif instanceType == "raid" then
-				shown = db.visibility.raid
-			else
-				shown = true
-			end
-		end
-
-		if shown then
-			if not frame.EnhancedTitle then
-				frame.EnhancedTitle = frame:CreateFontString(nil, "OVERLAY")
-				frame.EnhancedTitle:SetWordWrap(false)
-			end
-
-			frame.EnhancedTitle:SetFont(E.LSM:Fetch("font", db.font), db.fontSize, db.fontOutline)
-
-			local color
-			if UnitInRaid(frame.UnitName) then
-				color = db.colors.raid
-			elseif UnitInParty(frame.UnitName) then
-				color = db.colors.party
-			elseif IsInGuild() and GetGuildInfo("player") == guildName then
-				color = db.colors.guild
-			else
-				color = db.colors.none
-			end
-
-			frame.EnhancedTitle:SetTextColor(color.r, color.g, color.b)
-			frame.EnhancedTitle:SetPoint("TOP", frame.Name, "BOTTOM")
-			frame.EnhancedTitle:SetFormattedText(separatorMap[db.separator], guildName)
-			frame.EnhancedTitle:Show()
-		elseif frame.EnhancedTitle then
-			frame.EnhancedTitle:Hide()
-		end
-	elseif (frame.UnitType == "FRIENDLY_NPC" or frame.UnitType == "ENEMY_NPC") and EnhancedDB.NPCList[EnhancedDB.UnitTitle[frame.UnitName]] then
-		if not frame.EnhancedTitle then
-			frame.EnhancedTitle = frame:CreateFontString(nil, "OVERLAY")
-			frame.EnhancedTitle:SetWordWrap(false)
-		end
-
-		local db = E.db.enhanced.nameplates.npc
-		frame.EnhancedTitle:SetFont(E.LSM:Fetch("font", db.font), db.fontSize, db.fontOutline)
-
-		if E.db.enhanced.nameplates.npc.reactionColor then
-			local reactions, r, g, b = self.db.colors.reactions
-			if frame.UnitReaction == 5 then -- friendly
-				r, g, b = reactions.good.r, reactions.good.g, reactions.good.b
-			elseif frame.UnitReaction == 1 or frame.UnitReaction == 2 then -- hostile
-				r, g, b = reactions.bad.r, reactions.bad.g, reactions.bad.b
-			elseif frame.UnitReaction == 4  then -- neutral
-				r, g, b = reactions.neutral.r, reactions.neutral.g, reactions.neutral.b
-			else
-				r, g, b = 1, 1, 1
-			end
-			frame.EnhancedTitle:SetTextColor(r, g, b)
-		else
-			frame.EnhancedTitle:SetTextColor(db.color.r, db.color.g, db.color.b)
-		end
-
-		frame.EnhancedTitle:SetPoint("TOP", frame.Name, "BOTTOM")
-		frame.EnhancedTitle:SetFormattedText(separatorMap[db.separator], EnhancedDB.NPCList[EnhancedDB.UnitTitle[frame.UnitName]])
-		frame.EnhancedTitle:Show()
-	elseif frame.EnhancedTitle then
-		frame.EnhancedTitle:SetText("")
-	end
-end
-
+-- Title Cache, ElvUI only knows the guilds and titles until you log out
 function ENP:TitleCache()
-	if E.db.enhanced.nameplates.titleCache then
-		if not self:IsHooked(NP, "Update_Name") then
-			self:Hook(NP, "Update_Name", Update_NameHook)
+	if E.db.enhanced.nameplates.rememberTitles then
+		if NP.GuildByName ~= EnhancedDB.Guilds then
+			NP.GuildByName = E:CopyTable(EnhancedDB.Guilds, NP.GuildByName)
+			NP.TitleByName = E:CopyTable(EnhancedDB.Titles, NP.TitleByName)
 		end
-	else
-		if self:IsHooked(NP, "Update_Name") then
-			self:Unhook(NP, "Update_Name")
-		end
+	elseif NP.GuildByName == EnhancedDB.Guilds then
+		NP.GuildByName = E:CopyTable({}, NP.GuildByName)
+		NP.TitleByName = E:CopyTable({}, NP.TitleByName)
 	end
 end
 
@@ -658,10 +482,6 @@ local function OnHideHook(frame)
 	if frame.UnitFrame.bubbleFrame then
 		frame.UnitFrame.bubbleFrame:Hide()
 	end
-	if frame.UnitFrame.EnhancedTitle then
-		frame.UnitFrame.EnhancedTitle:SetText()
-		frame.UnitFrame.EnhancedTitle:Hide()
-	end
 end
 
 function ENP:ChatBubbles()
@@ -682,31 +502,23 @@ function ENP:UpdateAllSettings()
 	self:ChatBubbles()
 	self:TitleCache()
 
-	if E.db.enhanced.nameplates.titleCache or E.db.enhanced.nameplates.classCache then
-		if not self.scanner then
-			self.scanner = CreateFrame("GameTooltip", "Enhanced_ScanningTooltip", nil, "GameTooltipTemplate")
-			self.scanner:SetOwner(WorldFrame, "ANCHOR_NONE")
-		end
-
+	if E.db.enhanced.nameplates.classCache then
 		self:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
 	else
 		self:UnregisterEvent("UPDATE_MOUSEOVER_UNIT")
 	end
 
-	if E.db.enhanced.nameplates.chatBubbles or E.db.enhanced.nameplates.titleCache then
+	if E.db.enhanced.nameplates.chatBubbles then
 		if not ENP:IsHooked(NP, "OnHide") then
 			ENP:Hook(NP, "OnHide", OnHideHook)
+		end
+		if not ENP:IsHooked(NP, "OnShow") then
+			ENP:RawHook(NP, "OnShow", OnShowHook, true)
 		end
 	else
 		if ENP:IsHooked(NP, "OnHide") then
 			ENP:Unhook(NP, "OnHide")
 		end
-	end
-	if E.db.enhanced.nameplates.chatBubbles then
-		if not ENP:IsHooked(NP, "OnShow") then
-			ENP:RawHook(NP, "OnShow", OnShowHook, true)
-		end
-	else
 		if ENP:IsHooked(NP, "OnShow") then
 			ENP:Unhook(NP, "OnShow")
 		end
@@ -715,23 +527,8 @@ end
 
 function ENP:Initialize()
 	EnhancedDB.UnitClass = EnhancedDB.UnitClass or {}
-	EnhancedDB.UnitTitle = EnhancedDB.UnitTitle or {}
-
-	if EnhancedDB.GuildList then
-		for i, guildName in ipairs(EnhancedDB.GuildList) do
-			guildMap[guildName] = i
-		end
-	else
-		EnhancedDB.GuildList = {}
-	end
-
-	if EnhancedDB.NPCList then
-		for i, guildName in ipairs(EnhancedDB.NPCList) do
-			npcTitleMap[guildName] = i
-		end
-	else
-		EnhancedDB.NPCList = {}
-	end
+	EnhancedDB.Guilds = EnhancedDB.Guilds or {}
+	EnhancedDB.Titles = EnhancedDB.Titles or {}
 
 	for i, class in ipairs(CLASS_SORT_ORDER) do
 		classMap[class] = i

@@ -225,7 +225,7 @@ function IT:Initialize()
 	self.header:Size(50)
 	self.header:Point("CENTER", -300, 50)
 
-	E:CreateMover(self.header, self.header:GetName().."Mover", L["Interrupt Tracker"])
+	E:CreateMover(self.header, self.header:GetName().."Mover", L["Interrupt Tracker"], nil, nil, nil, nil, nil, "enhanced,combat,interruptTracker")
 
 	self:RegisterEvent("PLAYER_ENTERING_WORLD")
 	self:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
