@@ -9,6 +9,7 @@
 	<Script file="ErrorFrame.lua"/>
 	<Script file="LuaErrors.lua"/>
 	<Script file="EventLog.lua"/>
+	<Script file="FrameStack.lua"/>
 	<Script file="FriendsList.lua"/>
 
 	<Script file="TimerTracker.lua"/>

@@ -733,6 +733,12 @@ local function BlizzardOptions()
 	eventLog.args.eventLog = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.eventLog end, function(_, value) E.private.enhanced.eventLog = value ReloadPrivate() end)
 	eventLog.args.open = ACH:Execute(L["Open"], nil, 2, function() local log = B.EventLog if log then log:Show() end end, nil, nil, nil, nil, nil, function() return not B.EventLog end)
 
+	-- Frame Stack
+	local frameStack = Section(L["Frame Stack"], 7, L["Upgrades /fstack like retail: ALT picks the next frame, SHIFT shows its textures and CTRL opens a window with everything about it. That window also opens with /tinspect."])
+	page.args.frameStack = frameStack
+	frameStack.args.frameStack = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.frameStack end, function(_, value) E.private.enhanced.frameStack = value ReloadPrivate() end)
+	frameStack.args.open = ACH:Execute(L["Open"], nil, 2, function() FrameStackTooltip_Toggle() end, nil, nil, nil, nil, nil, function() return not B.FrameStack end)
+
 	return page
 end
 

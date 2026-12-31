@@ -14,6 +14,10 @@ function mod:Initialize()
 		self:EventLogInitialize()
 	end
 
+	if self.FrameStackInitialize then
+		self:FrameStackInitialize()
+	end
+
 	self:AddonList()
 	self:DressUpFrame()
 	self:ErrorFrameToggle()

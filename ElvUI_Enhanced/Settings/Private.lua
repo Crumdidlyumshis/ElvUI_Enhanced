@@ -4,6 +4,7 @@ V.enhanced = {
 	animatedAchievementBars = false,
 	deathRecap = false,
 	eventLog = false,
+	frameStack = false,
 	friendsList = false,
 	luaErrors = false,
 	selectQuestReward = false,
