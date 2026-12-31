@@ -2,7 +2,6 @@ local E, L, V, P, G = unpack(ElvUI)
 local UFPM = E:NewModule("Enhanced_PortraitHDModelFix", "AceHook-3.0")
 local UF = E:GetModule("UnitFrames")
 
-local _G = _G
 local ipairs = ipairs
 local type = type
 local find, format, gsub, lower, split = string.find, string.format, string.gsub, string.lower, string.split
@@ -103,14 +102,10 @@ function UFPM:ToggleState()
 		return
 	end
 
-	for i = 1, #unitTypes do
-		for _, unit in ipairs(unitTypes[i]) do
-			local frame = _G["ElvUF_" .. E:StringTitle(unit)]
-
-			if frame and frame.Portrait3D and frame.Portrait3D.PostUpdate then
-				if not self:IsHooked(frame.Portrait3D, "PostUpdate", portraitHDModelFix) then
-					self:SecureHook(frame.Portrait3D, "PostUpdate", portraitHDModelFix)
-				end
+	for _, frame in ipairs(E.oUF.objects) do
+		if frame.Portrait3D and frame.Portrait3D.PostUpdate then
+			if not self:IsHooked(frame.Portrait3D, "PostUpdate") then
+				self:SecureHook(frame.Portrait3D, "PostUpdate", portraitHDModelFix)
 			end
 		end
 	end
