@@ -737,12 +737,13 @@ local function MiscOptions()
 	if EE:NeedsRestart() then return page end
 
 	local PC = E:GetModule("Enhanced_ProfileConverter")
-	local converter = Section(L["Profile Converter"], 2, L["Changes an exported profile into the format of another ElvUI version. ElvUI can't import profiles from before !E1! by itself."])
+	local converter = Section(L["Profile Converter"], 2, L["Converts an exported profile from Wago, TukUI or another player to a different ElvUI version, in both directions. Settings which were renamed or have different defaults are converted too."])
 	page.args.profileConverter = converter
-	converter.args.format = ACH:Select(L["Convert to"], nil, 1, {E2 = L["Current (!E2!)"], E1 = L["Older (!E1!)"], OLD = L["Oldest (no prefix)"]}, nil, nil, function() return PC.format end, function(_, value) PC:SetFormat(value) end)
-	converter.args.reset = ACH:Execute(L["Clear"], nil, 2, function() PC:Convert() end)
-	converter.args.status = ACH:Description(function() return PC:GetStatus() end, 3, "medium")
-	converter.args.text = ACH:Input("", nil, 4, 20, "full", function() return PC:GetText() end, function(_, value) PC:Convert(value) end)
+	converter.args.source = ACH:Select(L["Convert from"], L["Automatic finds the version by the settings in the profile. Choose it yourself if the result does not look right."], 1, {AUTO = L["Automatic"], ELVUI = PC.Versions.ELVUI, RETAIL = PC.Versions.RETAIL, CLASSIC = PC.Versions.CLASSIC, OLD = PC.Versions.OLD}, nil, "double", function() return PC.source end, function(_, value) PC:SetSource(value) end)
+	converter.args.target = ACH:Select(L["Convert to"], nil, 2, PC.Versions, nil, "double", function() return PC.target end, function(_, value) PC:SetTarget(value) end)
+	converter.args.reset = ACH:Execute(L["Clear"], nil, 3, function() PC:Convert() end)
+	converter.args.status = ACH:Description(function() return PC:GetStatus() end, 4, "medium")
+	converter.args.text = ACH:Input("", nil, 5, 20, "full", function() return PC:GetText() end, function(_, value) PC:Convert(value) end)
 
 	return page
 end

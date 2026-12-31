@@ -3,6 +3,7 @@
 	<Script file="EquipmentInfo.lua"/>
 	<Script file="Movers.lua"/>
 	<Script file="ProfileConverter.lua"/>
+	<Script file="ProfileConverterData.lua"/>
 	<Script file="QuestLevel.lua"/>
 	<Script file="QuestReward.lua"/>
 	<Script file="LoseControl.lua"/>
