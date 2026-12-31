@@ -49,6 +49,7 @@ globals = {
 	"DressUpFrameResizeButton",
 	"DressUpSources",
 	"EnhancedDB",
+	"EnhancedFriendsListDB",
 	"ModelPanningFrame",
 	"PaperDollEquipmentManagerPane",
 	"PaperDollEquipmentManagerPaneEquipSet",

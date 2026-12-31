@@ -1,0 +1,362 @@
+local E, L, V, P, G = unpack(ElvUI)
+local PC = E:GetModule("Enhanced_ProfileConverter")
+
+-- Kept as text, which needs little memory, and only read while a profile is converted.
+
+-- 6.09 > this version
+PC.Renames = {
+	profile = [==[
+actionbar.{bar1,bar2,bar3,bar4,bar5,bar6,barPet,stanceBar}.buttonsize > actionbar.{bar1,bar2,bar3,bar4,bar5,bar6,barPet,stanceBar}.buttonSize
+actionbar.{bar1,bar2,bar3,bar4,bar5,bar6,barPet,stanceBar}.buttonspacing > actionbar.{bar1,bar2,bar3,bar4,bar5,bar6,barPet,stanceBar}.buttonSpacing
+actionbar.barTotem.{alpha,enabled,buttonsize,buttonspacing,flyoutDirection,flyoutSpacing,mouseover,visibility} > actionbar.totemBar.{alpha,enable,buttonSize,spacing,flyoutDirection,flyoutSpacing,mouseover,visibility}
+actionbar.transparentButtons > actionbar.transparent
+actionbar.hotkeytext > actionbar.{bar1,bar2,bar3,bar4,bar5,bar6,bar7,bar8,bar9,bar10,barPet,stanceBar}.hotkeytext
+actionbar.hotkeyTextXOffset > actionbar.{bar1,bar2,bar3,bar4,bar5,bar6,bar7,bar8,bar9,bar10,barPet,stanceBar}.hotkeyTextXOffset
+actionbar.hotkeyTextYOffset > actionbar.{bar1,bar2,bar3,bar4,bar5,bar6,bar7,bar8,bar9,bar10,barPet,stanceBar}.hotkeyTextYOffset
+actionbar.macrotext > actionbar.{bar1,bar2,bar3,bar4,bar5,bar6,bar7,bar8,bar9,bar10}.macrotext
+auras.countXOffset > auras.{buffs,debuffs}.countXOffset
+auras.countYOffset > auras.{buffs,debuffs}.countYOffset
+auras.timeXOffset > auras.{buffs,debuffs}.timeXOffset
+auras.timeYOffset > auras.{buffs,debuffs}.timeYOffset
+auras.fadeThreshold > auras.{buffs,debuffs}.fadeThreshold
+auras.showDuration > auras.{buffs,debuffs}.showDuration
+auras.barShow > auras.{buffs,debuffs}.barShow
+auras.barSpacing > auras.{buffs,debuffs}.barSpacing
+auras.barPosition > auras.{buffs,debuffs}.barPosition
+auras.barTexture > auras.{buffs,debuffs}.barTexture
+auras.barNoDuration > auras.{buffs,debuffs}.barNoDuration
+auras.barColorGradient > auras.{buffs,debuffs}.barColorGradient
+auras.barColor > auras.{buffs,debuffs}.barColor
+auras.barHeight > auras.{buffs,debuffs}.barSize
+auras.font > auras.{buffs,debuffs}.{countFont,timeFont}
+auras.fontOutline > auras.{buffs,debuffs}.{countFontOutline,timeFontOutline}
+auras.{buffs,debuffs}.countFontsize > auras.{buffs,debuffs}.countFontSize
+auras.{buffs,debuffs}.durationFontSize > auras.{buffs,debuffs}.timeFontSize
+bags.professionBagColors > bags.specialtyColors
+bags.split > bags.splitContainer
+chat.channelAlerts.BATTLEGROUND > chat.channelAlerts.INSTANCE
+chat.showHistory.BATTLEGROUND > chat.showHistory.INSTANCE
+databars.{experience,petExperience,reputation}.textSize > databars.{experience,petExperience,reputation}.fontSize
+databars.experience.questXP.color > databars.colors.quest
+databars.experience.questXP.{questCompletedOnly,questCurrentZoneOnly} > databars.experience.{questCompletedOnly,questCurrentZoneOnly}
+datatexts.panels.{LeftChatDataPanel,RightChatDataPanel}.{left,middle,right} > datatexts.panels.{LeftChatDataPanel,RightChatDataPanel}.{1,2,3}
+datatexts.panels.{LeftMiniPanel,RightMiniPanel} > datatexts.panels.MinimapPanel.{1,2}
+datatexts.{leftChatPanel,rightChatPanel,minimapPanels} > datatexts.panels.{LeftChatDataPanel,RightChatDataPanel,MinimapPanel}.enable
+datatexts.battleground > datatexts.panels.{LeftChatDataPanel,RightChatDataPanel}.battleground
+datatexts.panelTransparency > datatexts.panels.{LeftChatDataPanel,RightChatDataPanel,MinimapPanel}.panelTransparency
+datatexts.panelBackdrop > datatexts.panels.{LeftChatDataPanel,RightChatDataPanel,MinimapPanel}.backdrop
+general.{watchFrameHeight,watchFrameAutoHide} > general.{objectiveFrameHeight,objectiveFrameAutoHide}
+general.threat.{enable,textSize,textOutline} > databars.threat.{enable,fontSize,fontOutline}
+nameplates.colors.comboPoints > nameplates.colors.classResources.comboPoints
+nameplates.{cutawayHealth,cutawayHealthLength,cutawayHealthFadeOutTime} > nameplates.cutaway.health.{enabled,lengthBeforeFade,fadeOutTime}
+nameplates.plateSize > nameplates.clickSize
+nameplates.units.TARGET.arrowXOffset > nameplates.units.TARGET.arrowSpacing
+nameplates.units.TARGET.comboPoints > nameplates.units.TARGET.classpower
+nameplates.units.{FRIENDLY_PLAYER,ENEMY_PLAYER,FRIENDLY_NPC,ENEMY_NPC}.{buffs,debuffs}.{perrow,numrows} > nameplates.units.{FRIENDLY_PLAYER,ENEMY_PLAYER,FRIENDLY_NPC,ENEMY_NPC}.{buffs,debuffs}.{numAuras,numRows}
+nameplates.units.{FRIENDLY_PLAYER,ENEMY_PLAYER,FRIENDLY_NPC,ENEMY_NPC}.{buffs,debuffs}.filters.{minDuration,maxDuration,priority} > nameplates.units.{FRIENDLY_PLAYER,ENEMY_PLAYER,FRIENDLY_NPC,ENEMY_NPC}.{buffs,debuffs}.{minDuration,maxDuration,priority}
+tooltip.inspectInfo > tooltip.inspectDataEnable
+unitframe.colors.invertCastBar > unitframe.colors.invertCastbar
+movers.{ElvBar_Pet,ElvBar_Totem,ElvTooltipMover,WatchFrameMover} > movers.{PetAB,TotemBarMover,TooltipMover,ObjectiveFrameMover}
+]==],
+	private = [==[
+skins.ace3.enable > skins.ace3Enable
+skins.parchmentRemover.enable > skins.parchmentRemoverEnable
+skins.blizzard.{BlizzardOptions,WorldStateFrame,arenaregistrar,tutorial} > skins.blizzard.{blizzardOptions,worldState,arenaRegistrar,tutorials}
+worldmap.enable > general.worldMap
+actionbar.lbf.enable > actionbar.masque.{actionbars,petBar,stanceBar}
+auras.lbf.enable > auras.masque.{buffs,debuffs}
+]==]
+}
+
+-- default settings of the other versions where they are different from this one
+PC.Defaults = {
+	OLD = {
+		profile = [==[
+actionbar.keyDown = true
+actionbar.microbar.buttonsPerRow = 10
+actionbar.stanceBar.visibility = "[vehicleui] hide;show"
+actionbar.totemBar.spacing = 2
+actionbar.{bar2,bar3,bar4,bar5,bar6}.visibility = "[vehicleui] hide;show"
+bags.bagBar.visibility = ""
+bags.bagWidth = 406
+bags.bankWidth = 406
+bags.colors.items.questItem.r = 1
+bags.colors.items.questStarter.b = 0
+bags.colors.items.questStarter.g = 1
+bags.colors.profession.enchanting.b = 0.8
+bags.colors.profession.enchanting.g = 0.02
+bags.colors.profession.enchanting.r = 0.76
+bags.colors.profession.gems.b = 0.81
+bags.colors.profession.herbs.b = 0.13
+bags.colors.profession.herbs.r = 0.07
+bags.colors.profession.inscription.b = 0.88
+bags.colors.profession.inscription.g = 0.3
+bags.colors.profession.inscription.r = 0.29
+bags.colors.profession.leatherworking.b = 0.29
+bags.colors.profession.leatherworking.g = 0.73
+bags.colors.profession.leatherworking.r = 0.88
+bags.colors.profession.{gems,herbs}.g = 0.71
+bags.junkDesaturate = true
+bags.strata = "DIALOG"
+chat.fadeUndockedTabs = true
+chat.inactivityTimer = 120
+chat.maxLines = 128
+chat.tabFontOutline = "NONE"
+chat.tabSelectedTextEnabled = false
+chat.tabSelector = "NONE"
+chat.throttleInterval = 30
+cooldown.expiringColor.{b,g} = 0
+cooldown.secondsColor.b = 0
+cooldown.{daysIndicator,expireIndicator,hoursIndicator,minutesIndicator,secondsIndicator}.{b,g,r} = 1
+databars.experience.fontSize = 11
+databars.threat.fontSize = 12
+databars.{experience,petExperience,reputation,threat}.fontOutline = "NONE"
+databars.{experience,petExperience,reputation}.height = 180
+databars.{experience,petExperience,reputation}.orientation = "VERTICAL"
+databars.{experience,petExperience,reputation}.width = 10
+datatexts.panels.LeftChatDataPanel.1 = "Armor"
+datatexts.panels.LeftChatDataPanel.3 = "Avoidance"
+general.minimap.icons.battlefield.scale = 1
+general.minimap.icons.battlefield.xOffset = 3
+general.minimap.icons.{battlefield,lfgEye}.yOffset = 0
+general.minimap.locationFont = "PT Sans Narrow"
+general.minimap.locationFontSize = 12
+general.minimap.size = 176
+general.totems.sortDirection = "ASCENDING"
+general.valuecolor.b = 0.17
+general.valuecolor.g = 0.48
+general.valuecolor.r = 0.99
+nameplates.colors.castColor.b = 0
+nameplates.colors.castColor.g = 0.81
+nameplates.colors.castColor.r = 1
+nameplates.colors.reactions.bad.r = 0.78
+nameplates.colors.reactions.bad.{b,g} = 0.25
+nameplates.colors.reactions.good.b = 0.3
+nameplates.colors.reactions.good.g = 0.68
+nameplates.colors.reactions.good.r = 0.29
+nameplates.colors.reactions.neutral.b = 0.36
+nameplates.colors.reactions.neutral.g = 0.77
+nameplates.colors.reactions.neutral.r = 0.85
+nameplates.colors.threat.badColor.r = 0.78
+nameplates.colors.threat.badColor.{b,g} = 0.25
+nameplates.colors.threat.badTransition.b = 0.15686274509804
+nameplates.colors.threat.badTransition.g = 0.63921568627451
+nameplates.colors.threat.badTransition.r = 0.92156862745098
+nameplates.colors.threat.goodColor.b = 0.29803921568627
+nameplates.colors.threat.goodColor.g = 0.68627450980392
+nameplates.colors.threat.goodColor.r = 0.29411764705882
+nameplates.colors.threat.goodTransition.b = 0.36078431372549
+nameplates.colors.threat.goodTransition.g = 0.77254901960784
+nameplates.colors.threat.goodTransition.r = 0.85490196078431
+nameplates.threat.badScale = 1.2
+nameplates.threat.goodScale = 0.8
+nameplates.units.ENEMY_NPC.buffs.priority = "Blacklist,blockNoDuration,PlayerBuffs,TurtleBuffs"
+nameplates.units.ENEMY_NPC.debuffs.priority = "Blacklist,Personal,CCDebuffs"
+nameplates.units.ENEMY_PLAYER.buffs.priority = "Blacklist,PlayerBuffs,TurtleBuffs"
+nameplates.units.ENEMY_PLAYER.debuffs.priority = "Blacklist,blockNoDuration,Personal,CCDebuffs,RaidDebuffs"
+nameplates.units.FRIENDLY_NPC.debuffs.priority = "Blacklist,CCDebuffs,RaidDebuffs"
+nameplates.units.FRIENDLY_PLAYER.debuffs.priority = "Blacklist,blockNoDuration,Personal,CCDebuffs"
+nameplates.units.FRIENDLY_PLAYER.level.enable = false
+nameplates.units.TARGET.arrow = "ArrowUp"
+nameplates.units.TARGET.arrowScale = 0.31
+nameplates.units.TARGET.classpower.enable = true
+nameplates.units.TARGET.classpower.height = 4
+nameplates.units.TARGET.classpower.width = 8
+nameplates.units.TARGET.classpower.yOffset = 0
+nameplates.units.TARGET.glowStyle = "style4"
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.buffs.yOffset = 20
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.castbar.iconOffsetX = 2
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.castbar.iconSize = 20
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.castbar.yOffset = -2
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.debuffs.attachTo = "BUFFS"
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.debuffs.yOffset = 1
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.health.text.enable = false
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.health.text.format = "[health:current:shortvalue]"
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.health.text.parent = "Health"
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.{buffs,debuffs}.countFontSize = 11
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.{buffs,debuffs}.countXOffset = -1
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.{buffs,debuffs}.countYOffset = 1
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.{buffs,debuffs}.numAuras = 6
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.{buffs,debuffs}.size = 24
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.{level,name}.parent = "Health"
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.{level,name}.yOffset = 2
+nameplates.units.{ENEMY_NPC,FRIENDLY_NPC}.eliteIcon.size = 15
+nameplates.units.{ENEMY_NPC,FRIENDLY_NPC}.eliteIcon.xOffset = 10
+nameplates.units.{FRIENDLY_NPC,FRIENDLY_PLAYER}.buffs.maxDuration = 0
+nameplates.units.{FRIENDLY_NPC,FRIENDLY_PLAYER}.buffs.priority = "Blacklist,blockNoDuration,Personal,TurtleBuffs"
+nameplates.units.{FRIENDLY_NPC,FRIENDLY_PLAYER}.health.enable = false
+tooltip.headerFontSize = 12
+tooltip.healthBar.font = "Homespun"
+tooltip.healthBar.fontOutline = "OUTLINE"
+tooltip.healthBar.fontSize = 10
+tooltip.healthBar.height = 7
+tooltip.visibility.combatOverride = "HIDE"
+unitframe.colors.auraBarTurtleColor.b = 0.61
+unitframe.colors.auraBarTurtleColor.g = 0.39
+unitframe.colors.castColor.{b,g,r} = 0.31
+unitframe.colors.healPrediction.{others,personal}.a = 0.25
+unitframe.colors.power.ENERGY.b = 0.35
+unitframe.colors.power.ENERGY.g = 0.63
+unitframe.colors.power.ENERGY.r = 0.65
+unitframe.colors.power.FOCUS.b = 0.27
+unitframe.colors.power.FOCUS.g = 0.43
+unitframe.colors.power.FOCUS.r = 0.71
+unitframe.colors.reaction.4.b = 0.36
+unitframe.colors.reaction.4.g = 0.77
+unitframe.colors.reaction.4.r = 0.85
+unitframe.colors.reaction.{1,2,3}.r = 0.78
+unitframe.colors.reaction.{1,2,3}.{b,g} = 0.25
+unitframe.colors.reaction.{5,6,7,8}.g = 0.68
+unitframe.colors.reaction.{5,6,7,8}.{b,r} = 0.29
+unitframe.modifiers.SHIFT = "Blacklist"
+unitframe.units.arena.buffs.maxDuration = 300
+unitframe.units.arena.buffs.priority = "Blacklist,TurtleBuffs,PlayerBuffs,Dispellable"
+unitframe.units.arena.debuffs.priority = "Blacklist,blockNoDuration,Personal,CCDebuffs,Whitelist"
+unitframe.units.assist.targetsGroup.name.attachTextTo = "Frame"
+unitframe.units.boss.buffs.priority = "Blacklist,CastByUnit,Whitelist"
+unitframe.units.boss.debuffs.numrows = 2
+unitframe.units.boss.debuffs.priority = "Blacklist,Personal,RaidDebuffs,CastByUnit,Whitelist"
+unitframe.units.boss.portrait.width = 35
+unitframe.units.focus.aurabar.priority = "Blacklist,blockNoDuration,Personal,PlayerBuffs,RaidDebuffs"
+unitframe.units.focus.buffs.priority = "Blacklist,Personal,PlayerBuffs,CastByUnit,Dispellable"
+unitframe.units.focustarget.buffs.priority = "Blacklist,Personal,PlayerBuffs,Dispellable,CastByUnit"
+unitframe.units.party.groupBy = "GROUP"
+unitframe.units.party.name.text_format = "[namecolor][name:medium] [difficultycolor][smartlevel]"
+unitframe.units.party.petsGroup.name.text_format = "[namecolor][name:short]"
+unitframe.units.party.rdebuffs.enable = false
+unitframe.units.party.targetsGroup.name.text_format = "[namecolor][name:short]"
+unitframe.units.party.visibility = "[@raid6,exists][nogroup] hide;show"
+unitframe.units.party.{buffs,debuffs}.perrow = 4
+unitframe.units.party.{petsGroup,targetsGroup}.anchorPoint = "TOPLEFT"
+unitframe.units.party.{petsGroup,targetsGroup}.height = 22
+unitframe.units.party.{petsGroup,targetsGroup}.width = 100
+unitframe.units.party.{petsGroup,targetsGroup}.xOffset = -1
+unitframe.units.pet.buffs.priority = "Blacklist,Personal,PlayerBuffs"
+unitframe.units.pet.castbar.iconSize = 26
+unitframe.units.pet.castbar.width = 130
+unitframe.units.pet.debuffs.priority = "Blacklist,RaidDebuffs,Dispellable,Whitelist"
+unitframe.units.pettarget.buffs.priority = "Blacklist,PlayerBuffs,CastByUnit,Whitelist"
+unitframe.units.pettarget.debuffs.priority = "Blacklist,Personal,RaidDebuffs"
+unitframe.units.player.aurabar.priority = "Blacklist,blockNoDuration,Personal,RaidDebuffs,PlayerBuffs"
+unitframe.units.player.buffs.priority = "Blacklist,Personal,PlayerBuffs,Whitelist,blockNoDuration,nonPersonal"
+unitframe.units.raid.debuffs.priority = "Blacklist,RaidDebuffs,CCDebuffs,Dispellable"
+unitframe.units.raid.roleIcon.enable = false
+unitframe.units.raid40.rdebuffs.size = 22
+unitframe.units.raidpet.buffs.maxDuration = 0
+unitframe.units.raidpet.buffs.priority = "Blacklist,Personal,PlayerBuffs,blockNoDuration,nonPersonal"
+unitframe.units.raidpet.debuffs.priority = "Blacklist,Personal,Whitelist,RaidDebuffs,blockNoDuration,nonPersonal"
+unitframe.units.raidpet.groupBy = "PETNAME"
+unitframe.units.raidpet.healPrediction.enable = true
+unitframe.units.raidpet.name.position = "TOP"
+unitframe.units.raidpet.name.yOffset = -2
+unitframe.units.raidpet.numGroups = 2
+unitframe.units.raidpet.visibility = "[group:raid] show; hide"
+unitframe.units.target.aurabar.priority = "Blacklist,Personal,blockNoDuration,PlayerBuffs,RaidDebuffs"
+unitframe.units.target.debuffs.priority = "Blacklist,Personal,RaidDebuffs,CCDebuffs,Friendly:Dispellable"
+unitframe.units.target.name.text_format = "[namecolor][name:medium] [difficultycolor][smartlevel] [shortclassification]"
+unitframe.units.targettarget.buffs.priority = "Blacklist,Personal,PlayerBuffs,Dispellable"
+unitframe.units.targettarget.debuffs.attachTo = "FRAME"
+unitframe.units.targettarget.debuffs.priority = "Blacklist,Personal,RaidDebuffs,CCDebuffs,Dispellable,Whitelist"
+unitframe.units.{arena,assist,boss,focus,focustarget,pet,pettarget,tank,targettarget,targettargettarget}.name.text_format = "[namecolor][name:medium]"
+unitframe.units.{arena,boss,focus,focustarget,party,pet,pettarget,player,raid,raid40,raidpet,target,targettarget,targettargettarget}.portrait.overlayAlpha = 0.35
+unitframe.units.{arena,boss,focus,focustarget,pet,pettarget,targettarget,targettargettarget}.power.height = 7
+unitframe.units.{arena,boss,focus,party,pet,player,target}.castbar.overlayOnFrame = "InfoPanel"
+unitframe.units.{arena,boss,focus,party}.castbar.iconSize = 32
+unitframe.units.{arena,boss,party,player,target}.power.text_format = "[powercolor][power:current]"
+unitframe.units.{arena,boss}.health.text_format = "[healthcolor][health:current]"
+unitframe.units.{assist,party,raid,raid40,raidpet,tank}.rdebuffs.font = "Homespun"
+unitframe.units.{assist,party,raid,raid40,raidpet,tank}.rdebuffs.fontOutline = "MONOCHROMEOUTLINE"
+unitframe.units.{assist,party,raid,raid40,raidpet,tank}.rdebuffs.onlyMatchSpellID = false
+unitframe.units.{assist,pet,tank}.buffIndicator.enable = true
+unitframe.units.{assist,tank}.debuffs.attachTo = "BUFFS"
+unitframe.units.{assist,tank}.targetsGroup.name.text_format = "[namecolor][name:medium]"
+unitframe.units.{focus,focustarget}.debuffs.priority = "Blacklist,Personal,RaidDebuffs,Dispellable,Whitelist"
+unitframe.units.{focus,pet,player,target}.aurabar.sortDirection = "ASCENDING"
+unitframe.units.{focustarget,pettarget}.power.enable = false
+unitframe.units.{party,player,target}.health.text_format = "[healthcolor][health:current-percent]"
+unitframe.units.{party,raid,raid40,raidpet}.buffs.enable = false
+unitframe.units.{party,raid,raid40}.debuffs.maxDuration = 300
+unitframe.units.{party,raid40}.debuffs.priority = "Blacklist,RaidDebuffs,CCDebuffs,Dispellable,Whitelist"
+unitframe.units.{party,raid}.roleIcon.position = "TOPRIGHT"
+unitframe.units.{party,raid}.roleIcon.xOffset = 0
+unitframe.units.{party,raid}.roleIcon.yOffset = 0
+unitframe.units.{pettarget,targettargettarget}.disableTargetGlow = false
+unitframe.units.{player,targettargettarget}.debuffs.priority = "Blacklist,Personal,nonPersonal"
+unitframe.units.{raid,raid40,raidpet}.health.text_format = "[healthcolor][health:deficit]"
+unitframe.units.{raid,raid40,raidpet}.health.xOffset = 0
+unitframe.units.{raid,raid40,raidpet}.name.text_format = "[namecolor][name:short]"
+unitframe.units.{raid,raidpet}.rdebuffs.yOffset = 2
+unitframe.units.{target,targettargettarget}.buffs.priority = "Blacklist,Personal,nonPersonal"
+{actionbar,auras,bags,nameplates,unitframe}.cooldown.expiringColor.{b,g} = 0
+{actionbar,auras,bags,nameplates,unitframe}.cooldown.{daysIndicator,expireIndicator,hoursIndicator,minutesIndicator,secondsIndicator}.{b,g,r} = 1
+{chat,datatexts,tooltip}.fontOutline = "NONE"
+{nameplates,unitframe}.colors.castInterruptedColor.{b,g,r} = 0.3
+{nameplates,unitframe}.colors.classResources.comboPoints.2.g = 0.31
+{nameplates,unitframe}.colors.classResources.comboPoints.5.g = 0.59
+{nameplates,unitframe}.colors.classResources.comboPoints.5.{b,r} = 0.33
+{nameplates,unitframe}.colors.classResources.comboPoints.{1,2}.r = 0.69
+{nameplates,unitframe}.colors.classResources.comboPoints.{3,4}.b = 0.35
+{nameplates,unitframe}.colors.classResources.comboPoints.{3,4}.g = 0.63
+{nameplates,unitframe}.colors.classResources.comboPoints.{3,4}.r = 0.65
+]==],
+		private = [==[
+general.chatBubbleFontSize = 14
+general.dmgfont = "PT Sans Narrow"
+general.namefont = "PT Sans Narrow"
+]==]
+	},
+	RETAIL = {
+		profile = [==[
+cooldown.aurabars.offsetX = -10
+cooldown.aurabars.position = "RIGHT"
+cooldown.{aurabars,totemtracker}.threshold = 0
+general.durabilityScale = 1
+general.itemLevel.showOnItem = false
+general.itemLevel.totalLevelFontSize = 20
+general.minimap.icons.difficulty.xOffset = 10
+general.minimap.icons.difficulty.yOffset = 1
+general.minimap.icons.{calendar,tracking}.scale = 1.2
+general.totems.sortDirection = "ASCENDING"
+nameplates.units.ENEMY_PLAYER.name.format = "[classcolor][name]"
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.health.text.format = "[perhp]"
+nameplates.units.{ENEMY_NPC,ENEMY_PLAYER,FRIENDLY_NPC,FRIENDLY_PLAYER}.power.text.format = "[perpp]"
+unitframe.colors.classResources.DEATHKNIGHT.1.{b,g} = 0.25
+unitframe.colors.classResources.DEATHKNIGHT.2.{b,r} = 0.25
+unitframe.colors.classResources.DEATHKNIGHT.3.r = 0.25
+unitframe.colors.classResources.DEATHKNIGHT.4.g = 0.4
+unitframe.colors.classResources.DEATHKNIGHT.4.r = 0.8
+unitframe.units.party.name.text_format = "[classcolor][name] [difficultycolor][smartlevel]"
+unitframe.units.party.petsGroup.buffIndicator.petSpecific = true
+unitframe.units.party.petsGroup.name.text_format = "[classcolor][name]"
+unitframe.units.party.targetsGroup.name.text_format = "[classcolor][name] [difficultycolor][smartlevel]"
+unitframe.units.target.name.text_format = "[classcolor][name] [difficultycolor][smartlevel] [shortclassification]"
+unitframe.units.{arena,assist,boss,focus,focustarget,pet,pettarget,raid,raid40,raidpet,tank,targettarget,targettargettarget}.name.text_format = "[classcolor][name]"
+unitframe.units.{assist,tank}.targetsGroup.name.text_format = "[classcolor][name]"
+unitframe.units.{party,raid,raid40,raidpet}.buffs.enable = false
+unitframe.units.{pet,raidpet}.buffIndicator.petSpecific = true
+]==]
+	},
+	CLASSIC = {
+		profile = [==[
+cooldown.aurabars.offsetX = -10
+cooldown.aurabars.position = "RIGHT"
+cooldown.{aurabars,totemtracker}.threshold = 0
+general.durabilityScale = 1
+general.minimap.icons.difficulty.xOffset = 10
+general.minimap.icons.difficulty.yOffset = 1
+unitframe.colors.classResources.DEATHKNIGHT.1.{b,g} = 0.25
+unitframe.colors.classResources.DEATHKNIGHT.2.{b,r} = 0.25
+unitframe.colors.classResources.DEATHKNIGHT.3.r = 0.25
+unitframe.colors.classResources.DEATHKNIGHT.4.g = 0.4
+unitframe.colors.classResources.DEATHKNIGHT.4.r = 0.8
+unitframe.units.player.power.text_format = "[cpoints][powercolor][  >power:current:shortvalue]"
+unitframe.units.{arena,boss,party,target}.power.text_format = "[powercolor][power:current:shortvalue]"
+unitframe.units.{arena,boss}.health.text_format = "[healthcolor][health:current:shortvalue]"
+unitframe.units.{party,player,target}.health.text_format = "[healthcolor][health:current-percent:shortvalue]"
+unitframe.units.{raid,raid40,raidpet}.health.text_format = "[healthcolor][health:deficit:shortvalue]"
+]==]
+	}
+}
+
+-- the tags of 6.09
+PC.OldTags = " afk arena:number class classification classificationcolor cpoints creature curhp curmana curpp dead deficit:name difficulty difficultycolor faction group guild guild:brackets guild:brackets:translit guild:rank guild:translit happiness health:current health:current-max health:current-max-nostatus health:current-max-percent health:current-max-percent-nostatus health:current-nostatus health:current-percent health:current-percent-nostatus health:deficit health:deficit-nostatus health:deficit-percent:name health:deficit-percent:name-long health:deficit-percent:name-medium health:deficit-percent:name-short health:deficit-percent:name-veryshort health:max health:percent health:percent-nostatus healthcolor leader leaderlong level mana:current mana:current-max mana:current-max-percent mana:current-percent mana:deficit mana:max mana:percent manacolor maxhp maxmana maxpp missinghp missingpp name name:abbrev name:abbrev:long name:abbrev:medium name:abbrev:short name:abbrev:veryshort name:long name:long:status name:long:translit name:medium name:medium:status name:medium:translit name:short name:short:status name:short:translit name:title name:veryshort name:veryshort:status name:veryshort:translit namecolor offline perhp perpp plus power:current power:current-max power:current-max-percent power:current-percent power:deficit power:max power:percent powercolor pvp pvptimer race raidcolor rare realm realm:dash realm:dash:translit realm:translit resting sex shortclassification smartclass smartlevel specialization speed:percent speed:percent-moving speed:percent-moving-raw speed:percent-raw speed:yardspersec speed:yardspersec-moving speed:yardspersec-moving-raw speed:yardspersec-raw status statustimer target target:long target:long:translit target:medium target:medium:translit target:short target:short:translit target:translit target:veryshort target:veryshort:translit threat threat:current threat:percent threatcolor "

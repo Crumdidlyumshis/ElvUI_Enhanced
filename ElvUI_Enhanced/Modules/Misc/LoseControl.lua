@@ -222,7 +222,7 @@ function LC:UNIT_AURA(_, unit)
 			ccIcon = icon
 			ccDuration = duration
 			ccExpirationTime = expirationTime
-			ccPriority = priorities[priority]
+			ccPriority = priority
 		end
 	end
 
@@ -230,15 +230,17 @@ function LC:UNIT_AURA(_, unit)
 		self.wyvernSting = nil
 	end
 
-	if ccExpirationTime == 0 then
-		if self.ccExpirationTime ~= 0 then
+	if not ccName then
+		if self.ccName then
+			self.ccName = nil
 			self.ccExpirationTime = 0
 			self.frame.timeLeft = nil
 			self.frame:SetScript("OnUpdate", nil)
 			self.frame:Hide()
 		end
-	elseif ccExpirationTime ~= self.ccExpirationTime then
+	elseif ccExpirationTime ~= self.ccExpirationTime or ccName ~= self.ccName then
 		self.ccExpirationTime = ccExpirationTime
+		self.ccName = ccName
 
 		self.frame.icon:SetTexture(ccIcon)
 		self.frame.spellName:SetText(ccName)
@@ -254,6 +256,11 @@ function LC:UNIT_AURA(_, unit)
 				self.frame.timeLeft = timeLeft
 				self.frame:SetScript("OnUpdate", self.OnUpdate)
 			end
+		else -- permanent
+			self.frame.timeLeft = nil
+			self.frame:SetScript("OnUpdate", nil)
+			self.frame.cooldown:SetCooldown(0, 0)
+			self.frame.cooldownTime:SetText("")
 		end
 
 		self.frame:Show()
@@ -280,7 +287,8 @@ function LC:ToggleState()
 
 		E:EnableMover(self.frame.mover:GetName())
 		self:RegisterEvent("UNIT_AURA")
-	else
+	elseif self.initialized then
+		self.ccName = nil
 		self.ccExpirationTime = 0
 		self.frame.timeLeft = nil
 		self.frame:SetScript("OnUpdate", nil)
@@ -340,7 +348,7 @@ function LC:Initialize()
 
 	self:UpdateSettings()
 
-	E:CreateMover(self.frame, "LossControlMover", L["Loss Control"], nil, nil, nil, "ALL,ARENA")
+	E:CreateMover(self.frame, "LossControlMover", L["Loss Control"], nil, nil, nil, "ALL,ARENA", nil, "enhanced,combat,loseControl")
 
 	self:UpdateSpellNames()
 	self.wyvernStingName = GetSpellInfo(19386)

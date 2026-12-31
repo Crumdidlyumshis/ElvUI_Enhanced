@@ -1,4 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
+if E:GetModule("ElvUI_Enhanced"):IsOff("character", "enable") then return end
+
 local module = E:NewModule("Enhanced_CharacterFrame", "AceHook-3.0", "AceEvent-3.0")
 local S = E:GetModule("Skins")
 local LSM = E.Libs.LSM
@@ -25,8 +27,6 @@ local GetCursorPosition = GetCursorPosition
 local GetDodgeChance = GetDodgeChance
 local GetEquipmentSetInfo = GetEquipmentSetInfo
 local GetEquipmentSetInfoByName = GetEquipmentSetInfoByName
-local GetInventoryItemLink = GetInventoryItemLink
-local GetItemInfo = GetItemInfo
 local GetMaxCombatRatingBonus = GetMaxCombatRatingBonus
 local GetNumCompanions = GetNumCompanions
 local GetNumEquipmentSets = GetNumEquipmentSets
@@ -111,8 +111,6 @@ local GREEN_FONT_COLOR = GREEN_FONT_COLOR
 local GREEN_FONT_COLOR_CODE = GREEN_FONT_COLOR_CODE
 local HEALTH_PER_STAMINA = HEALTH_PER_STAMINA
 local HIGHLIGHT_FONT_COLOR_CODE = HIGHLIGHT_FONT_COLOR_CODE
-local INVSLOT_BODY = INVSLOT_BODY
-local INVSLOT_MAINHAND = INVSLOT_MAINHAND
 local MANA_PER_INTELLECT = MANA_PER_INTELLECT
 local MANA_REGEN_FROM_SPIRIT = MANA_REGEN_FROM_SPIRIT
 local MAX_EQUIPMENT_SETS_PER_PLAYER = MAX_EQUIPMENT_SETS_PER_PLAYER
@@ -542,32 +540,6 @@ function module:CharacterFrame_Expand(sizeOnly)
 end
 
 local StatCategoryFrames = {}
-
-local titanGrip
-local qualityColors = {}
-
-do
-	for i = 0, 7 do
-		qualityColors[i] = {GetItemQualityColor(i)}
-	end
-
-	if E.myclass == "WARRIOR" then
-		local GetTalentInfo = GetTalentInfo
-
-		local titanGripCheck = CreateFrame("Frame")
-		titanGripCheck:RegisterEvent("PLAYER_ENTERING_WORLD")
-		titanGripCheck:RegisterEvent("SPELL_UPDATE_USABLE")
-		titanGripCheck:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
-		titanGripCheck:RegisterEvent("CHARACTER_POINTS_CHANGED")
-		titanGripCheck:SetScript("OnEvent", function(self, event, ...)
-			titanGrip = select(5, GetTalentInfo(2, 27)) == 1
-
-			if event == "PLAYER_ENTERING_WORLD" or event == "SPELL_UPDATE_USABLE" then
-				self:UnregisterEvent(event)
-			end
-		end)
-	end
-end
 
 function module:SetLabelAndText(statFrame, label, text, isPercentage)
 	statFrame.Label:SetFormattedText(STAT_FORMAT, label)
@@ -1198,7 +1170,7 @@ function module:PaperDoll_InitStatCategories(defaultOrder, orderData, collapsedD
 end
 
 local function PaperDoll_SaveStatCategoryOrder()
-	local activeSpec = GetActiveTalentGroup()
+	local activeSpec = CharacterStatsPane.unit == "pet" and 1 or GetActiveTalentGroup() -- the pet has a single order
 
 	if CharacterStatsPane.defaultOrder and #CharacterStatsPane.defaultOrder == #StatCategoryFrames then
 		local same = true
@@ -1690,7 +1662,7 @@ function module:UpdateCharacterModelFrame()
 end
 
 function module:UpdateInspectModelFrame()
-	if not module.Initialized or not InspectModelFrame then return end
+	if not module.Initialized or not InspectModelFrame or not InspectFrame.unit then return end
 
 	if E.db.enhanced.character.inspectBackground then
 		if not InspectModelFrame.backdrop then

@@ -28,9 +28,9 @@ local function Configure_Portrait(self, frame)
 					portrait.backdrop:SetOutside(portrait)
 
 					if frame.unitframeType == "player" then
-						E:CreateMover(portrait.Holder, "PlayerPortraitMover", L["Player Portrait"], nil, nil, nil, "ALL,SOLO")
+						E:CreateMover(portrait.Holder, "PlayerPortraitMover", L["Player Portrait"], nil, nil, nil, "ALL,SOLO", nil, "enhanced,unitframes,player")
 					elseif frame.unitframeType == "target" then
-						E:CreateMover(portrait.Holder, "TargetPortraitMover", L["Target Portrait"], nil, nil, nil, "ALL,SOLO")
+						E:CreateMover(portrait.Holder, "TargetPortraitMover", L["Target Portrait"], nil, nil, nil, "ALL,SOLO", nil, "enhanced,unitframes,target")
 					end
 				else
 					portrait.Holder:Size(db.width, db.height)

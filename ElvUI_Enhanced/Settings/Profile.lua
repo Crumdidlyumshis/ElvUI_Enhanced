@@ -3,12 +3,10 @@ local E, L, V, P, G = unpack(ElvUI)
 P.enhanced = {
 	general = {
 		pvpAutoRelease = false,
-		autoRepChange = false,
-		merchant = false,
+		altBuyMaxStack = false,
 		moverTransparancy = 0.8,
 		showQuestLevel = false,
 		declineduel = false,
-		hideZoneText = false,
 		trainAllSkills = false,
 		undressButton = false,
 		alreadyKnown = false,
@@ -27,11 +25,8 @@ P.enhanced = {
 		},
 		errorFrame = {
 			enable = false,
-			width = 300,
-			height = 60,
-			font = "PT Sans Narrow",
-			fontSize = 12,
-			fontOutline = "NONE"
+			width = 512,
+			height = 60
 		},
 		takeAllMail = false
 	},
@@ -99,36 +94,13 @@ P.enhanced = {
 		}
 	},
 	nameplates = {
+		smoothScale = true,
+		keepTextSize = false,
+		keepCastBarSize = false,
+		keepAuraSize = false,
 		classCache = false,
 		chatBubbles = false,
-		titleCache = false,
-		guild = {
-			font = "PT Sans Narrow",
-			fontSize = 11,
-			fontOutline = "OUTLINE",
-			separator = " ",
-			colors = {
-				raid = {r = 1, g = 127/255, b = 0},
-				party = {r = 118/255, g = 200/255, b = 1},
-				guild = {r = 64/255, g = 1, b = 64/255},
-				none = {r = 1, g = 1, b = 1}
-			},
-			visibility = {
-				city = true,
-				pvp = true,
-				arena = true,
-				party = true,
-				raid = true
-			}
-		},
-		npc = {
-			font = "PT Sans Narrow",
-			fontSize = 11,
-			fontOutline = "OUTLINE",
-			reactionColor = false,
-			color = {r = 1, g = 1, b = 1},
-			separator = " ",
-		}
+		rememberTitles = false
 	},
 	tooltip = {
 		tooltipIcon = {
@@ -143,12 +115,10 @@ P.enhanced = {
 			checkPlayer = false,
 			modifier = "SHIFT",
 			tiers = {
-				["DS"] = true,
-				["FL"] = true,
-				["BH"] = true,
-				["TOTFW"] = true,
-				["BT"] = true,
-				["BWD"] = true
+				["RS"] = true,
+				["ICC"] = true,
+				["ToC"] = true,
+				["Ulduar"] = true
 			}
 		}
 	},
@@ -163,6 +133,7 @@ P.enhanced = {
 		Snare = false
 	},
 	timerTracker = {
+		enable = false,
 		dbm = true,
 		dbmTimerType = 3
 	},
@@ -182,7 +153,7 @@ P.enhanced = {
 		portraitHDModelFix = {
 			enable = false,
 			debug = false,
-			modelsToFix = "scourgemale.m2; scourgefemale.m2; humanfemale.m2; dwarfmale.m2; orcmalenpc.m2; scourgemalenpc.m2; scourgefemalenpc.m2; dwarfmalenpc.m2; humanmalekid.m2; humanfemalekid.m2; chicken.m2; rat.m2"
+			modelsToFix = ""
 		},
 		detachPortrait = {
 			player = {
@@ -205,8 +176,7 @@ P.enhanced = {
 					yOffset = -22
 				}
 			}
-		},
-		hideRoleInCombat = false
+		}
 	},
 	watchframe = {
 		enable = false,
@@ -217,5 +187,80 @@ P.enhanced = {
 		arena = "HIDDEN",
 		party = "COLLAPSED",
 		raid = "COLLAPSED"
+	}
+}
+
+-- these were addons of their own, the names stay so that saved settings still work
+P.visualProcs = {
+	overlay = {
+		enable = true,
+		scale = 0.8,
+		disableSound = false,
+	},
+	buttonGlow = {
+		enable = true,
+	},
+}
+
+P.unitframe.units.player.swingbar = {
+	enable = true,
+	width = 270,
+	height = 18,
+	spacing = 0,
+	color = {r = 0.31, g = 0.31, b = 0.31},
+	backdropColor = {r = 0.31, g = 0.31, b = 0.31},
+	spark = true,
+	verticalOrientation = false,
+	text = {
+		enable = true,
+		position = "CENTER",
+		xOffset = 0,
+		yOffset = 2,
+		font = "Homespun",
+		fontSize = 10,
+		fontOutline = "MONOCHROMEOUTLINE",
+		color = {r = 1, g = 1, b = 1}
+	}
+}
+
+P.enhanceFriendsList = {
+	-- General
+	showBackground = true,
+	showStatusIcon = true,
+	statusIcons = "Default",
+	nameFont = "PT Sans Narrow",
+	nameFontSize = 12,
+	nameFontOutline = "NONE",
+	zoneFont = "PT Sans Narrow",
+	zoneFontSize = 12,
+	zoneFontOutline = "NONE",
+
+	Online = {
+		enhancedName = false,
+		colorizeNameOnly = false,
+		enhancedZone = false,
+		enhancedZoneColor = {r = 1, g = 0.96, b = 0.45},
+		classText = true,
+		level = true,
+		levelColor = false,
+		levelText = true,
+		shortLevel = false,
+		zoneText = true,
+		sameZone = false,
+		sameZoneColor = {r = 0.3, g = 1.0, b = 0.3},
+		classIcon = false,
+		classIconStatusColor = false,
+	},
+	Offline = {
+		enhancedName = false,
+		colorizeNameOnly = false,
+		classText = false,
+		level = false,
+		levelColor = false,
+		levelText = false,
+		shortLevel = false,
+		zoneText = true,
+		lastSeen = true,
+		classIcon = false,
 	}
 }

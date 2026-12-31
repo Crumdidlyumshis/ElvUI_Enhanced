@@ -1,5 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
 local EI = E:NewModule("Enhanced_EquipmentInfo", "AceHook-3.0", "AceEvent-3.0")
+local Misc = E:GetModule("Misc")
 
 local _G = _G
 local format = string.format
@@ -11,7 +12,6 @@ local GetInventorySlotInfo = GetInventorySlotInfo
 local GetItemInfo = GetItemInfo
 local GetItemQualityColor = GetItemQualityColor
 local InCombatLockdown = InCombatLockdown
-local IsAddOnLoaded = IsAddOnLoaded
 
 local slots = {
 	["HeadSlot"] = true,
@@ -36,6 +36,13 @@ local slots = {
 --	["AmmoSlot"] = false,
 }
 
+-- ElvUI has its own item levels, but only together with the Enhanced Character Frame
+function EI:HasItemLevel(unit)
+	if not E.private.enhanced.character.enable then return end
+
+	return E.db.general.itemLevel[unit == "player" and "displayCharacterInfo" or "displayInspectInfo"]
+end
+
 function EI:UpdatePaperDoll(unit)
 	if not self.initialized then return end
 
@@ -56,6 +63,7 @@ function EI:UpdatePaperDoll(unit)
 	local frame, slotID, itemID
 	local _, rarity, itemLevel
 	local current, maximum, r, g, b
+	local showItemLevel = E.db.enhanced.equipment.itemlevel.enable and not self:HasItemLevel(unit)
 
 	for slotName, durability in pairs(slots) do
 		frame = _G[format("%s%s", baseName, slotName)]
@@ -65,7 +73,7 @@ function EI:UpdatePaperDoll(unit)
 
 			frame.ItemLevel:SetText()
 
-			if E.db.enhanced.equipment.itemlevel.enable then
+			if showItemLevel then
 				itemID = GetInventoryItemID(unit, slotID)
 
 				if itemID then
@@ -156,11 +164,17 @@ function EI:OnEvent(event, unit)
 		self:UnregisterEvent("PLAYER_REGEN_ENABLED")
 		self:UpdatePaperDoll("player")
 	elseif event == "ADDON_LOADED" and unit == "Blizzard_InspectUI" then
-		self.initializedInspect = true
 		self:UnregisterEvent("ADDON_LOADED")
-		self:BuildInfoText("Inspect")
-		self:HookScript(InspectFrame, "OnShow", InspectFrameUpdate)
-		self:SecureHook("InspectFrame_UnitChanged", InspectFrameUpdate)
+
+		if not self.initializedInspect then
+			self.initializedInspect = true
+			self:BuildInfoText("Inspect")
+		end
+
+		if not self:IsHooked(InspectFrame, "OnShow") then
+			self:HookScript(InspectFrame, "OnShow", InspectFrameUpdate)
+			self:SecureHook("InspectFrame_UnitChanged", InspectFrameUpdate)
+		end
 	end
 end
 
@@ -176,7 +190,7 @@ end
 function EI:UpdateText()
 	self:UpdatePaperDoll("player")
 
-	if self.initializedInspect and InspectFrame.unit then
+	if self.initializedInspect and InspectFrame and InspectFrame.unit then
 		self:UpdatePaperDoll()
 	end
 end
@@ -197,22 +211,22 @@ function EI:ToggleState(init)
 			else
 				self:InitialUpdatePaperDoll()
 			end
+		end
 
-			if IsAddOnLoaded("Blizzard_InspectUI") or InspectFrame then
-				self:OnEvent("ADDON_LOADED", "Blizzard_InspectUI")
-			else
-				self:RegisterEvent("ADDON_LOADED", "OnEvent")
-			end
+		if InspectFrame then
+			self:OnEvent("ADDON_LOADED", "Blizzard_InspectUI")
+		else
+			self:RegisterEvent("ADDON_LOADED", "OnEvent")
+		end
+
+		if not self:IsHooked(Misc, "ToggleItemLevelInfo") then
+			self:SecureHook(Misc, "ToggleItemLevelInfo", "UpdateText")
 		end
 
 		self:UpdateText()
 
 		self:RegisterEvent("UPDATE_INVENTORY_DURABILITY", "OnEvent")
 		self:RegisterEvent("UNIT_INVENTORY_CHANGED", "OnEvent")
-
-		if not self.initializedInspect then
-			self:RegisterEvent("ADDON_LOADED", "OnEvent")
-		end
 	elseif self.initialized then
 		self:UnhookAll()
 		self:UnregisterAllEvents()

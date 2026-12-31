@@ -72,32 +72,35 @@ function addon:DBConversions()
 
 	if E.private.enhanced.blizzard and E.private.enhanced.blizzard.deathRecap ~= nil then
 		E.private.enhanced.deathRecap = E.private.enhanced.blizzard.deathRecap
+		self.needsReload = E.private.enhanced.deathRecap
 		E.private.enhanced.blizzard.deathRecap = nil
 	end
 
 	if E.private.enhanced.character.model and E.private.enhanced.character.model.enable ~= nil then
 		E.private.enhanced.character.modelFrames = E.private.enhanced.character.model.enable
+		self.needsReload = self.needsReload or E.private.enhanced.character.modelFrames
 		E.private.enhanced.character.model.enable = nil
 	end
 
-	if P.unitframe.units.player.portrait.detachFromFrame ~= nil then
-		E.db.enhanced.unitframe.detachPortrait.player.enable = P.unitframe.units.player.portrait.detachFromFrame
-		E.db.enhanced.unitframe.detachPortrait.player.width = P.unitframe.units.player.portrait.detachedWidth
-		E.db.enhanced.unitframe.detachPortrait.player.height = P.unitframe.units.player.portrait.detachedHeight
-		E.db.enhanced.unitframe.detachPortrait.target.enable = P.unitframe.units.target.portrait.detachFromFrame
-		E.db.enhanced.unitframe.detachPortrait.target.width = P.unitframe.units.target.portrait.detachedWidth
-		E.db.enhanced.unitframe.detachPortrait.target.height = P.unitframe.units.target.portrait.detachedHeight
+	if E.db.unitframe.units.player.portrait.detachFromFrame ~= nil then
+		E.db.enhanced.unitframe.detachPortrait.player.enable = E.db.unitframe.units.player.portrait.detachFromFrame
+		E.db.enhanced.unitframe.detachPortrait.player.width = E.db.unitframe.units.player.portrait.detachedWidth
+		E.db.enhanced.unitframe.detachPortrait.player.height = E.db.unitframe.units.player.portrait.detachedHeight
+		E.db.enhanced.unitframe.detachPortrait.target.enable = E.db.unitframe.units.target.portrait.detachFromFrame
+		E.db.enhanced.unitframe.detachPortrait.target.width = E.db.unitframe.units.target.portrait.detachedWidth
+		E.db.enhanced.unitframe.detachPortrait.target.height = E.db.unitframe.units.target.portrait.detachedHeight
 
-		P.unitframe.units.player.portrait.detachFromFrame = nil
-		P.unitframe.units.player.portrait.detachedWidth = nil
-		P.unitframe.units.player.portrait.detachedHeight = nil
-		P.unitframe.units.target.portrait.detachFromFrame = nil
-		P.unitframe.units.target.portrait.detachedWidth = nil
-		P.unitframe.units.target.portrait.detachedHeight = nil
+		E.db.unitframe.units.player.portrait.detachFromFrame = nil
+		E.db.unitframe.units.player.portrait.detachedWidth = nil
+		E.db.unitframe.units.player.portrait.detachedHeight = nil
+		E.db.unitframe.units.target.portrait.detachFromFrame = nil
+		E.db.unitframe.units.target.portrait.detachedWidth = nil
+		E.db.unitframe.units.target.portrait.detachedHeight = nil
 	end
 
 	if E.db.enhanced.nameplates.cacheUnitClass ~= nil then
-		E.db.enhanced.nameplates.classCache = true
+		E.db.enhanced.nameplates.classCache = E.db.enhanced.nameplates.cacheUnitClass
+		E.db.enhanced.nameplates.cacheUnitClass = nil
 	end
 	if EnhancedDB and EnhancedDB.UnitClass and next(EnhancedDB.UnitClass) then
 		local classMap = {}
@@ -137,6 +140,7 @@ function addon:DBConversions()
 
 	if E.db.fogofwar then
 		E.db.enhanced.map.fogClear.enable = E.db.fogofwar.enable
+		self.needsReload = self.needsReload or E.db.fogofwar.enable
 
 		if E.db.fogofwar.color then
 			E.db.enhanced.map.fogClear.color.r = E.db.fogofwar.color.r
@@ -147,34 +151,151 @@ function addon:DBConversions()
 
 		E.db.fogofwar = nil
 	end
+
+	self:MovedToElvUI()
 end
 
-function addon:PrintAddonMerged(mergedAddonName)
-	local _, _, _, enabled, _, reason = GetAddOnInfo(mergedAddonName)
-	if reason == "MISSING" then return end
+-- ElvUI does these by itself now, keep what was set here
+function addon:MovedToElvUI()
+	local general = E.db.enhanced.general
 
-	local text = format(L["Addon |cffFFD100%s|r was merged into |cffFFD100ElvUI_Enhanced|r.\nPlease remove it to avoid conflicts."], mergedAddonName)
-	E:Print(text)
+	if general.autoRepChange then
+		E.db.general.autoTrackReputation = true
+	end
 
-	if enabled then
-		if not E.PopupDialogs.ENHANCED_MERGED_ADDON then
-			E.PopupDialogs.ENHANCED_MERGED_ADDON = {
-				button2 = CANCEL,
-				OnAccept = function()
-					DisableAddOn(E.PopupDialogs.ENHANCED_MERGED_ADDON.mergedAddonName)
-					ReloadUI()
-				end,
-				whileDead = 1,
-				hideOnEscape = false
-			}
+	if general.hideZoneText then
+		E.db.general.hideZoneText = true
+		E:GetModule("Misc"):ZoneTextToggle()
+	end
+
+	general.autoRepChange, general.hideZoneText = nil, nil
+
+	if E.private.general.selectQuestReward ~= nil then
+		E.private.enhanced.selectQuestReward = E.private.general.selectQuestReward
+		E.private.general.selectQuestReward = nil
+	end
+
+	local errorFrame = E.db.enhanced.blizzard.errorFrame
+	if errorFrame.font or errorFrame.fontSize or errorFrame.fontOutline then
+		if errorFrame.enable then
+			local errortext = E.db.general.fonts.errortext
+			errortext.enable = true
+			errortext.font = errorFrame.font or "PT Sans Narrow"
+			errortext.size = errorFrame.fontSize or 12
+			errortext.outline = errorFrame.fontOutline or "NONE"
+
+			E:UpdateBlizzardFonts()
 		end
 
-		local popup = E.PopupDialogs.ENHANCED_MERGED_ADDON
-		popup.text = text
-		popup.button1 = format("Disable %s", string.gsub(mergedAddonName, "^ElvUI_", ""))
-
-		E:StaticPopup_Show("ENHANCED_MERGED_ADDON")
+		errorFrame.font, errorFrame.fontSize, errorFrame.fontOutline = nil, nil, nil
 	end
+
+	local nameplates = E.db.enhanced.nameplates
+	if nameplates.titleCache then
+		local units = E.db.nameplates.units
+		self:MoveTitle(units.FRIENDLY_PLAYER.title, nameplates.guild, "guild")
+		self:MoveTitle(units.FRIENDLY_NPC.title, nameplates.npc, "npctitle")
+		self:MoveTitle(units.ENEMY_NPC.title, nameplates.npc, "npctitle")
+
+		nameplates.rememberTitles = true
+		E:GetModule("NamePlates"):ConfigureAll()
+	end
+
+	nameplates.titleCache, nameplates.guild, nameplates.npc = nil, nil, nil
+
+	-- lists of the old titles, new ones are saved by name
+	EnhancedDB.UnitTitle, EnhancedDB.GuildList, EnhancedDB.NPCList = nil, nil, nil
+end
+
+function addon:MoveTitle(title, old, tag)
+	if title.enable then return end -- already uses the one of ElvUI
+
+	title.enable = true
+	title.font = old and old.font or "PT Sans Narrow"
+	title.fontSize = old and old.fontSize or 11
+	title.fontOutline = old and old.fontOutline or "OUTLINE"
+	title.format = format("%s[%s%s]", old and old.reactionColor and "[reactioncolor]" or "", tag, old and old.separator == "<" and ":brackets" or "")
+end
+
+-- addons which are part of Enhanced now, and the setting that turns them on here
+local mergedAddons = {
+	{"ElvUI_MinimapButtons"},
+	{"ElvUI_FogofWar"},
+	{"ElvUI_ProfileConverter"},
+	{"ElvUI_EnhancedFriendsList", "friendsList"},
+	{"ElvUI_SwingBar", "swingBar"},
+	{"ElvUI_VisualProcs", "visualProcs"}
+}
+
+-- the old addon is still enabled, it does the work until the next reload
+local standalone = {}
+for _, data in ipairs(mergedAddons) do
+	local _, _, _, enabled, _, reason = GetAddOnInfo(data[1])
+	standalone[data[1]] = enabled and reason ~= "MISSING"
+end
+
+function addon:IsStandalone(name)
+	return standalone[name]
+end
+
+-- files of features that need a reload to be turned on stop loading when this is true
+local function IsOff(settings, ...)
+	if not settings then return end -- not known yet, better load it
+
+	local value = settings.enhanced -- only has what was changed at this point, the defaults are all off
+	for i = 1, select("#", ...) do
+		value = type(value) == "table" and value[select(i, ...)]
+	end
+
+	return not value
+end
+
+function addon:IsOff(...)
+	return IsOff(E.private, ...)
+end
+
+function addon:IsOffInProfile(...)
+	return IsOff(E.db, ...)
+end
+
+-- the game finds new files only after a restart, not after a reload
+function addon:NeedsRestart()
+	return not E:GetModule("Enhanced_ProfileConverter", true)
+end
+
+-- turns the old ones off, not before login because their saved data has to be loaded once
+function addon:CheckMergedAddons()
+	if self:NeedsRestart() then
+		E:Print(L["ElvUI Enhanced was updated. Please close the game completely and start it again."])
+		return
+	end
+
+	local found = {}
+	for _, data in ipairs(mergedAddons) do
+		local name, setting = data[1], data[2]
+
+		if self:IsStandalone(name) then
+			found[#found + 1] = name
+			DisableAddOn(name)
+
+			if setting then
+				E.private.enhanced[setting] = true
+			end
+		end
+	end
+
+	if #found == 0 then return end
+
+	E.PopupDialogs.ENHANCED_MERGED_ADDON = {
+		text = format(L["These addons are part of |cffFFD100ElvUI_Enhanced|r now, the old ones were turned off:\n\n|cffFFD100%s|r\n\nReload to finish. Your settings are kept."], table.concat(found, "\n")),
+		button1 = ACCEPT,
+		button2 = CANCEL,
+		OnAccept = ReloadUI,
+		whileDead = 1,
+		hideOnEscape = false
+	}
+
+	E:StaticPopup_Show("ENHANCED_MERGED_ADDON")
 end
 
 function addon:Initialize()
@@ -196,8 +317,11 @@ function addon:Initialize()
 		end
 	end
 
-	self:PrintAddonMerged("ElvUI_MinimapButtons")
-	self:PrintAddonMerged("ElvUI_FogofWar")
+	if self.needsReload then -- an old setting was carried over, its files were not loaded
+		E:StaticPopup_Show("PRIVATE_RL")
+	end
+
+	self:CheckMergedAddons()
 end
 
 local function InitializeCallback()

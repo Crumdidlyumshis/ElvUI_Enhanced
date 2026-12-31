@@ -3,4 +3,5 @@
 	<Script file="WorldMapBlips.lua"/>
 	<Script file="MinimapButtonGrabber.lua"/>
 	<Script file="FogClear.lua"/>
+	<Script file="FogClearData.lua"/>
 </Ui>

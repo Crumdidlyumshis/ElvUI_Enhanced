@@ -3,2037 +3,836 @@ local EE = E:GetModule("ElvUI_Enhanced")
 local ACH = E.Libs.ACH
 
 local format = string.format
+local ipairs, unpack = ipairs, unpack
+local GetAddOnMetadata = GetAddOnMetadata
 
-local C = {
-	version = tonumber(GetAddOnMetadata("ElvUI_OptionsUI", "Version")),
-	Blank = function() return "" end,
-	SearchCache = {},
-	SearchText = "",
+local ENABLE = format("|cff40c057%s|r", L["Enable"])
+local ICON_COORDS = {0.08, 0.92, 0.08, 0.92}
+
+local TEXT_POINTS = {
+	TOP = "TOP",
+	TOPLEFT = "TOPLEFT",
+	TOPRIGHT = "TOPRIGHT",
+	BOTTOM = "BOTTOM",
+	BOTTOMLEFT = "BOTTOMLEFT",
+	BOTTOMRIGHT = "BOTTOMRIGHT"
 }
 
-C.Values = {
-	GrowthDirection = {
-		DOWN_RIGHT = format(L["%s and then %s"], L["Down"], L["Right"]),
-		DOWN_LEFT = format(L["%s and then %s"], L["Down"], L["Left"]),
-		UP_RIGHT = format(L["%s and then %s"], L["Up"], L["Right"]),
-		UP_LEFT = format(L["%s and then %s"], L["Up"], L["Left"]),
-		RIGHT_DOWN = format(L["%s and then %s"], L["Right"], L["Down"]),
-		RIGHT_UP = format(L["%s and then %s"], L["Right"], L["Up"]),
-		LEFT_DOWN = format(L["%s and then %s"], L["Left"], L["Down"]),
-		LEFT_UP = format(L["%s and then %s"], L["Left"], L["Up"]),
-	},
-	FontFlags = ACH.FontValues,
+local ALL_POINTS = {
+	TOPLEFT = "TOPLEFT",
+	LEFT = "LEFT",
+	BOTTOMLEFT = "BOTTOMLEFT",
+	RIGHT = "RIGHT",
+	TOPRIGHT = "TOPRIGHT",
+	BOTTOMRIGHT = "BOTTOMRIGHT",
+	CENTER = "CENTER",
+	TOP = "TOP",
+	BOTTOM = "BOTTOM"
 }
 
-local function GeneralOptions()
+local offset = {min = -50, max = 50, step = 1}
+local fontSize = {min = 6, max = 36, step = 1}
+local detachedSize = {min = 10, max = 600, step = 1}
+
+do -- the title on top, a label with big centered text
+	local AceGUI = E.Libs.AceGUI
+	local font = CreateFont("ElvUI_EnhancedTitleFont")
+
+	AceGUI:RegisterWidgetType("Enhanced_Title", function()
+		local widget = AceGUI.WidgetRegistry.Label()
+		widget.type = "Enhanced_Title"
+
+		local OnAcquire, SetFontObject = widget.OnAcquire, widget.SetFontObject
+		widget.OnAcquire = function(self)
+			E:SetFont(font, E.media.normFont, 40, "SHADOW")
+
+			OnAcquire(self)
+			self:SetJustifyH("CENTER")
+		end
+		widget.SetFontObject = function(self)
+			SetFontObject(self, font)
+		end
+
+		return widget
+	end, 1)
+end
+
+-- modules which are off are not loaded, their options do nothing until the reload
+local notLoaded = setmetatable({}, {__index = function(_, key)
+	if key ~= "Initialized" then
+		return E.noop
+	end
+end})
+
+local function GetModule(name)
+	return E:GetModule(name, true) or notLoaded
+end
+
+local function InlineGroup(name, order, get, set, disabled)
+	local group = ACH:Group(name, nil, order, nil, get, set, disabled)
+	group.inline = true
+
+	return group
+end
+
+-- an entry of the list on the left
+local function Page(name, order, color, icon)
+	local page = ACH:Group(format("|cff%s%s|r", color, name), nil, order, "tab")
+	page.icon = [[Interface\Icons\]]..icon
+	page.iconCoords = ICON_COORDS
+
+	return page
+end
+
+-- a tab of a page, starts with a box that explains it
+local function Section(name, order, desc, get, set, disabled)
+	local section = ACH:Group(name, nil, order, nil, get, set, disabled)
+	section.args.desc = InlineGroup(L["Description"], 0)
+	section.args.desc.args.text = ACH:Description(desc, 1, "medium")
+
+	return section
+end
+
+local function ColorGetter(getColors, getDefaults, hasAlpha)
+	return function()
+		local t, d = getColors(), getDefaults()
+		return t.r, t.g, t.b, hasAlpha and t.a or 1, d.r, d.g, d.b, hasAlpha and d.a or 1
+	end
+end
+
+local function ReloadPrivate()
+	E:StaticPopup_Show("PRIVATE_RL")
+end
+
+local function ItemOptions()
 	local M = E:GetModule("Enhanced_Misc")
-
-	return {
-		type = "group",
-		name = L["General"],
-		get = function(info) return E.db.enhanced.general[info[#info]] end,
-		args = {
-			header = {
-				order = 1,
-				type = "header",
-				name = EE:ColorizeSettingName(L["General"])
-			},
-			pvpAutoRelease = {
-				type = "toggle",
-				name = L["PvP Autorelease"],
-				desc = L["Automatically release body when killed inside a battleground."],
-				set = function(info, value)
-					E.db.enhanced.general[info[#info]] = value
-					M:AutoRelease()
-				end
-			},
-			autoRepChange = {
-				type = "toggle",
-				name = L["Track Reputation"],
-				desc = L["Automatically change your watched faction on the reputation bar to the faction you got reputation points for."],
-				set = function(info, value)
-					E.db.enhanced.general[info[#info]] = value
-					M:WatchedFaction()
-				end
-			},
-			selectQuestReward = {
-				type = "toggle",
-				name = L["Select Quest Reward"],
-				desc = L["Automatically select the quest reward with the highest vendor sell value."],
-				get = function(info) return E.private.general[info[#info]] end,
-				set = function(info, value)
-					E.private.general[info[#info]] = value
-					M:ToggleQuestReward()
-				end
-			},
-			declineduel = {
-				type = "toggle",
-				name = L["Decline Duel"],
-				desc = L["Auto decline all duels"],
-				set = function(info, value)
-					E.db.enhanced.general[info[#info]] = value
-					M:DeclineDuel()
-				end
-			},
-			hideZoneText = {
-				type = "toggle",
-				name = L["Hide Zone Text"],
-				set = function(info, value)
-					E.db.enhanced.general[info[#info]] = value
-					M:HideZone()
-				end
-			},
-			alreadyKnown = {
-				type = "toggle",
-				name = L["Already Known"],
-				desc = L["Change color of item icons which already known."],
-				set = function(info, value)
-					E.db.enhanced.general[info[#info]] = value
-					E:GetModule("Enhanced_AlreadyKnown"):ToggleState()
-				end
-			},
-			altBuyMaxStack = {
-				type = "toggle",
-				name = L["Alt-Click Merchant"],
-				desc = L["Holding Alt key while buying something from vendor will now buy an entire stack."],
-				set = function(info, value)
-					E.db.enhanced.general[info[#info]] = value
-					M:BuyStackToggle()
-				end
-			},
-			trainAllSkills = {
-				type = "toggle",
-				name = L["Train All Button"],
-				desc = L["Add button to Trainer frame with ability to train all available skills in one click."],
-				set = function(info, value)
-					E.db.enhanced.general.trainAllSkills = value
-					E:GetModule("Enhanced_TrainAll"):ToggleState()
-				end
-			},
-			showQuestLevel = {
-				type = "toggle",
-				name = L["Show Quest Level"],
-				desc = L["Display quest levels at Quest Log."],
-				set = function(info, value)
-					E.db.enhanced.general.showQuestLevel = value
-					M:QuestLevelToggle()
-				end
-			},
-			dpsLinks = {
-				type = "toggle",
-				name = L["Filter DPS meters Spam"],
-				desc = L["Replaces reports from damage meters with a clickable hyperlink to reduce chat spam"],
-				get = function(info) return E.db.enhanced.chat.dpsLinks end,
-				set = function(info, value)
-					E.db.enhanced.chat.dpsLinks = value
-					E:GetModule("Enhanced_DPSLinks"):UpdateSettings()
-				end
-			},
-			moverTransparancy = {
-				order = -2,
-				type = "range",
-				isPercent = true,
-				name = L["Mover Transparency"],
-				desc = L["Changes the transparency of all the movers."],
-				min = 0, max = 1, step = 0.01,
-				set = function(info, value)
-					E.db.enhanced.general[info[#info]] = value
-					M:UpdateMoverTransparancy()
-				end
-			}
-		}
-	}
-end
-
-local function ActionbarOptions()
-	local KPA = E:GetModule("Enhanced_KeyPressAnimation")
-
-	return {
-		type = "group",
-		name = L["ActionBars"],
-		args = {
-			header = {
-				order = 0,
-				type = "header",
-				name = EE:ColorizeSettingName(L["ActionBars"])
-			},
-			keyPressAnimation = {
-				order = 1,
-				type = "group",
-				name = L["Key Press Animation"],
-				guiInline = true,
-				get = function(info) return E.db.enhanced.actionbar.keyPressAnimation[info[#info]] end,
-				set = function(info, value)
-					E.db.enhanced.actionbar.keyPressAnimation[info[#info]] = value
-					KPA:UpdateSetting()
-				end,
-				args = {
-					enable = {
-						order = 1,
-						type = "toggle",
-						name = L["Enable"],
-						get = function(info) return E.private.enhanced.actionbar.keyPressAnimation end,
-						set = function(info, value)
-							E.private.enhanced.actionbar.keyPressAnimation = value
-							E:StaticPopup_Show("PRIVATE_RL")
-						end,
-					},
-					color = {
-						order = 2,
-						type = "color",
-						name = L["COLOR"],
-						get = function(info)
-							local t = E.db.enhanced.actionbar.keyPressAnimation[info[#info]]
-							local d = P.enhanced.actionbar.keyPressAnimation[info[#info]]
-							return t.r, t.g, t.b, t.a, d.r, d.g, d.b
-						end,
-						set = function(info, r, g, b)
-							local t = E.db.enhanced.actionbar.keyPressAnimation[info[#info]]
-							t.r, t.g, t.b = r, g, b
-							KPA:UpdateSetting()
-						end,
-						disabled = function() return not E.private.enhanced.actionbar.keyPressAnimation end,
-					},
-					scale = {
-						order = 3,
-						type = "range",
-						min = 1, max = 3, step = 0.1,
-						isPercent = true,
-						name = L["Scale"],
-						disabled = function() return not E.private.enhanced.actionbar.keyPressAnimation end,
-					},
-					rotation = {
-						order = 4,
-						type = "range",
-						min = 0, max = 360, step = 1,
-						name = L["Rotation"],
-						disabled = function() return not E.private.enhanced.actionbar.keyPressAnimation end,
-					},
-				}
-			}
-		}
-	}
-end
-
-local function BlizzardOptions()
-	local B = E:GetModule("Enhanced_Blizzard")
-	local WF = E:GetModule("Enhanced_WatchFrame")
-	local TAM = E:GetModule("Enhanced_TakeAllMail")
-	local CHAR = E:GetModule("Enhanced_CharacterFrame")
-
-	local choices = {
-		["NONE"] = L["None"],
-		["COLLAPSED"] = L["Collapsed"],
-		["HIDDEN"] = L["Hidden"]
-	}
-
-	return {
-		type = "group",
-		childGroups = "tree",
-		name = L["BlizzUI Improvements"],
-		get = function(info) return E.private.enhanced[info[#info]] end,
-		set = function(info, value)
-			E.private.enhanced[info[#info]] = value
-			E:StaticPopup_Show("PRIVATE_RL")
-		end,
-		args = {
-			header = {
-				order = 1,
-				type = "header",
-				name = EE:ColorizeSettingName(L["BlizzUI Improvements"])
-			},
-			general = {
-				order = 2,
-				type = "group",
-				name = L["General"],
-				args = {
-					header = {
-						order = 1,
-						type = "header",
-						name = L["General"]
-					},
-					deathRecap = {
-						order = 2,
-						type = "toggle",
-						name = L["Death Recap Frame"]
-					},
-					takeAllMail = {
-						order = 3,
-						type = "toggle",
-						name = L["Take All Mail"],
-						get = function(info) return E.db.enhanced.blizzard.takeAllMail end,
-						set = function(info, value)
-							E.db.enhanced.blizzard.takeAllMail = value
-							if value and not TAM.initialized then
-								TAM:Initialize()
-							elseif not value then
-								E:StaticPopup_Show("CONFIG_RL")
-							end
-						end
-					},
-					animatedAchievementBars = {
-						order = 4,
-						type = "toggle",
-						name = L["Animated Achievement Bars"]
-					}
-				}
-			},
-			characterFrame = {
-				order = 3,
-				type = "group",
-				name = L["Character Frame"],
-				get = function(info) return E.private.enhanced.character[info[#info]] end,
-				set = function(info, value)
-					E.private.enhanced.character[info[#info]] = value
-					E:StaticPopup_Show("PRIVATE_RL")
-				end,
-				args = {
-					header = {
-						order = 1,
-						type = "header",
-						name = L["Character Frame"]
-					},
-					enable = {
-						order = 2,
-						type = "toggle",
-						name = L["Enhanced Character Frame"],
-						desc = string.format('%s (%s)', L["Enable/Disable the display of the Cata+ character frame stats panel"], L["Disabled if WotLK HD client interface enabled"]),
-						disabled = function() return E:IsHDPatch() end
-					},
-					modelFrames = {
-						order = 3,
-						type = "toggle",
-						name = L["Enhanced Model Frames"]
-					},
-					animations = {
-						order = 4,
-						type = "toggle",
-						name = L["Smooth Animations"],
-						get = function(info) return E.db.enhanced.character.animations end,
-						set = function(info, value)
-							E.db.enhanced.character.animations = value
-							E:StaticPopup_Show("PRIVATE_RL")
-						end,
-						disabled = function() return not E.private.enhanced.character.enable end
-					},
-					paperdollBackgrounds = {
-						order = 5,
-						type = "group",
-						name = L["Paperdoll Backgrounds"],
-						guiInline = true,
-						get = function(info) return E.db.enhanced.character[info[#info]] end,
-						disabled = function() return not E.private.enhanced.character.enable end,
-						args = {
-							characterBackground = {
-								order = 1,
-								type = "toggle",
-								name = L["Character Background"],
-								set = function(info, value)
-									E.db.enhanced.character.characterBackground = value
-									CHAR:UpdateCharacterModelFrame()
-								end
-							},
-							desaturateCharacter = {
-								order = 2,
-								type = "toggle",
-								name = L["Desaturate"],
-								get = function(info) return E.db.enhanced.character.desaturateCharacter end,
-								set = function(info, value)
-									E.db.enhanced.character.desaturateCharacter = value
-									CHAR:UpdateCharacterModelFrame()
-								end,
-								disabled = function() return not E.private.enhanced.character.enable or not E.db.enhanced.character.characterBackground end
-							},
-							spacer = {
-								order = 3,
-								type = "description",
-								name = " "
-							},
-							petBackground = {
-								order = 4,
-								type = "toggle",
-								name = L["Pet Background"],
-								set = function(info, value)
-									E.db.enhanced.character.petBackground = value
-									CHAR:UpdatePetModelFrame()
-								end
-							},
-							desaturatePet = {
-								order = 5,
-								type = "toggle",
-								name = L["Desaturate"],
-								get = function(info) return E.db.enhanced.character.desaturatePet end,
-								set = function(info, value)
-									E.db.enhanced.character.desaturatePet = value
-									CHAR:UpdatePetModelFrame()
-								end,
-								disabled = function() return not E.private.enhanced.character.enable or not E.db.enhanced.character.petBackground end
-							},
-							spacer2 = {
-								order = 6,
-								type = "description",
-								name = " "
-							},
-							inspectBackground = {
-								order = 6,
-								type = "toggle",
-								name = L["Inspect Background"],
-								set = function(info, value)
-									E.db.enhanced.character.inspectBackground = value
-									CHAR:UpdateInspectModelFrame()
-								end
-							},
-							desaturateInspect = {
-								order = 8,
-								type = "toggle",
-								name = L["Desaturate"],
-								get = function(info) return E.db.enhanced.character.desaturateInspect end,
-								set = function(info, value)
-									E.db.enhanced.character.desaturateInspect = value
-									CHAR:UpdateInspectModelFrame()
-								end,
-								disabled = function() return not E.private.enhanced.character.enable or not E.db.enhanced.character.inspectBackground end
-							},
-							spacer3 = {
-								order = 9,
-								type = "description",
-								name = " "
-							},
-							companionBackground = {
-								order = 10,
-								type = "toggle",
-								name = L["Companion Background"],
-								set = function(info, value)
-									E.db.enhanced.character.companionBackground = value
-									CHAR:UpdateCompanionModelFrame()
-								end
-							},
-							desaturateCompanion = {
-								order = 11,
-								type = "toggle",
-								name = L["Desaturate"],
-								get = function(info) return E.db.enhanced.character.desaturateCompanion end,
-								set = function(info, value)
-									E.db.enhanced.character.desaturateCompanion = value
-									CHAR:UpdateCompanionModelFrame()
-								end,
-								disabled = function() return not E.private.enhanced.character.enable or not E.db.enhanced.character.companionBackground end
-							}
-						}
-					}
-				}
-			},
-			dressingRoom = {
-				order = 4,
-				type = "group",
-				name = L["Dressing Room"],
-				get = function(info) return E.db.enhanced.blizzard.dressUpFrame[info[#info]] end,
-				set = function(info, value)
-					E.db.enhanced.blizzard.dressUpFrame[info[#info]] = value
-					E:GetModule("Enhanced_Blizzard"):UpdateDressUpFrame()
-				end,
-				args = {
-					header = {
-						order = 1,
-						type = "header",
-						name = L["Dressing Room"],
-					},
-					enable = {
-						order = 2,
-						type = "toggle",
-						name = L["Enable"],
-						set = function(info, value)
-							E.db.enhanced.blizzard.dressUpFrame[info[#info]] = value
-							E:StaticPopup_Show("PRIVATE_RL")
-						end,
-					},
-					multiplier = {
-						order = 3,
-						type = "range",
-						min = 1, max = 2, step = 0.01,
-						isPercent = true,
-						name = L["Scale"],
-						disabled = function() return not E.db.enhanced.blizzard.dressUpFrame.enable end
-					},
-					undressButton = {
-						order = 4,
-						type = "toggle",
-						name = L["Undress Button"],
-						desc = L["Add button to Dressing Room frame with ability to undress model."],
-						get = function(info) return E.db.enhanced.general.undressButton end,
-						set = function(info, value)
-							E.db.enhanced.general.undressButton = value
-							E:GetModule("Enhanced_UndressButtons"):ToggleState()
-						end
-					}
-				}
-			},
-			timerTracker = {
-				order = 5,
-				type = "group",
-				name = L["Timer Tracker"],
-				get = function(info) return E.db.enhanced.timerTracker[info[#info]] end,
-				args = {
-					header = {
-						order = 1,
-						type = "header",
-						name = L["Timer Tracker"]
-					},
-					enable = {
-						order = 2,
-						type = "toggle",
-						name = L["Enable"],
-						set = function(info, value)
-							E.db.enhanced.timerTracker.enable = value
-							E:GetModule("Enhanced_TimerTracker"):ToggleState()
-						end
-					},
-					dbm = {
-						order = 3,
-						type = "toggle",
-						name = L["Hook DBM"],
-						set = function(info, value)
-							E.db.enhanced.timerTracker.dbm = value
-							E:GetModule("Enhanced_TimerTracker"):HookDBM()
-						end,
-						disabled = function() return not E.db.enhanced.timerTracker.enable end
-					},
-					dbmTimerType = {
-						order = 8,
-						type = "select",
-						name = L["DBM Timer Type"],
-						set = function(info, value)
-							E.db.enhanced.timerTracker.dbmTimerType = value
-						end,
-						values = {
-							[1] = L["PvP"],
-							[2] = L["Challenge Mode"],
-							[3] = L["Player Countdown"]
-						},
-						disabled = function() return not E.db.enhanced.timerTracker.enable or not E.db.enhanced.timerTracker.dbm end
-					}
-				}
-			},
-			watchframe = {
-				order = 6,
-				type = "group",
-				name = L["Watch Frame"],
-				get = function(info) return E.db.enhanced.watchframe[info[#info]] end,
-				set = function(info, value)
-					E.db.enhanced.watchframe[info[#info]] = value
-					WF:UpdateSettings()
-				end,
-				args = {
-					header = {
-						order = 1,
-						type = "header",
-						name = L["Watch Frame"],
-					},
-					intro = {
-						order = 2,
-						type = "description",
-						name = L["WATCHFRAME_DESC"]
-					},
-					enable = {
-						order = 3,
-						type = "toggle",
-						name = L["Enable"]
-					},
-					level = {
-						order = 4,
-						type = "toggle",
-						name = L["Show Quest Level"],
-						desc = L["Display quest levels at Quest Tracker."],
-						set = function(info, value)
-							E.db.enhanced.watchframe.level = value
-							WF:QuestLevelToggle()
-						end
-					},
-					color = {
-						order = 5,
-						type = "toggle",
-						name = L["Colorize Quests"],
-						desc = L["Color quests by difficulty and progress in the Quest Tracker."],
-						set = function(info, value)
-							E.db.enhanced.watchframe.color = value
-							WF:QuestColorToggle()
-						end
-					},
-					settings = {
-						order = 6,
-						type = "group",
-						name = L["Visibility State"],
-						guiInline = true,
-						get = function(info) return E.db.enhanced.watchframe[info[#info]] end,
-						set = function(info, value)
-							E.db.enhanced.watchframe[info[#info]] = value
-							WF:ChangeState()
-						end,
-						disabled = function() return not E.db.enhanced.watchframe.enable end,
-						args = {
-							city = {
-								order = 1,
-								type = "select",
-								name = L["City (Resting)"],
-								values = choices
-							},
-							pvp = {
-								order = 2,
-								type = "select",
-								name = L["PvP"],
-								values = choices
-							},
-							arena = {
-								order = 3,
-								type = "select",
-								name = L["Arena"],
-								values = choices
-							},
-							party = {
-								order = 4,
-								type = "select",
-								name = L["Party"],
-								values = choices
-							},
-							raid = {
-								order = 5,
-								type = "select",
-								name = L["Raid"],
-								values = choices
-							}
-						}
-					}
-				}
-			},
-			errorFrame = {
-				order = 7,
-				type = "group",
-				name = L["Error Frame"],
-				get = function(info) return E.db.enhanced.blizzard.errorFrame[info[#info]] end,
-				set = function(info, value)
-					E.db.enhanced.blizzard.errorFrame[info[#info]] = value
-					B:ErrorFrameSize()
-				end,
-				args = {
-					header = {
-						order = 1,
-						type = "header",
-						name = L["Error Frame"]
-					},
-					enable = {
-						order = 2,
-						type = "toggle",
-						name = L["Enable"],
-						set = function(info, value)
-							E.db.enhanced.blizzard.errorFrame[info[#info]] = value
-							B:CustomErrorFrameToggle()
-						end
-					},
-					width = {
-						order = 3,
-						type = "range",
-						min = 100, max = 1000, step = 1,
-						name = L["Width"],
-						desc = L["Set the width of Error Frame. Too narrow frame may cause messages to be split in several lines"],
-						disabled = function() return not E.db.enhanced.blizzard.errorFrame.enable end
-					},
-					height = {
-						order = 4,
-						type = "range",
-						min = 30, max = 300, step = 1,
-						name = L["Height"],
-						desc = L["Set the height of Error Frame. Higher frame can show more lines at once."],
-						disabled = function() return not E.db.enhanced.blizzard.errorFrame.enable end
-					},
-					spacer = {
-						order = 5,
-						type = "description",
-						name = " "
-					},
-					font = {
-						order = 6,
-						type = "select",
-						dialogControl = "LSM30_Font",
-						name = L["Font"],
-						values = AceGUIWidgetLSMlists.font,
-						disabled = function() return not E.db.enhanced.blizzard.errorFrame.enable end
-					},
-					fontSize = {
-						order = 7,
-						type = "range",
-						min = 6, max = 36, step = 1,
-						name = L["Font Size"],
-						disabled = function() return not E.db.enhanced.blizzard.errorFrame.enable end
-					},
-					fontOutline = {
-						order = 8,
-						type = "select",
-						name = L["Font Outline"],
-						values = C.Values.FontFlags,
-						disabled = function() return not E.db.enhanced.blizzard.errorFrame.enable end
-					}
-				}
-			}
-		}
-	}
-end
-
-local function EquipmentInfoOptions()
 	local EI = E:GetModule("Enhanced_EquipmentInfo")
+	local page = Page(L["Items"], 1, "f6b93b", "INV_Misc_Bag_08")
 
-	return {
-		type = "group",
-		name = L["Equipment Info"],
-		args = {
-			header = {
-				order = 1,
-				type = "header",
-				name = EE:ColorizeSettingName(L["Equipment Info"])
-			},
-			enable = {
-				order = 2,
-				type = "toggle",
-				width = "full",
-				name = L["Enable"],
-				get = function(info) return E.db.enhanced.equipment[info[#info]] end,
-				set = function(info, value)
-					E.db.enhanced.equipment[info[#info]] = value
-					EI:ToggleState()
-				end,
-			},
-			itemlevel = {
-				order = 3,
-				type = "group",
-				guiInline = true,
-				name = L["Item Level"],
-				get = function(info) return E.db.enhanced.equipment.itemlevel[info[#info]] end,
-				set = function(info, value)
-					E.db.enhanced.equipment.itemlevel[info[#info]] = value
-					EI:UpdateText()
-				end,
-				disabled = function() return not (E.db.enhanced.equipment.enable and E.db.enhanced.equipment.itemlevel.enable) end,
-				args = {
-					info = {
-						order = 1,
-						type = "description",
-						name = L["ITEMLEVEL_DESC"]
-					},
-					enable = {
-						order = 2,
-						type = "toggle",
-						name = L["Enable"],
-						desc = L["Enable/Disable the display of item levels on the character screen."],
-						disabled = function() return not E.db.enhanced.equipment.enable end,
-					},
-					qualityColor = {
-						order = 3,
-						type = "toggle",
-						name = L["Quality Color"]
-					},
-					spacer = {
-						order = 4,
-						type = "description",
-						name = " "
-					},
-					position = {
-						order = 5,
-						type = "select",
-						name = L["Position"],
-						values = {
-							["TOP"] = "TOP",
-							["TOPLEFT"] = "TOPLEFT",
-							["TOPRIGHT"] = "TOPRIGHT",
-							["BOTTOM"] = "BOTTOM",
-							["BOTTOMLEFT"] = "BOTTOMLEFT",
-							["BOTTOMRIGHT"] = "BOTTOMRIGHT"
-						},
-						set = function(info, value)
-							E.db.enhanced.equipment.itemlevel[info[#info]] = value
-							EI:UpdateTextSettings()
-						end
-					},
-					xOffset = {
-						order = 6,
-						type = "range",
-						min = -50, max = 50, step = 1,
-						name = L["X-Offset"],
-						set = function(info, value)
-							E.db.enhanced.equipment.itemlevel[info[#info]] = value
-							EI:UpdateTextSettings()
-						end
-					},
-					yOffset = {
-						order = 7,
-						type = "range",
-						min = -50, max = 50, step = 1,
-						name = L["Y-Offset"],
-						set = function(info, value)
-							E.db.enhanced.equipment.itemlevel[info[#info]] = value
-							EI:UpdateTextSettings()
-						end
-					}
-				}
-			},
-			durability = {
-				order = 4,
-				type = "group",
-				name = DURABILITY,
-				guiInline = true,
-				get = function(info) return E.db.enhanced.equipment.durability[info[#info]] end,
-				set = function(info, value)
-					E.db.enhanced.equipment.durability[info[#info]] = value
-					EI:UpdateText()
-				end,
-				disabled = function() return not (E.db.enhanced.equipment.enable and E.db.enhanced.equipment.durability.enable) end,
-				args = {
-					info = {
-						order = 1,
-						type = "description",
-						name = L["DURABILITY_DESC"]
-					},
-					enable = {
-						order = 2,
-						type = "toggle",
-						name = L["Enable"],
-						desc = L["Enable/Disable the display of durability information on the character screen."],
-						disabled = function() return not E.db.enhanced.equipment.enable end,
-					},
-					onlydamaged = {
-						order = 3,
-						type = "toggle",
-						name = L["Damaged Only"],
-						desc = L["Only show durabitlity information for items that are damaged."],
-					},
-					spacer = {
-						order = 4,
-						type = "description",
-						name = " "
-					},
-					position = {
-						order = 5,
-						type = "select",
-						name = L["Position"],
-						values = {
-							["TOP"] = "TOP",
-							["TOPLEFT"] = "TOPLEFT",
-							["TOPRIGHT"] = "TOPRIGHT",
-							["BOTTOM"] = "BOTTOM",
-							["BOTTOMLEFT"] = "BOTTOMLEFT",
-							["BOTTOMRIGHT"] = "BOTTOMRIGHT"
-						},
-						set = function(info, value)
-							E.db.enhanced.equipment.durability[info[#info]] = value
-							EI:UpdateTextSettings()
-						end
-					},
-					xOffset = {
-						order = 6,
-						type = "range",
-						min = -50, max = 50, step = 1,
-						name = L["X-Offset"],
-						set = function(info, value)
-							E.db.enhanced.equipment.durability[info[#info]] = value
-							EI:UpdateTextSettings()
-						end
-					},
-					yOffset = {
-						order = 7,
-						type = "range",
-						min = -50, max = 50, step = 1,
-						name = L["Y-Offset"],
-						set = function(info, value)
-							E.db.enhanced.equipment.durability[info[#info]] = value
-							EI:UpdateTextSettings()
-						end
-					}
-				}
-			},
-			fontGroup = {
-				order = 5,
-				type = "group",
-				guiInline = true,
-				name = L["Font"],
-				get = function(info) return E.db.enhanced.equipment[info[#info]] end,
-				set = function(info, value)
-					E.db.enhanced.equipment[info[#info]] = value
-					EI:UpdateTextSettings()
-				end,
-				disabled = function() return not E.db.enhanced.equipment.enable end,
-				args = {
-					font = {
-						order = 1,
-						type = "select",
-						dialogControl = "LSM30_Font",
-						name = L["Font"],
-						values = AceGUIWidgetLSMlists.font
-					},
-					fontSize = {
-						order = 2,
-						type = "range",
-						min = 6, max = 36, step = 1,
-						name = L["Font Size"]
-					},
-					fontOutline = {
-						order = 3,
-						type = "select",
-						name = L["Font Outline"],
-						values = C.Values.FontFlags
-					}
-				}
-			}
-		}
-	}
+	local general = Section(L["General"], 1, L["Small helpers for merchants, trainers and the mailbox."], function(info) return E.db.enhanced.general[info[#info]] end)
+	page.args.general = general
+	general.args.alreadyKnown = ACH:Toggle(L["Already Known"], L["Change color of item icons which already known."], 1, nil, nil, nil, nil, function(_, value) E.db.enhanced.general.alreadyKnown = value E:GetModule("Enhanced_AlreadyKnown"):ToggleState() end)
+	general.args.altBuyMaxStack = ACH:Toggle(L["Alt-Click Merchant"], L["Holding Alt key while buying something from vendor will now buy an entire stack."], 2, nil, nil, nil, nil, function(_, value) E.db.enhanced.general.altBuyMaxStack = value M:BuyStackToggle() end)
+	general.args.trainAllSkills = ACH:Toggle(L["Train All Button"], L["Add button to Trainer frame with ability to train all available skills in one click."], 3, nil, nil, nil, nil, function(_, value) E.db.enhanced.general.trainAllSkills = value E:GetModule("Enhanced_TrainAll"):ToggleState() end)
+	general.args.takeAllMail = ACH:Toggle(L["Take All Mail"], L["Add buttons to the mailbox which take all items or only the money."], 4, nil, nil, nil, function() return E.db.enhanced.blizzard.takeAllMail end, function(_, value)
+		E.db.enhanced.blizzard.takeAllMail = value
+
+		local TAM = E:GetModule("Enhanced_TakeAllMail")
+		if value and not TAM.initialized then
+			TAM:Initialize()
+		elseif not value then
+			E:StaticPopup_Show("CONFIG_RL")
+		end
+	end)
+
+	local function disabled() return not E.db.enhanced.equipment.enable end
+	local function SetPosition(which)
+		return function(info, value) E.db.enhanced.equipment[which][info[#info]] = value EI:UpdateTextSettings() end
+	end
+
+	local equipment = Section(L["Equipment Info"], 2, L["Shows the durability and the item level on the slots of the character screen."])
+	page.args.equipment = equipment
+	equipment.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.db.enhanced.equipment.enable end, function(_, value) E.db.enhanced.equipment.enable = value EI:ToggleState() end)
+
+	local function durabilityDisabled() return disabled() or not E.db.enhanced.equipment.durability.enable end
+	local durability = InlineGroup(DURABILITY, 2, function(info) return E.db.enhanced.equipment.durability[info[#info]] end, function(info, value) E.db.enhanced.equipment.durability[info[#info]] = value EI:UpdateText() end, durabilityDisabled)
+	equipment.args.durability = durability
+	durability.args.enable = ACH:Toggle(ENABLE, L["Enable/Disable the display of durability information on the character screen."], 1, nil, nil, nil, nil, nil, disabled)
+	durability.args.onlydamaged = ACH:Toggle(L["Damaged Only"], L["Only show durability information for items that are damaged."], 2)
+	durability.args.spacer = ACH:Spacer(3, "full")
+	durability.args.position = ACH:Select(L["Position"], nil, 4, TEXT_POINTS, nil, nil, nil, SetPosition("durability"))
+	durability.args.xOffset = ACH:Range(L["X-Offset"], nil, 5, offset, nil, nil, SetPosition("durability"))
+	durability.args.yOffset = ACH:Range(L["Y-Offset"], nil, 6, offset, nil, nil, SetPosition("durability"))
+
+	local function itemLevelDisabled() return disabled() or not E.db.enhanced.equipment.itemlevel.enable end
+	local itemlevel = InlineGroup(L["Item Level"], 3, function(info) return E.db.enhanced.equipment.itemlevel[info[#info]] end, function(info, value) E.db.enhanced.equipment.itemlevel[info[#info]] = value EI:UpdateText() end, itemLevelDisabled)
+	equipment.args.itemlevel = itemlevel
+	itemlevel.args.info = ACH:Description(L["Only used while ElvUI does not show its own item levels, which need the Enhanced Character Frame."], 0, "medium")
+	itemlevel.args.enable = ACH:Toggle(ENABLE, L["Enable/Disable the display of item levels on the character screen."], 1, nil, nil, nil, nil, nil, disabled)
+	itemlevel.args.qualityColor = ACH:Toggle(L["Quality Color"], nil, 2)
+	itemlevel.args.elvui = ACH:Execute(L["Options of ElvUI"], nil, 3, function() E.Libs.AceConfigDialog:SelectGroup("ElvUI", "general", "blizzardImprovements", "itemLevelInfo") end, nil, nil, nil, nil, nil, false)
+	itemlevel.args.spacer = ACH:Spacer(4, "full")
+	itemlevel.args.position = ACH:Select(L["Position"], nil, 5, TEXT_POINTS, nil, nil, nil, SetPosition("itemlevel"))
+	itemlevel.args.xOffset = ACH:Range(L["X-Offset"], nil, 6, offset, nil, nil, SetPosition("itemlevel"))
+	itemlevel.args.yOffset = ACH:Range(L["Y-Offset"], nil, 7, offset, nil, nil, SetPosition("itemlevel"))
+
+	local font = InlineGroup(L["Font"], 4, function(info) return E.db.enhanced.equipment[info[#info]] end, function(info, value) E.db.enhanced.equipment[info[#info]] = value EI:UpdateTextSettings() end, disabled)
+	equipment.args.fontGroup = font
+	font.args.font = ACH:SharedMediaFont(L["Font"], nil, 1)
+	font.args.fontSize = ACH:Range(L["Font Size"], nil, 2, fontSize)
+	font.args.fontOutline = ACH:FontFlags(L["Font Outline"], nil, 3)
+
+	return page
+end
+
+local function CombatOptions()
+	local page = Page(L["Combat"], 2, "e55039", "Ability_DualWield")
+
+	-- Lose Control
+	local function loseDisabled() return not E.private.enhanced.loseControl.enable end
+	local lose = Section(L["Lose Control"], 1, L["Shows a big icon with the time left while you are stunned, silenced or can't control your character."], function(info) return E.db.enhanced.loseControl[info[#info]] end, function(info, value) E.db.enhanced.loseControl[info[#info]] = value E:GetModule("Enhanced_LoseControl"):UpdateSettings() end)
+	page.args.loseControl = lose
+	lose.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.loseControl.enable end, function(_, value) E.private.enhanced.loseControl.enable = value E:GetModule("Enhanced_LoseControl"):ToggleState() end)
+	lose.args.compactMode = ACH:Toggle(L["Compact mode"], nil, 2, nil, nil, nil, nil, nil, loseDisabled)
+	lose.args.iconSize = ACH:Range(L["Icon Size"], nil, 3, {min = 30, max = 120, step = 1}, nil, nil, nil, loseDisabled)
+
+	local types = InlineGroup(TYPE, 4, nil, function(info, value) E.db.enhanced.loseControl[info[#info]] = value end, loseDisabled)
+	lose.args.typeGroup = types
+	types.args.CC = ACH:Toggle(L["CC"], nil, 1)
+	types.args.PvE = ACH:Toggle(L["PvE"], nil, 2)
+	types.args.Silence = ACH:Toggle(L["Silence"], nil, 3)
+	types.args.Disarm = ACH:Toggle(L["Disarm"], nil, 4)
+	types.args.Root = ACH:Toggle(L["Root"], nil, 5)
+	types.args.Snare = ACH:Toggle(L["Snare"], nil, 6)
+
+	-- Interrupt Tracker
+	local function interruptDisabled() return not E.private.enhanced.interruptTracker.enable end
+	local function placeDisabled() return interruptDisabled() or E.private.enhanced.interruptTracker.everywhere end
+	local interrupt = Section(L["Interrupt Tracker"], 2, L["Shows the cooldowns of the interrupts used by enemy players."], function(info) return E.db.enhanced.interruptTracker[info[#info]] end, function(info, value) E.db.enhanced.interruptTracker[info[#info]] = value GetModule("Enhanced_InterruptTracker"):UpdateAllIconsTimers() end)
+	page.args.interruptTracker = interrupt
+	interrupt.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.interruptTracker.enable end, function(_, value) E.private.enhanced.interruptTracker.enable = value ReloadPrivate() end)
+	interrupt.args.size = ACH:Range(L["Size"], nil, 2, {min = 10, max = 120, step = 1}, nil, nil, nil, interruptDisabled)
+
+	local places = InlineGroup(L["Where to show"], 3, function(info) return E.private.enhanced.interruptTracker[info[#info]] end, function(info, value) E.private.enhanced.interruptTracker[info[#info]] = value GetModule("Enhanced_InterruptTracker"):UpdateState() end, interruptDisabled)
+	interrupt.args.enableGroup = places
+	places.args.everywhere = ACH:Toggle(L["Everywhere"], L["Show Everywhere"], 1)
+	places.args.arena = ACH:Toggle(ARENA, L["Show on Arena."], 2, nil, nil, nil, nil, nil, placeDisabled)
+	places.args.battleground = ACH:Toggle(BATTLEGROUND, L["Show on Battleground."], 3, nil, nil, nil, nil, nil, placeDisabled)
+
+	local text = InlineGroup(L["Text"], 4, function(info) return E.db.enhanced.interruptTracker.text[info[#info]] end, function(info, value) E.db.enhanced.interruptTracker.text[info[#info]] = value GetModule("Enhanced_InterruptTracker"):UpdateAllIconsTimers() end, interruptDisabled)
+	interrupt.args.textGroup = text
+	text.args.position = ACH:Select(L["Text Position"], nil, 1, ALL_POINTS)
+	text.args.xOffset = ACH:Range(L["X-Offset"], nil, 2, {min = -300, max = 300, step = 1})
+	text.args.yOffset = ACH:Range(L["Y-Offset"], nil, 3, {min = -300, max = 300, step = 1})
+	text.args.font = ACH:SharedMediaFont(L["Font"], nil, 4)
+	text.args.fontSize = ACH:Range(L["Font Size"], nil, 5, fontSize)
+	text.args.fontOutline = ACH:FontFlags(L["Font Outline"], nil, 6)
+
+	-- Timer Tracker
+	local function timerDisabled() return not E.db.enhanced.timerTracker.enable end
+	local timer = Section(L["Timer Tracker"], 3, L["Shows big numbers in the middle of the screen before a battleground, an arena or a pull starts."], function(info) return E.db.enhanced.timerTracker[info[#info]] end)
+	page.args.timerTracker = timer
+	timer.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", nil, function(_, value) E.db.enhanced.timerTracker.enable = value E:GetModule("Enhanced_TimerTracker"):ToggleState() end)
+	timer.args.dbm = ACH:Toggle(L["Hook DBM"], nil, 2, nil, nil, nil, nil, function(_, value) E.db.enhanced.timerTracker.dbm = value E:GetModule("Enhanced_TimerTracker"):HookDBM() end, timerDisabled)
+	timer.args.dbmTimerType = ACH:Select(L["DBM Timer Type"], nil, 3, {L["PvP"], L["Challenge Mode"], L["Player Countdown"]}, nil, nil, nil, function(_, value) E.db.enhanced.timerTracker.dbmTimerType = value end, function() return timerDisabled() or not E.db.enhanced.timerTracker.dbm end)
+
+	-- Death Recap
+	local death = Section(L["Death Recap"], 4, L["Shows the last hits you took after you died."])
+	page.args.deathRecap = death
+	death.args.deathRecap = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.deathRecap end, function(_, value) E.private.enhanced.deathRecap = value ReloadPrivate() end)
+
+	return page
 end
 
 local function MapOptions()
 	local MFC = E:GetModule("Enhanced_FogClear")
+	local ML = E:GetModule("Enhanced_MinimapLocation")
+	local MBG = E:GetModule("Enhanced_MinimapButtonGrabber")
+	local page = Page(L["Maps"], 3, "78e08f", "INV_Misc_Map_01")
 
-	return {
-		type = "group",
-		name = L["Map"],
-		args = {
-			header = {
-				order = 0,
-				type = "header",
-				name = EE:ColorizeSettingName(L["Map"])
-			},
-			fogClear ={
-				type = "group",
-				name = L["Fog of War"],
-				guiInline = true,
-				args = {
-					enable = {
-						order = 1,
-						type = "toggle",
-						name = L["Enable"],
-						get = function(info) return E.db.enhanced.map.fogClear.enable end,
-						set = function(info, value)
-							E.db.enhanced.map.fogClear.enable = value
-							MFC:UpdateFog()
-						end
-					},
-					overlay = {
-						order = 2,
-						type = "color",
-						name = L["Overlay Color"],
-						hasAlpha = true,
-						get = function(info)
-							local t = E.db.enhanced.map.fogClear.color
-							local d = E.db.enhanced.map.fogClear.color
-							return t.r, t.g, t.b, t.a, d.r, d.g, d.b, d.a
-						end,
-						set = function(_, r, g, b, a)
-							local color = E.db.enhanced.map.fogClear.color
-							color.r, color.g, color.b, color.a = r, g, b, a
-							MFC:UpdateWorldMapOverlays()
-						end,
-						disabled = function() return not E.db.enhanced.map.fogClear.enable end
-					}
-				}
-			}
-		}
+	-- Fog of War
+	local fog = Section(L["Fog of War"], 1, L["Shows the areas of the world map which you have not discovered yet."])
+	page.args.fogClear = fog
+	fog.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.db.enhanced.map.fogClear.enable end, function(_, value)
+		E.db.enhanced.map.fogClear.enable = value
+		MFC:UpdateFog()
+
+		if value and not MFC.Overlays then -- the map data is only loaded while this is on
+			E:StaticPopup_Show("CONFIG_RL")
+		end
+	end)
+	fog.args.overlay = ACH:Color(L["Overlay Color"], nil, 2, true, nil, ColorGetter(function() return E.db.enhanced.map.fogClear.color end, function() return P.enhanced.map.fogClear.color end, true), function(_, r, g, b, a)
+		local color = E.db.enhanced.map.fogClear.color
+		color.r, color.g, color.b, color.a = r, g, b, a
+		MFC:UpdateWorldMapOverlays()
+	end, function() return not E.db.enhanced.map.fogClear.enable end)
+
+	-- Minimap
+	local function minimapDisabled() return not E.private.general.minimap.enable end
+	local function locationDisabled() return minimapDisabled() or not (E.db.enhanced.minimap.location and E.db.general.minimap.locationText == "ABOVE") end
+
+	local locationText = E.Options.args.maps.args.minimap.args.cluster.args.locationTextGroup.args.locationText
+	locationText.values = {
+		MOUSEOVER = L["Minimap Mouseover"],
+		SHOW = L["Always Display"],
+		ABOVE = EE:ColorizeSettingName(L["Above Minimap"]),
+		HIDE = L["Hide"]
 	}
+
+	local minimap = Section(L["Minimap"], 2, L["Moves the location text above the minimap, with the coordinates next to it, and hides the minimap in combat."], function(info) return E.db.enhanced.minimap[info[#info]] end, function(info, value) E.db.enhanced.minimap[info[#info]] = value ML:UpdateSettings() end, minimapDisabled)
+	page.args.minimap = minimap
+
+	local location = InlineGroup(L["Location Panel"], 1)
+	minimap.args.locationGroup = location
+	location.args.location = ACH:Toggle(ENABLE, L["Toggle Location Panel."], 1)
+	location.args.locationText = ACH:Select(L["Location Text"], locationText.desc, 2, locationText.values, nil, nil, function() return E.db.general.minimap.locationText end, function(_, value) E.db.general.minimap.locationText = value E:GetModule("Minimap"):UpdateSettings() E:GetModule("Minimap"):Update_ZoneText() end)
+	location.args.showlocationdigits = ACH:Toggle(L["Show Location Digits"], L["Toggle Location Digits."], 3, nil, nil, nil, nil, nil, locationDisabled)
+	location.args.locationdigits = ACH:Range(L["Location Digits"], L["Number of digits for map location."], 4, {min = 0, max = 2, step = 1}, nil, nil, function(_, value) E.db.enhanced.minimap.locationdigits = value E:GetModule("Minimap"):UpdateSettings() end, function() return locationDisabled() or not E.db.enhanced.minimap.showlocationdigits end)
+
+	local combatHide = InlineGroup(L["Combat Hide"], 2)
+	minimap.args.combatHide = combatHide
+	combatHide.args.hideincombat = ACH:Toggle(ENABLE, L["Hide minimap while in combat."], 1)
+	combatHide.args.fadeindelay = ACH:Range(L["FadeIn Delay"], L["The time to wait before fading the minimap back in after combat hide. (0 = Disabled)"], 2, {min = 0, max = 20, step = 1}, nil, nil, nil, function() return minimapDisabled() or not E.db.enhanced.minimap.hideincombat end)
+
+	-- Minimap Button Grabber
+	local function grabberDisabled() return minimapDisabled() or not E.private.enhanced.minimapButtonGrabber end
+	local buttons = Section(L["Minimap Button Grabber"], 3, L["Collects the minimap buttons of other addons in a bar. ElvUI leaves these buttons alone while this is enabled."], function(info) return E.db.enhanced.minimap.buttonGrabber[info[#info]] end, function(info, value) E.db.enhanced.minimap.buttonGrabber[info[#info]] = value MBG:UpdateLayout() end)
+	page.args.minimapButtons = buttons
+	buttons.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.minimapButtonGrabber end, function(_, value)
+		E.private.enhanced.minimapButtonGrabber = value
+
+		if value and not MBG.initialized then
+			MBG:Initialize()
+		elseif not value then
+			ReloadPrivate()
+		end
+	end, minimapDisabled)
+
+	local layout = InlineGroup(L["Layout"], 2, nil, nil, grabberDisabled)
+	buttons.args.layout = layout
+	layout.args.growFrom = ACH:Select(L["Grow direction"], nil, 1, {TOPLEFT = "DOWN -> RIGHT", TOPRIGHT = "DOWN -> LEFT", BOTTOMLEFT = "UP -> RIGHT", BOTTOMRIGHT = "UP -> LEFT"})
+	layout.args.buttonsPerRow = ACH:Range(L["Buttons Per Row"], L["The amount of buttons to display per row."], 2, {min = 1, max = 12, step = 1})
+	layout.args.buttonSize = ACH:Range(L["Button Size"], nil, 3, {min = 2, max = 60, step = 1})
+	layout.args.buttonSpacing = ACH:Range(L["Button Spacing"], L["The spacing between buttons."], 4, {min = -1, max = 24, step = 1})
+	layout.args.backdrop = ACH:Toggle(L["Backdrop"], nil, 5)
+	layout.args.backdropSpacing = ACH:Range(L["Backdrop Spacing"], L["The spacing between the backdrop and the buttons."], 6, {min = -1, max = 15, step = 1}, nil, nil, nil, function() return grabberDisabled() or not E.db.enhanced.minimap.buttonGrabber.backdrop end)
+	layout.args.mouseover = ACH:Toggle(L["Mouse Over"], L["The frame is not shown unless you mouse over the frame."], 7, nil, nil, nil, nil, function(_, value) E.db.enhanced.minimap.buttonGrabber.mouseover = value MBG:ToggleMouseover() end)
+	layout.args.alpha = ACH:Range(L["Alpha"], nil, 8, {min = 0, max = 1, step = 0.01, isPercent = true}, nil, nil, function(_, value) E.db.enhanced.minimap.buttonGrabber.alpha = value MBG:UpdateAlpha() end)
+
+	local inside = InlineGroup(L["Inside Minimap"], 3, function(info) return E.db.enhanced.minimap.buttonGrabber.insideMinimap[info[#info]] end, function(info, value) E.db.enhanced.minimap.buttonGrabber.insideMinimap[info[#info]] = value MBG:UpdatePosition() end, function() return grabberDisabled() or not E.db.enhanced.minimap.buttonGrabber.insideMinimap.enable end)
+	buttons.args.insideMinimapGroup = inside
+	inside.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, nil, nil, nil, grabberDisabled)
+	inside.args.position = ACH:Select(L["Position"], nil, 2, ALL_POINTS)
+	inside.args.xOffset = ACH:Range(L["X-Offset"], nil, 3, {min = -20, max = 20, step = 1})
+	inside.args.yOffset = ACH:Range(L["Y-Offset"], nil, 4, {min = -20, max = 20, step = 1})
+
+	return page
 end
 
-local function MinimapOptions()
-	E.Options.args.maps.args.minimap.args.cluster.args.locationTextGroup.args.locationText.values = {
-		["MOUSEOVER"] = L["Minimap Mouseover"],
-		["SHOW"] = L["Always Display"],
-		["ABOVE"] = EE:ColorizeSettingName(L["Above Minimap"]),
-		["HIDE"] = L["HIDE"]
-	}
+local function QuestOptions()
+	local M = E:GetModule("Enhanced_Misc")
+	local WF = E:GetModule("Enhanced_WatchFrame")
+	local page = Page(L["Quests"], 4, "fad390", "INV_Misc_Note_01")
 
-	local MBG = E:GetModule("Enhanced_MinimapButtonGrabber")
+	local general = Section(L["General"], 1, L["Quest levels in the quest log and a preselected quest reward."])
+	page.args.general = general
+	general.args.showQuestLevel = ACH:Toggle(L["Show Quest Level"], L["Display quest levels at Quest Log."], 1, nil, nil, nil, function() return E.db.enhanced.general.showQuestLevel end, function(_, value) E.db.enhanced.general.showQuestLevel = value M:QuestLevelToggle() end)
+	general.args.selectQuestReward = ACH:Toggle(L["Select Quest Reward"], L["Automatically select the quest reward with the highest vendor sell value."], 2, nil, nil, nil, function() return E.private.enhanced.selectQuestReward end, function(_, value) E.private.enhanced.selectQuestReward = value M:ToggleQuestReward() end)
 
-	return {
-		type = "group",
-		name = L["Minimap"],
-		get = function(info) return E.db.enhanced.minimap[info[#info]] end,
-		set = function(info, value)
-			E.db.enhanced.minimap[info[#info]] = value
-			E:GetModule("Enhanced_MinimapLocation"):UpdateSettings()
-		end,
-		disabled = function() return not E.private.general.minimap.enable end,
-		args = {
-			header = {
-				order = 0,
-				type = "header",
-				name = EE:ColorizeSettingName(L["Minimap"])
-			},
-			location = {
-				order = 1,
-				type = "toggle",
-				name = L["Location Panel"],
-				desc = L["Toggle Location Panel."]
-			},
-			locationText = E.Options.args.maps.args.minimap.args.cluster.args.locationTextGroup.args.locationText,
-			showlocationdigits = {
-				order = 2,
-				type = "toggle",
-				name = L["Show Location Digits"],
-				desc = L["Toggle Location Digits."],
-				disabled = function() return not (E.db.enhanced.minimap.location and E.db.general.minimap.locationText == "ABOVE") end
-			},
-			locationdigits = {
-				order = 3,
-				type = "range",
-				name = L["Location Digits"],
-				desc = L["Number of digits for map location."],
-				min = 0, max = 2, step = 1,
-				set = function(info, value)
-					E.db.enhanced.minimap[info[#info]] = value
-					E:GetModule("Minimap"):UpdateSettings()
-				end,
-				disabled = function() return not (E.db.enhanced.minimap.location and E.db.general.minimap.locationText == "ABOVE" and E.db.enhanced.minimap.showlocationdigits) end
-			},
-			combatHide = {
-				order = 4,
-				type = "group",
-				name = L["Combat Hide"],
-				guiInline = true,
-				args = {
-					hideincombat = {
-						order = 5,
-						type = "toggle",
-						name = L["Enable"],
-						desc = L["Hide minimap while in combat."],
-					},
-					fadeindelay = {
-						order = 6,
-						type = "range",
-						name = L["FadeIn Delay"],
-						desc = L["The time to wait before fading the minimap back in after combat hide. (0 = Disabled)"],
-						min = 0, max = 20, step = 1,
-						disabled = function() return not E.db.enhanced.minimap.hideincombat end
-					}
-				}
-			},
-			minimapButtons = {
-				order = 5,
-				type = "group",
-				name = L["Minimap Button Grabber"],
-				guiInline = true,
-				get = function(info) return E.db.enhanced.minimap.buttonGrabber[info[#info]] end,
-				set = function(info, value)
-					E.db.enhanced.minimap.buttonGrabber[info[#info]] = value
-					MBG:UpdateLayout()
-				end,
-				disabled = function() return not E.private.enhanced.minimapButtonGrabber end,
-				args = {
-					enable = {
-						order = 1,
-						type = "toggle",
-						name = L["Enable"],
-						get = function(info) return E.private.enhanced.minimapButtonGrabber end,
-						set = function(info, value)
-							E.private.enhanced.minimapButtonGrabber = value
-							if value and not MBG.initialized then
-								MBG:Initialize()
-							elseif not value then
-								E:StaticPopup_Show("PRIVATE_RL")
-							end
-						end,
-						disabled = false
-					},
-					spacer = {
-						order = 2,
-						type = "description",
-						name = " ",
-						width = "full"
-					},
-					growFrom = {
-						order = 3,
-						type = "select",
-						name = L["Grow direction"],
-						values = {
-							["TOPLEFT"] = "DOWN -> RIGHT",
-							["TOPRIGHT"] = "DOWN -> LEFT",
-							["BOTTOMLEFT"] = "UP -> RIGHT",
-							["BOTTOMRIGHT"] = "UP -> LEFT"
-						}
-					},
-					buttonsPerRow = {
-						order = 4,
-						type = "range",
-						name = L["Buttons Per Row"],
-						desc = L["The amount of buttons to display per row."],
-						min = 1, max = 12, step = 1
-					},
-					buttonSize = {
-						order = 5,
-						type = "range",
-						name = L["Button Size"],
-						min = 2, max = 60, step = 1
-					},
-					buttonSpacing = {
-						order = 6,
-						type = "range",
-						name = L["Button Spacing"],
-						desc = L["The spacing between buttons."],
-						min = -1, max = 24, step = 1
-					},
-					backdrop = {
-						order = 7,
-						type = "toggle",
-						name = L["Backdrop"]
-					},
-					backdropSpacing = {
-						order = 8,
-						type = "range",
-						name = L["Backdrop Spacing"],
-						desc = L["The spacing between the backdrop and the buttons."],
-						min = -1, max = 15, step = 1,
-						disabled = function() return not E.private.enhanced.minimapButtonGrabber or not E.db.enhanced.minimap.buttonGrabber.backdrop end,
-					},
-					mouseover = {
-						order = 9,
-						type = "toggle",
-						name = L["Mouse Over"],
-						desc = L["The frame is not shown unless you mouse over the frame."],
-						set = function(info, value)
-							E.db.enhanced.minimap.buttonGrabber[info[#info]] = value
-							MBG:ToggleMouseover()
-						end
-					},
-					alpha = {
-						order = 10,
-						type = "range",
-						name = L["Alpha"],
-						min = 0, max = 1, step = 0.01,
-						set = function(info, value)
-							E.db.enhanced.minimap.buttonGrabber[info[#info]] = value
-							MBG:UpdateAlpha()
-						end
-					},
-					insideMinimapGroup = {
-						order = 11,
-						type = "group",
-						name = L["Inside Minimap"],
-						guiInline = true,
-						get = function(info) return E.db.enhanced.minimap.buttonGrabber.insideMinimap[info[#info]] end,
-						set = function(info, value)
-							E.db.enhanced.minimap.buttonGrabber.insideMinimap[info[#info]] = value
-							MBG:UpdatePosition()
-						end,
-						disabled = function() return not E.db.enhanced.minimap.buttonGrabber.insideMinimap.enable end,
-						args = {
-							enable = {
-								order = 1,
-								type = "toggle",
-								name = L["Enable"],
-								disabled = function() return not E.private.enhanced.minimapButtonGrabber end
-							},
-							position = {
-								order = 2,
-								type = "select",
-								name = L["Position"],
-								values = {
-									["TOPLEFT"] = "TOPLEFT",
-									["LEFT"] = "LEFT",
-									["BOTTOMLEFT"] = "BOTTOMLEFT",
-									["RIGHT"] = "RIGHT",
-									["TOPRIGHT"] = "TOPRIGHT",
-									["BOTTOMRIGHT"] = "BOTTOMRIGHT",
-									["CENTER"] = "CENTER",
-									["TOP"] = "TOP",
-									["BOTTOM"] = "BOTTOM"
-								}
-							},
-							xOffset = {
-								order = 3,
-								type = "range",
-								name = L["xOffset"],
-								min = -20, max = 20, step = 1
-							},
-							yOffset = {
-								order = 4,
-								type = "range",
-								name = L["yOffset"],
-								min = -20, max = 20, step = 1
-							}
-						}
-					}
-				}
-			}
-		}
-	}
+	local states = {NONE = L["None"], COLLAPSED = L["Collapsed"], HIDDEN = L["Hidden"]}
+	local tracker = Section(L["Quest Tracker"], 2, L["WATCHFRAME_DESC"], function(info) return E.db.enhanced.watchframe[info[#info]] end)
+	page.args.watchframe = tracker
+	tracker.args.level = ACH:Toggle(L["Show Quest Level"], L["Display quest levels at Quest Tracker."], 1, nil, nil, nil, nil, function(_, value) E.db.enhanced.watchframe.level = value WF:QuestLevelToggle() end)
+	tracker.args.color = ACH:Toggle(L["Colorize Quests"], L["Color quests by difficulty and progress in the Quest Tracker."], 2, nil, nil, nil, nil, function(_, value) E.db.enhanced.watchframe.color = value WF:QuestColorToggle() end)
+
+	local visibility = InlineGroup(L["Visibility State"], 3, nil, function(info, value) E.db.enhanced.watchframe[info[#info]] = value WF:ChangeState() end, function() return not E.db.enhanced.watchframe.enable end)
+	tracker.args.settings = visibility
+	visibility.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", nil, function(_, value) E.db.enhanced.watchframe.enable = value WF:UpdateSettings() end, false)
+	visibility.args.city = ACH:Select(L["City (Resting)"], nil, 2, states)
+	visibility.args.pvp = ACH:Select(L["PvP"], nil, 3, states)
+	visibility.args.arena = ACH:Select(L["Arena"], nil, 4, states)
+	visibility.args.party = ACH:Select(L["Party"], nil, 5, states)
+	visibility.args.raid = ACH:Select(L["Raid"], nil, 6, states)
+
+	return page
+end
+
+local function FriendsListOptions(page)
+	if EE:NeedsRestart() or EE:IsStandalone("ElvUI_EnhancedFriendsList") then return end -- the old addon still does it
+
+	local EFL = GetModule("EnhancedFriendsList")
+
+	local function disabled() return not EFL.Initialized end
+	local function Update() if EFL.Initialized then EFL:Update() FriendsList_Update() FriendsFrameStatusDropDown_Update() end end
+
+	local general = Section(L["Friends List"], 2, L["Changes the look of your friends list, with class colors, class icons and the time a friend was last seen."], function(info) return E.db.enhanceFriendsList[info[#info]] end, function(info, value) E.db.enhanceFriendsList[info[#info]] = value Update() end)
+	page.args.friendsList = general
+	general.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.friendsList end, function(_, value) E.private.enhanced.friendsList = value ReloadPrivate() end)
+	general.args.showBackground = ACH:Toggle(L["Show Background"], nil, 2, nil, nil, nil, nil, nil, disabled)
+	general.args.showStatusIcon = ACH:Toggle(L["Show Status Icon"], nil, 3, nil, nil, nil, nil, nil, disabled)
+	general.args.statusIcons = ACH:Select(L["Status Icons Textures"], nil, 4, {Default = L["Default"], Square = "Square", D3 = "Diablo 3"}, nil, nil, nil, nil, function() return disabled() or not E.db.enhanceFriendsList.showStatusIcon end)
+
+	for index, key in ipairs({"name", "zone"}) do
+		local font = InlineGroup(key == "name" and L["Name Font"] or L["Zone Font"], 4 + index, nil, nil, disabled)
+		general.args[key.."FontGroup"] = font
+		font.args[key.."Font"] = ACH:SharedMediaFont(L["Font"], nil, 1)
+		font.args[key.."FontSize"] = ACH:Range(L["Font Size"], nil, 2, {min = 6, max = 22, step = 1})
+		font.args[key.."FontOutline"] = ACH:Select(L["Font Outline"], L["Set the font outline."], 3, {NONE = NONE, OUTLINE = "OUTLINE", MONOCHROMEOUTLINE = "MONOCHROMEOUTLINE", THICKOUTLINE = "THICKOUTLINE"})
+	end
+
+	local function StateOptions(which, order, name, desc)
+		local function db() return E.db.enhanceFriendsList[which] end
+		local function Without(...)
+			local keys = {...}
+			return function()
+				if disabled() then return true end
+				for _, key in ipairs(keys) do
+					if not db()[key] then return true end
+				end
+			end
+		end
+
+		local section = Section(name, order, desc, function(info) return db()[info[#info]] end, function(info, value) db()[info[#info]] = value Update() end, disabled)
+		page.args["friends"..which] = section
+
+		local names = InlineGroup(NAME, 1)
+		section.args.name = names
+		names.args.enhancedName = ACH:Toggle(L["Enhanced Name"], nil, 1)
+		names.args.colorizeNameOnly = ACH:Toggle(L["Colorize Name Only"], nil, 2, nil, nil, nil, nil, nil, Without("enhancedName"))
+
+		local level = InlineGroup(LEVEL, 2)
+		section.args.levels = level
+		level.args.level = ACH:Toggle(L["Show"], nil, 1)
+		level.args.levelColor = ACH:Toggle(L["Level Range Color"], nil, 2, nil, nil, nil, nil, nil, Without("level"))
+		level.args.levelText = ACH:Toggle(L["Level Text"], L["Hides the 'Level' or 'L' text."], 3, nil, nil, nil, nil, nil, Without("level"))
+		level.args.shortLevel = ACH:Toggle(L["Short Level"], nil, 4, nil, nil, nil, nil, nil, Without("level", "levelText"))
+
+		local class = InlineGroup(CLASS, 3)
+		section.args.class = class
+		class.args.classText = ACH:Toggle(L["Class Text"], nil, 1)
+		class.args.classIcon = ACH:Toggle(L["Class Icon"], nil, 2)
+
+		local zone = InlineGroup(ZONE, 4)
+		section.args.zone = zone
+		zone.args.zoneText = ACH:Toggle(L["Zone Text"], nil, 1)
+
+		if which == "Offline" then
+			zone.args.lastSeen = ACH:Toggle(L["Last Seen"], nil, 2)
+			return
+		end
+
+		class.args.classIconStatusColor = ACH:Toggle(L["Class Icon Status Color"], nil, 3, nil, nil, nil, nil, nil, Without("classIcon"))
+
+		local function ZoneColor(label, position, key, setting)
+			return ACH:Color(label, nil, position, nil, nil, ColorGetter(function() return db()[key] end, function() return P.enhanceFriendsList[which][key] end), function(_, r, g, b)
+				local color = db()[key]
+				color.r, color.g, color.b = r, g, b
+				Update()
+			end, Without("zoneText", setting))
+		end
+
+		zone.args.spacer = ACH:Spacer(2, "full")
+		zone.args.enhancedZone = ACH:Toggle(L["Enhanced Zone"], nil, 3, nil, nil, nil, nil, nil, Without("zoneText"))
+		zone.args.enhancedZoneColor = ZoneColor(L["Enhanced Zone Color"], 4, "enhancedZoneColor", "enhancedZone")
+		zone.args.spacer2 = ACH:Spacer(5, "full")
+		zone.args.sameZone = ACH:Toggle(L["Same Zone"], L["Friends that are in the same area as you, have their zone info colorized green."], 6, nil, nil, nil, nil, nil, Without("zoneText"))
+		zone.args.sameZoneColor = ZoneColor(L["Same Zone Color"], 7, "sameZoneColor", "sameZone")
+	end
+
+	StateOptions("Online", 3, L["Online Friends"], L["What the friends list shows for friends who are online."])
+	StateOptions("Offline", 4, L["Offline Friends"], L["What the friends list shows for friends who are offline."])
+end
+
+local function SocialOptions()
+	local M = E:GetModule("Enhanced_Misc")
+	local page = Page(L["Social"], 5, "82ccdd", "INV_Letter_15")
+
+	local general = Section(L["General"], 1, L["Less spam from other players."])
+	page.args.general = general
+	general.args.dpsLinks = ACH:Toggle(L["Filter DPS meters Spam"], L["Replaces reports from damage meters with a clickable hyperlink to reduce chat spam"], 1, nil, nil, nil, function() return E.db.enhanced.chat.dpsLinks end, function(_, value) E.db.enhanced.chat.dpsLinks = value E:GetModule("Enhanced_DPSLinks"):UpdateSettings() end)
+	general.args.declineduel = ACH:Toggle(L["Decline Duel"], L["Auto decline all duels"], 2, nil, nil, nil, function() return E.db.enhanced.general.declineduel end, function(_, value) E.db.enhanced.general.declineduel = value M:DeclineDuel() end)
+
+	FriendsListOptions(page)
+
+	return page
+end
+
+local function VisualProcsOptions(page)
+	if EE:NeedsRestart() or EE:IsStandalone("ElvUI_VisualProcs") then return end -- the old addon still does it
+
+	local VP = GetModule("VisualProcs")
+
+	local function disabled() return not (VP.Initialized and LibStub("LibBlizzardProcs-1.0").isClassSupported) end
+	local function overlayDisabled() return disabled() or not E.db.visualProcs.overlay.enable end
+
+	local procs = Section(L["Visual Procs"], 2, L["Lights up your screen and your action buttons when a proc makes one of your spells better, like in Cataclysm."])
+	page.args.visualProcs = procs
+	procs.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.visualProcs end, function(_, value) E.private.enhanced.visualProcs = value ReloadPrivate() end)
+	procs.args.buttonGlow = ACH:Toggle(L["Button Glow"], nil, 2, nil, nil, nil, function() return E.db.visualProcs.buttonGlow.enable end, function(_, value) E.db.visualProcs.buttonGlow.enable = value VP:ToggleButtonGlow() end, disabled)
+
+	local overlay = InlineGroup(L["Overlay Frame"], 3, function(info) return E.db.visualProcs.overlay[info[#info]] end, nil, overlayDisabled)
+	procs.args.overlay = overlay
+	overlay.args.enable = ACH:Toggle(L["Enable"], nil, 1, nil, nil, nil, nil, function(_, value) E.db.visualProcs.overlay.enable = value VP:ToggleOverlay() end, disabled)
+	overlay.args.disableSound = ACH:Toggle(L["Disable Sound"], L["Disable playing sound on overlay proc."], 2, nil, nil, nil, nil, function(_, value) E.db.visualProcs.overlay.disableSound = value VP:UpdateSettings() end)
+	overlay.args.scale = ACH:Range(L["Overlay Frame Scale"], nil, 3, {min = 0.1, max = 2, step = 0.01, isPercent = true}, nil, nil, function(_, value) E.db.visualProcs.overlay.scale = value VP:UpdateOverlay() end)
+	overlay.args.test = ACH:Execute(L["Show/Hide Overlay"], nil, 4, function() VP:ToggleTestFrame() end)
+end
+
+local function ActionbarOptions()
+	local KPA = GetModule("Enhanced_KeyPressAnimation")
+	local page = Page(L["ActionBars"], 6, "60a3bc", "INV_Misc_Gear_01")
+
+	local function disabled() return not E.private.enhanced.actionbar.keyPressAnimation end
+	local animation = Section(L["Key Press Animation"], 1, L["Plays an animation on an action button when you press it."], function(info) return E.db.enhanced.actionbar.keyPressAnimation[info[#info]] end, function(info, value) E.db.enhanced.actionbar.keyPressAnimation[info[#info]] = value KPA:UpdateSetting() end)
+	page.args.keyPressAnimation = animation
+	animation.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.actionbar.keyPressAnimation end, function(_, value) E.private.enhanced.actionbar.keyPressAnimation = value ReloadPrivate() end)
+	animation.args.color = ACH:Color(L["COLOR"], nil, 2, nil, nil, ColorGetter(function() return E.db.enhanced.actionbar.keyPressAnimation.color end, function() return P.enhanced.actionbar.keyPressAnimation.color end), function(_, r, g, b)
+		local color = E.db.enhanced.actionbar.keyPressAnimation.color
+		color.r, color.g, color.b = r, g, b
+		KPA:UpdateSetting()
+	end, disabled)
+	animation.args.scale = ACH:Range(L["Scale"], nil, 3, {min = 1, max = 3, step = 0.1, isPercent = true}, nil, nil, nil, disabled)
+	animation.args.rotation = ACH:Range(L["Rotation"], nil, 4, {min = 0, max = 360, step = 1}, nil, nil, nil, disabled)
+
+	VisualProcsOptions(page)
+
+	return page
+end
+
+local function SwingBarOptions(page)
+	if EE:NeedsRestart() or EE:IsStandalone("ElvUI_SwingBar") then return end -- the old addon still does it
+
+	local SB = GetModule("SwingBar")
+
+	local function db() return E.db.unitframe.units.player.swingbar end
+	local function Update() if SB.Initialized then E:GetModule("UnitFrames"):CreateAndUpdateUF("player") end end
+	local function disabled() return not (SB.Initialized and db().enable) end
+	local function textDisabled() return disabled() or not db().text.enable end
+
+	local function BarColor(name, order, get, getDefault, isDisabled)
+		return ACH:Color(name, nil, order, nil, nil, ColorGetter(get, getDefault), function(_, r, g, b)
+			local color = get()
+			color.r, color.g, color.b = r, g, b
+			Update()
+		end, isDisabled)
+	end
+
+	local function Test(...)
+		local bar = ElvUF_PlayerSwingBar
+		if bar.testMode then
+			bar:Hide()
+			bar.testMode = nil
+			return
+		end
+
+		bar:Show()
+		for _, name in ipairs({"Twohand", "Mainhand", "Offhand"}) do
+			bar[name]:Hide()
+		end
+
+		for _, name in ipairs({...}) do
+			bar[name]:Show()
+			bar[name]:SetMinMaxValues(1, 100)
+			bar[name]:SetValue(math.random(10, 90))
+			bar[name].Text:SetText("0.0")
+		end
+
+		bar.testMode = true
+	end
+
+	local swing = Section(L["Swing Bar"], 4, L["Shows a bar with the time until your next weapon swing or shot."], function(info) return db()[info[#info]] end, function(info, value) db()[info[#info]] = value Update() end)
+	page.args.swingBar = swing
+	swing.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.swingBar and db().enable end, function(_, value)
+		db().enable = value
+
+		if value and not SB.Initialized then
+			E.private.enhanced.swingBar = true
+			ReloadPrivate()
+		else
+			Update()
+		end
+	end, function() return not E.private.unitframe.enable end)
+	swing.args.testSingle = ACH:Execute(L["Show Swing Bar"], nil, 2, function() Test("Twohand") end, nil, nil, nil, nil, nil, disabled)
+	swing.args.testDual = ACH:Execute(L["Show Swing Bar (Dual Wield)"], nil, 3, function() Test("Mainhand", "Offhand") end, nil, nil, nil, nil, nil, disabled)
+	swing.args.restore = ACH:Execute(L["Restore Defaults"], nil, 4, function() E:CopyTable(db(), P.unitframe.units.player.swingbar) E:ResetMovers(L["Player SwingBar"]) Update() end, nil, nil, nil, nil, nil, disabled)
+
+	local bar = InlineGroup(L["Bar"], 5, nil, nil, disabled)
+	swing.args.bar = bar
+	bar.args.width = ACH:Range(L["Width"], nil, 1, {min = 5, max = 1200, step = 1})
+	bar.args.height = ACH:Range(L["Height"], nil, 2, {min = 5, max = 600, step = 1})
+	bar.args.spacing = ACH:Range(L["Spacing"], nil, 3, {min = 0, max = 20, step = 1})
+	bar.args.spark = ACH:Toggle(L["Spark"], nil, 4)
+	bar.args.verticalOrientation = ACH:Toggle(L["Vertical Fill Direction"], nil, 5)
+	bar.args.color = BarColor(L["COLOR"], 6, function() return db().color end, function() return P.unitframe.units.player.swingbar.color end)
+	bar.args.backdropColor = BarColor(L["Backdrop Color"], 7, function() return db().backdropColor end, function() return P.unitframe.units.player.swingbar.backdropColor end)
+
+	local text = InlineGroup(L["Text"], 6, function(info) return db().text[info[#info]] end, function(info, value) db().text[info[#info]] = value Update() end, textDisabled)
+	swing.args.textGroup = text
+	text.args.enable = ACH:Toggle(L["Enable"], nil, 1, nil, nil, "full", nil, nil, disabled)
+	text.args.position = ACH:Select(L["Text Position"], nil, 2, ALL_POINTS)
+	text.args.xOffset = ACH:Range(L["X-Offset"], nil, 3, {min = -300, max = 300, step = 1})
+	text.args.yOffset = ACH:Range(L["Y-Offset"], nil, 4, {min = -300, max = 300, step = 1})
+	text.args.color = BarColor(L["Text Color"], 5, function() return db().text.color end, function() return P.unitframe.units.player.swingbar.text.color end)
+	text.args.font = ACH:SharedMediaFont(L["Font"], nil, 6)
+	text.args.fontSize = ACH:Range(L["Font Size"], nil, 7, fontSize)
+	text.args.fontOutline = ACH:FontFlags(L["Font Outline"], nil, 8)
+end
+
+local function UnitFrameOptions()
+	local page = Page(L["UnitFrames"], 7, "b8e994", "INV_Misc_Head_Dragon_01")
+
+	local function DetachedPortrait(unit, order)
+		local function disabled()
+			local portrait = E.db.unitframe.units[unit].portrait
+			return not portrait.enable or portrait.overlay
+		end
+
+		local group = InlineGroup(L["Detached Portrait"], order, function(info) return E.db.enhanced.unitframe.detachPortrait[unit][info[#info]] end, function(info, value) E.db.enhanced.unitframe.detachPortrait[unit][info[#info]] = value E:GetModule("UnitFrames"):CreateAndUpdateUF(unit) end, disabled)
+		group.args.enable = ACH:Toggle(L["Detach From Frame"], nil, 1, nil, nil, "full", nil, function(_, value) E.db.enhanced.unitframe.detachPortrait[unit].enable = value E:GetModule("Enhanced_DetachedPortrait"):ToggleState(unit) end)
+		group.args.width = ACH:Range(L["Detached Width"], nil, 2, detachedSize)
+		group.args.height = ACH:Range(L["Detached Height"], nil, 3, detachedSize)
+
+		return group
+	end
+
+	-- Portrait HD Fix
+	local function fixDisabled() return not E.db.enhanced.unitframe.portraitHDModelFix.enable end
+	local fix = Section(L["Portrait HD Fix"], 1, L["Corrects the camera of 3D portraits which show the wrong part of a model when HD patches are used."], function(info) return E.db.enhanced.unitframe.portraitHDModelFix[info[#info]] end, function(info, value) E.db.enhanced.unitframe.portraitHDModelFix[info[#info]] = value end)
+	page.args.portraitHDModelFix = fix
+	fix.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", nil, function(_, value) E.db.enhanced.unitframe.portraitHDModelFix.enable = value E:GetModule("Enhanced_PortraitHDModelFix"):ToggleState() end)
+	fix.args.debug = ACH:Toggle(L["Debug"], L["Print to chat model names of units with enabled 3D portraits."], 2, nil, nil, nil, nil, nil, fixDisabled)
+	fix.args.modelsToFix = ACH:Input(L["Models to fix"], L["List of models with broken portrait camera. Separate each model name with a ';' symbol."], 3, true, "full", nil, function(_, value) E.db.enhanced.unitframe.portraitHDModelFix.modelsToFix = value E:GetModule("Enhanced_PortraitHDModelFix"):UpdatePortraits() end, fixDisabled)
+
+	-- Player
+	local player = Section(L["Player"], 2, L["Separates the portrait from the unit frame, so it can be moved and sized on its own."])
+	page.args.player = player
+	player.args.detachPortrait = DetachedPortrait("player", 1)
+
+	-- Target
+	local target = Section(L["Target"], 3, L["Separates the portrait from the unit frame and shows the class of your target as an icon."])
+	page.args.target = target
+	target.args.detachPortrait = DetachedPortrait("target", 1)
+
+	local function iconDisabled() return not E.db.enhanced.unitframe.units.target.classicon.enable end
+	local classIcon = InlineGroup(L["Class Icons"], 2, function(info) return E.db.enhanced.unitframe.units.target.classicon[info[#info]] end, function(info, value) E.db.enhanced.unitframe.units.target.classicon[info[#info]] = value E:GetModule("Enhanced_TargetClass"):ToggleSettings() end, iconDisabled)
+	target.args.classIcon = classIcon
+	classIcon.args.enable = ACH:Toggle(ENABLE, L["Show class icon for units."], 1, nil, nil, "full", nil, nil, false)
+	classIcon.args.size = ACH:Range(L["Size"], L["Size of the indicator icon."], 2, {min = 16, max = 40, step = 1})
+	classIcon.args.xOffset = ACH:Range(L["X-Offset"], nil, 3, {min = -100, max = 100, step = 1})
+	classIcon.args.yOffset = ACH:Range(L["Y-Offset"], nil, 4, {min = -80, max = 40, step = 1})
+
+	SwingBarOptions(page)
+
+	return page
 end
 
 local function NamePlatesOptions()
-	return {
-		type = "group",
-		name = L["NamePlates"],
-		get = function(info) return E.db.enhanced.nameplates[info[#info]] end,
-		args = {
-			header = {
-				order = 0,
-				type = "header",
-				name = EE:ColorizeSettingName(L["NamePlates"])
-			},
-			classCache = {
-				order = 1,
-				type = "toggle",
-				name = L["Cache Unit Class"],
-				set = function(info, value)
-					E.db.enhanced.nameplates[info[#info]] = value
-					E:GetModule("Enhanced_NamePlates"):UpdateAllSettings()
-				end
-			},
-			chatBubbles = {
-				order = 2,
-				type = "toggle",
-				name = L["Chat Bubbles"],
-				set = function(info, value)
-					E.db.enhanced.nameplates[info[#info]] = value
-					E:GetModule("Enhanced_NamePlates"):UpdateAllSettings()
-					E:GetModule("NamePlates"):ConfigureAll()
-				end
-			},
-			titleCacheGroup = {
-				order = 3,
-				type = "group",
-				name = L["Cache Unit Guilds / NPC Titles"],
-				guiInline = true,
-				get = function(info) return E.db.enhanced.nameplates[info[#info]] end,
-				args = {
-					titleCache = {
-						order = 1,
-						type = "toggle",
-						name = L["Enable"],
-						set = function(info, value)
-							E.db.enhanced.nameplates[info[#info]] = value
-							E:GetModule("Enhanced_NamePlates"):UpdateAllSettings()
-							E:GetModule("NamePlates"):ConfigureAll()
-						end
-					},
-					guildGroup = {
-						order = 3,
-						type = "group",
-						name = L["Guild"],
-						guiInline = true,
-						get = function(info) return E.db.enhanced.nameplates.guild[info[#info]] end,
-						set = function(info, value)
-							E.db.enhanced.nameplates.guild[info[#info]] = value
-							E:GetModule("NamePlates"):ConfigureAll()
-						end,
-						disabled = function() return not E.db.enhanced.nameplates.titleCache end,
-						args = {
-							font = {
-								order = 1,
-								type = "select",
-								dialogControl = "LSM30_Font",
-								name = L["Font"],
-								values = AceGUIWidgetLSMlists.font,
-							},
-							fontSize = {
-								order = 2,
-								type = "range",
-								name = L["Font Size"],
-								min = 4, max = 33, step = 1,
-							},
-							fontOutline = {
-								order = 3,
-								type = "select",
-								name = L["Font Outline"],
-								values = C.Values.FontFlags
-							},
-							separator = {
-								order = 4,
-								type = "select",
-								name = L["Separator"],
-								values = {
-									[" "] = L["None"],
-									["<"] = "< >",
-									["("] = "( )",
-									["["] = "[ ]",
-									["{"] = "{ }"
-								}
-							},
-							colorsGroup = {
-								order = 5,
-								type = "group",
-								name = L["COLORS"],
-								guiInline = true,
-								get = function(info)
-									local t = E.db.enhanced.nameplates.guild.colors[info[#info]]
-									local d = P.enhanced.nameplates.guild.colors[info[#info]]
-									return t.r, t.g, t.b, t.a, d.r, d.g, d.b
-								end,
-								set = function(info, r, g, b)
-									local t = E.db.enhanced.nameplates.guild.colors[info[#info]]
-									t.r, t.g, t.b = r, g, b
-									E:GetModule("NamePlates"):ConfigureAll()
-								end,
-								args = {
-									raid = {
-										order = 1,
-										type = "color",
-										name = L["Raid"],
-									},
-									party = {
-										order = 2,
-										type = "color",
-										name = L["Party"],
-									},
-									guild = {
-										order = 3,
-										type = "color",
-										name = L["Guild"],
-									},
-									none = {
-										order = 4,
-										type = "color",
-										name = _G.ALL,
-									},
-								}
-							},
-							visabilityGroup = {
-								order = 6,
-								type = "group",
-								name = L["Visibility State"],
-								guiInline = true,
-								get = function(info) return E.db.enhanced.nameplates.guild.visibility[info[#info]] end,
-								set = function(info, value)
-									E.db.enhanced.nameplates.guild.visibility[info[#info]] = value
-									E:GetModule("NamePlates"):ConfigureAll()
-								end,
-								args = {
-									city = {
-										order = 1,
-										type = "toggle",
-										name = L["City (Resting)"]
-									},
-									pvp = {
-										order = 2,
-										type = "toggle",
-										name = L["PvP"]
-									},
-									arena = {
-										order = 3,
-										type = "toggle",
-										name = L["Arena"]
-									},
-									party = {
-										order = 4,
-										type = "toggle",
-										name = L["Party"]
-									},
-									raid = {
-										order = 5,
-										type = "toggle",
-										name = L["Raid"]
-									}
-								}
-							}
-						}
-					},
-					npcGroup = {
-						order = 3,
-						type = "group",
-						name = L["NPC"],
-						guiInline = true,
-						get = function(info) return E.db.enhanced.nameplates.npc[info[#info]] end,
-						set = function(info, value)
-							E.db.enhanced.nameplates.npc[info[#info]] = value
-							E:GetModule("NamePlates"):ConfigureAll()
-						end,
-						disabled = function() return not E.db.enhanced.nameplates.titleCache end,
-						args = {
-							font = {
-								order = 1,
-								type = "select",
-								dialogControl = "LSM30_Font",
-								name = L["Font"],
-								values = AceGUIWidgetLSMlists.font
-							},
-							fontSize = {
-								order = 2,
-								type = "range",
-								name = L["Font Size"],
-								min = 4, max = 33, step = 1
-							},
-							fontOutline = {
-								order = 3,
-								type = "select",
-								name = L["Font Outline"],
-								values = C.Values.FontFlags,
-							},
-							reactionColor = {
-								order = 4,
-								type = "toggle",
-								name = L["Reaction Color"],
-								desc = L["Color based on reaction type."]
-							},
-							color = {
-								order = 5,
-								type = "color",
-								name = L["COLOR"],
-								get = function(info)
-									local t = E.db.enhanced.nameplates.npc[info[#info]]
-									local d = P.enhanced.nameplates.npc[info[#info]]
-									return t.r, t.g, t.b, t.a, d.r, d.g, d.b
-								end,
-								set = function(info, r, g, b)
-									local t = E.db.enhanced.nameplates.npc[info[#info]]
-									t.r, t.g, t.b = r, g, b
-									E:GetModule("NamePlates"):ConfigureAll()
-								end,
-								disabled = function() return E.db.enhanced.nameplates.npc.reactionColor end
-							},
-							separator = {
-								order = 5,
-								type = "select",
-								name = L["Separator"],
-								values = {
-									[" "] = L["None"],
-									["<"] = "< >",
-									["("] = "( )"
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-	}
+	local ENP = E:GetModule("Enhanced_NamePlates")
+	local page = Page(L["NamePlates"], 8, "f8c291", "INV_Misc_Spyglass_03")
+
+	local function get(info) return E.db.enhanced.nameplates[info[#info]] end
+	local function set(info, value)
+		E.db.enhanced.nameplates[info[#info]] = value
+		ENP:UpdateAllSettings()
+		E:GetModule("NamePlates"):ConfigureAll()
+	end
+
+	local general = Section(L["General"], 1, L["Remembers what the nameplates can't know by themselves and shows chat messages above them."], get, set)
+	page.args.general = general
+	general.args.classCache = ACH:Toggle(L["Cache Unit Class"], L["Remember the class of friendly players between sessions."], 1)
+	general.args.rememberTitles = ACH:Toggle(L["Cache Unit Guilds / NPC Titles"], L["Remember guilds and NPC titles between sessions. How they look is set at the title of each unit in the nameplate options of ElvUI."], 2)
+	general.args.chatBubbles = ACH:Toggle(L["Chat Bubbles"], nil, 3)
+
+	local scaling = Section(L["Scaling"], 2, L["Changes how a nameplate grows and shrinks, for example when you target it."], get, function(info, value) E.db.enhanced.nameplates[info[#info]] = value ENP:SmoothScale() end)
+	page.args.scaling = scaling
+	scaling.args.smoothScale = ACH:Toggle(L["Smooth Scaling"], L["Smoothly change the size of a nameplate when its scale changes."], 1)
+	scaling.args.keepTextSize = ACH:Toggle(L["Don't Scale Text"], L["Keep the size of the texts when the scale of a nameplate changes."], 2)
+	scaling.args.keepCastBarSize = ACH:Toggle(L["Don't Scale Castbar"], L["Keep the size of the castbar when the scale of a nameplate changes."], 3)
+	scaling.args.keepAuraSize = ACH:Toggle(L["Don't Scale Auras"], L["Keep the size of the buffs and debuffs when the scale of a nameplate changes."], 4)
+
+	return page
 end
 
 local function TooltipOptions()
 	local TI = E:GetModule("Enhanced_TooltipIcon")
 	local PI = E:GetModule("Enhanced_ProgressionInfo")
+	local page = Page(L["Tooltip"], 9, "a29bfe", "INV_Scroll_03")
 
-	return {
-		type = "group",
-		name = L["Tooltip"],
-		get = function(info) return E.db.enhanced.tooltip[info[#info]] end,
-		args = {
-			header = {
-				order = 0,
-				type = "header",
-				name = EE:ColorizeSettingName(L["Tooltip"])
-			},
-			tooltipIcon = {
-				order = 1,
-				type = "group",
-				name = L["Tooltip Icon"],
-				guiInline = true,
-				get = function(info) return E.db.enhanced.tooltip.tooltipIcon[info[#info]] end,
-				args = {
-					tooltipIcon = {
-						order = 1,
-						type = "toggle",
-						name = L["Enable"],
-						desc = L["Show/Hides an Icon for Spells and Items on the Tooltip."],
-						get = function(info) return E.db.enhanced.tooltip.tooltipIcon.enable end,
-						set = function(info, value)
-							E.db.enhanced.tooltip.tooltipIcon.enable = value
-							TI:ToggleItemsState()
-							TI:ToggleSpellsState()
-							TI:ToggleAchievementsState()
-						end
-					},
-					spacer = {
-						order = 2,
-						type = "description",
-						name = "",
-						width = "full"
-					},
-					tooltipIconSpells = {
-						order = 3,
-						type = "toggle",
-						name = SPELLS,
-						desc = L["Show/Hides an Icon for Spells on the Tooltip."],
-						get = function(info) return E.db.enhanced.tooltip.tooltipIcon.tooltipIconSpells end,
-						set = function(info, value)
-							E.db.enhanced.tooltip.tooltipIcon.tooltipIconSpells = value
-							TI:ToggleSpellsState()
-						end,
-						disabled = function() return not E.db.enhanced.tooltip.tooltipIcon.enable end
-					},
-					tooltipIconItems = {
-						order = 4,
-						type = "toggle",
-						name = ITEMS,
-						desc = L["Show/Hides an Icon for Items on the Tooltip."],
-						get = function(info) return E.db.enhanced.tooltip.tooltipIcon.tooltipIconItems end,
-						set = function(info, value)
-							E.db.enhanced.tooltip.tooltipIcon.tooltipIconItems = value
-							TI:ToggleItemsState()
-						end,
-						disabled = function() return not E.db.enhanced.tooltip.tooltipIcon.enable end
-					},
-					tooltipIconAchievements = {
-						order = 5,
-						type = "toggle",
-						name = ACHIEVEMENTS,
-						desc = L["Show/Hides an Icon for Achievements on the Tooltip."],
-						get = function(info) return E.db.enhanced.tooltip.tooltipIcon.tooltipIconAchievements end,
-						set = function(info, value)
-							E.db.enhanced.tooltip.tooltipIcon.tooltipIconAchievements = value
-							TI:ToggleAchievementsState()
-						end,
-						disabled = function() return not E.db.enhanced.tooltip.tooltipIcon.enable end
-					}
-				}
-			},
-			progressInfo = {
-				order = 2,
-				type = "group",
-				name = L["Progress Info"],
-				guiInline = true,
-				get = function(info) return E.db.enhanced.tooltip.progressInfo[info[#info]] end,
-				set = function(info, value) E.db.enhanced.tooltip.progressInfo[info[#info]] = value end,
-				disabled = function() return not E.db.enhanced.tooltip.progressInfo.enable end,
-				args = {
-					enable = {
-						order = 1,
-						type = "toggle",
-						name = L["Enable"],
-						set = function(info, value)
-							E.db.enhanced.tooltip.progressInfo[info[#info]] = value
-							PI:ToggleState()
-						end,
-						disabled = false
-					},
-					checkAchievements = {
-						order = 2,
-						type = "toggle",
-						name = L["Check Achievements"],
-						desc = L["Check achievement completion instead of boss kill stats.\nSome servers log incorrect boss kill statistics, this is an alternative way to get player progress."]
-					},
-					checkPlayer = {
-						order = 3,
-						type = "toggle",
-						name = L["Check Player"]
-					},
-					modifier = {
-						order = 4,
-						type = "select",
-						name = L["Visibility"],
-						set = function(info, value)
-							E.db.enhanced.tooltip.progressInfo[info[#info]] = value
-							PI:UpdateModifier()
-						end,
-						values = {
-							["ALL"] = ALWAYS,
-							["SHIFT"] = L["SHIFT_KEY"],
-							["ALT"] = L["ALT_KEY"],
-							["CTRL"] = L["CTRL_KEY"]
-						}
-					},
-					tiers = {
-						order = 5,
-						type = "group",
-						name = L["Tiers"],
-						get = function(info) return E.db.enhanced.tooltip.progressInfo.tiers[info[#info]] end,
-						set = function(info, value)
-							E.db.enhanced.tooltip.progressInfo.tiers[info[#info]] = value
-							PI:UpdateSettings()
-						end,
-						disabled = function() return not E.db.enhanced.tooltip.progressInfo.enable end,
-						args = {
-							RS = {
-								order = 1,
-								type = "toggle",
-								name = L["Ruby Sanctum"]
-							},
-							ICC = {
-								order = 2,
-								type = "toggle",
-								name = L["Icecrown Citadel"]
-							},
-							ToC = {
-								order = 3,
-								type = "toggle",
-								name = L["Trial of the Crusader"]
-							},
-							Ulduar = {
-								order = 4,
-								type = "toggle",
-								name = L["Ulduar"]
-							}
-						}
-					}
-				}
-			}
-		}
-	}
+	-- Tooltip Icon
+	local function iconDisabled() return not E.db.enhanced.tooltip.tooltipIcon.enable end
+	local icon = Section(L["Tooltip Icon"], 1, L["Show/Hides an Icon for Spells and Items on the Tooltip."], function(info) return E.db.enhanced.tooltip.tooltipIcon[info[#info]] end)
+	page.args.tooltipIcon = icon
+	icon.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", nil, function(_, value)
+		E.db.enhanced.tooltip.tooltipIcon.enable = value
+		TI:ToggleItemsState()
+		TI:ToggleSpellsState()
+		TI:ToggleAchievementsState()
+	end)
+	icon.args.tooltipIconSpells = ACH:Toggle(SPELLS, L["Show/Hides an Icon for Spells on the Tooltip."], 2, nil, nil, nil, nil, function(_, value) E.db.enhanced.tooltip.tooltipIcon.tooltipIconSpells = value TI:ToggleSpellsState() end, iconDisabled)
+	icon.args.tooltipIconItems = ACH:Toggle(ITEMS, L["Show/Hides an Icon for Items on the Tooltip."], 3, nil, nil, nil, nil, function(_, value) E.db.enhanced.tooltip.tooltipIcon.tooltipIconItems = value TI:ToggleItemsState() end, iconDisabled)
+	icon.args.tooltipIconAchievements = ACH:Toggle(ACHIEVEMENTS, L["Show/Hides an Icon for Achievements on the Tooltip."], 4, nil, nil, nil, nil, function(_, value) E.db.enhanced.tooltip.tooltipIcon.tooltipIconAchievements = value TI:ToggleAchievementsState() end, iconDisabled)
+
+	-- Progress Info
+	local function progressDisabled() return not E.db.enhanced.tooltip.progressInfo.enable end
+	local progress = Section(L["Progress Info"], 2, L["Shows the raid progress of a player on the tooltip."], function(info) return E.db.enhanced.tooltip.progressInfo[info[#info]] end, function(info, value) E.db.enhanced.tooltip.progressInfo[info[#info]] = value end)
+	page.args.progressInfo = progress
+	progress.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", nil, function(_, value) E.db.enhanced.tooltip.progressInfo.enable = value PI:ToggleState() end)
+	progress.args.checkAchievements = ACH:Toggle(L["Check Achievements"], L["Check achievement completion instead of boss kill stats.\nSome servers log incorrect boss kill statistics, this is an alternative way to get player progress."], 2, nil, nil, nil, nil, nil, progressDisabled)
+	progress.args.checkPlayer = ACH:Toggle(L["Check Player"], nil, 3, nil, nil, nil, nil, nil, progressDisabled)
+	progress.args.modifier = ACH:Select(L["Visibility"], nil, 4, {ALL = ALWAYS, SHIFT = SHIFT_KEY, ALT = ALT_KEY, CTRL = CTRL_KEY}, nil, nil, nil, function(_, value) E.db.enhanced.tooltip.progressInfo.modifier = value PI:UpdateModifier() end, progressDisabled)
+
+	local tiers = InlineGroup(L["Tiers"], 5, function(info) return E.db.enhanced.tooltip.progressInfo.tiers[info[#info]] end, function(info, value) E.db.enhanced.tooltip.progressInfo.tiers[info[#info]] = value PI:UpdateSettings() end, progressDisabled)
+	progress.args.tiers = tiers
+	tiers.args.RS = ACH:Toggle(L["Ruby Sanctum"], nil, 1)
+	tiers.args.ICC = ACH:Toggle(L["Icecrown Citadel"], nil, 2)
+	tiers.args.ToC = ACH:Toggle(L["Trial of the Crusader"], nil, 3)
+	tiers.args.Ulduar = ACH:Toggle(L["Ulduar"], nil, 4)
+
+	return page
 end
 
-local function LoseControlOptions()
-	return {
-		type = "group",
-		name = L["Lose Control"],
-		get = function(info) return E.db.enhanced.loseControl[info[#info]] end,
-		set = function(info, value)
-			E.db.enhanced.loseControl[info[#info]] = value
-			E:GetModule("Enhanced_LoseControl"):UpdateSettings()
-		end,
-		args = {
-			header = {
-				order = 0,
-				type = "header",
-				name = EE:ColorizeSettingName(L["Lose Control"])
-			},
-			enable = {
-				order = 1,
-				type = "toggle",
-				width = "full",
-				name = L["Enable"],
-				get = function(info) return E.private.enhanced.loseControl.enable end,
-				set = function(info, value)
-					E.private.enhanced.loseControl.enable = value
-					E:GetModule("Enhanced_LoseControl"):ToggleState()
-				end,
-			},
-			compactMode = {
-				order = 2,
-				type = "toggle",
-				name = L["Compact mode"],
-				disabled = function() return not E.private.enhanced.loseControl.enable end
-			},
-			iconSize = {
-				order = 3,
-				type = "range",
-				min = 30, max = 120, step = 1,
-				name = L["Icon Size"],
-				disabled = function() return not E.private.enhanced.loseControl.enable end
-			},
-			typeGroup = {
-				order = 4,
-				type = "group",
-				name = TYPE,
-				guiInline = true,
-				get = function(info) return E.db.enhanced.loseControl[info[#info]] end,
-				set = function(info, value) E.db.enhanced.loseControl[info[#info]] = value end,
-				disabled = function() return not E.private.enhanced.loseControl.enable end,
-				args = {
-					CC = {
-						order = 1,
-						type = "toggle",
-						name = L["CC"]
-					},
-					PvE = {
-						order = 2,
-						type = "toggle",
-						name = L["PvE"]
-					},
-					Silence = {
-						order = 3,
-						type = "toggle",
-						name = L["Silence"]
-					},
-					Disarm = {
-						order = 4,
-						type = "toggle",
-						name = L["Disarm"]
-					},
-					Root = {
-						order = 5,
-						type = "toggle",
-						name = L["Root"]
-					},
-					Snare = {
-						order = 6,
-						type = "toggle",
-						name = L["Snare"]
-					}
-				}
-			}
-		}
-	}
+local function BlizzardOptions()
+	local B = E:GetModule("Enhanced_Blizzard")
+	local CHAR = GetModule("Enhanced_CharacterFrame")
+	local page = Page(L["BlizzUI Improvements"], 10, "e58eff", "INV_Shirt_White_01")
+
+	-- Character Frame
+	local function characterDisabled() return not E.private.enhanced.character.enable end
+	local character = Section(L["Character Frame"], 1, L["Replaces the character screen with the one of later expansions, with its stats on the side."], function(info) return E.private.enhanced.character[info[#info]] end, function(info, value) E.private.enhanced.character[info[#info]] = value ReloadPrivate() end)
+	page.args.characterFrame = character
+	character.args.enable = ACH:Toggle(L["Enhanced Character Frame"], format("%s (%s)", L["Enable/Disable the display of the Cata+ character frame stats panel"], L["Disabled if WotLK HD client interface enabled"]), 1, nil, nil, nil, nil, nil, function() return E:IsHDPatch() end)
+	character.args.modelFrames = ACH:Toggle(L["Enhanced Model Frames"], nil, 2)
+	character.args.animations = ACH:Toggle(L["Smooth Animations"], nil, 3, nil, nil, nil, function() return E.db.enhanced.character.animations end, function(_, value) E.db.enhanced.character.animations = value ReloadPrivate() end, characterDisabled)
+
+	local backgrounds = InlineGroup(L["Paperdoll Backgrounds"], 4, function(info) return E.db.enhanced.character[info[#info]] end, nil, characterDisabled)
+	character.args.paperdollBackgrounds = backgrounds
+	for index, data in ipairs({
+		{"characterBackground", "desaturateCharacter", L["Character Background"], "UpdateCharacterModelFrame"},
+		{"petBackground", "desaturatePet", L["Pet Background"], "UpdatePetModelFrame"},
+		{"inspectBackground", "desaturateInspect", L["Inspect Background"], "UpdateInspectModelFrame"},
+		{"companionBackground", "desaturateCompanion", L["Companion Background"], "UpdateCompanionModelFrame"}
+	}) do
+		local background, desaturate, name, update = unpack(data)
+		local order = index * 3
+		local function set(info, value) E.db.enhanced.character[info[#info]] = value CHAR[update](CHAR) end
+
+		backgrounds.args[background] = ACH:Toggle(name, nil, order, nil, nil, nil, nil, set)
+		backgrounds.args[desaturate] = ACH:Toggle(L["Desaturate"], nil, order + 1, nil, nil, nil, nil, set, function() return characterDisabled() or not E.db.enhanced.character[background] end)
+		backgrounds.args["spacer"..index] = ACH:Spacer(order + 2, "full")
+	end
+
+	-- Dressing Room
+	local dressing = Section(L["Dressing Room"], 2, L["Makes the dressing room bigger and adds a button to undress the model."], function(info) return E.db.enhanced.blizzard.dressUpFrame[info[#info]] end)
+	page.args.dressingRoom = dressing
+	dressing.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", nil, function(_, value) E.db.enhanced.blizzard.dressUpFrame.enable = value ReloadPrivate() end)
+	dressing.args.multiplier = ACH:Range(L["Scale"], nil, 2, {min = 1, max = 2, step = 0.01, isPercent = true}, nil, nil, function(_, value) E.db.enhanced.blizzard.dressUpFrame.multiplier = value B:UpdateDressUpFrame() end, function() return not E.db.enhanced.blizzard.dressUpFrame.enable end)
+	dressing.args.undressButton = ACH:Toggle(L["Undress Button"], L["Add button to Dressing Room frame with ability to undress model."], 3, nil, nil, nil, function() return E.db.enhanced.general.undressButton end, function(_, value) E.db.enhanced.general.undressButton = value E:GetModule("Enhanced_UndressButtons"):ToggleState() end)
+
+	-- Error Frame
+	local function errorDisabled() return not E.db.enhanced.blizzard.errorFrame.enable end
+	local errorFrame = Section(L["Error Frame"], 3, L["Changes the size of the frame with the red error messages and lets you move it. The font is set in the font options of ElvUI."], function(info) return E.db.enhanced.blizzard.errorFrame[info[#info]] end, function(info, value) E.db.enhanced.blizzard.errorFrame[info[#info]] = value B:ErrorFrameSize() end)
+	page.args.errorFrame = errorFrame
+	errorFrame.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", nil, function(_, value) E.db.enhanced.blizzard.errorFrame.enable = value B:ErrorFrameToggle() end)
+	errorFrame.args.width = ACH:Range(L["Width"], L["Set the width of Error Frame. Too narrow frame may cause messages to be split in several lines"], 2, {min = 100, max = 1000, step = 1}, nil, nil, nil, errorDisabled)
+	errorFrame.args.height = ACH:Range(L["Height"], L["Set the height of Error Frame. Higher frame can show more lines at once."], 3, {min = 30, max = 300, step = 1}, nil, nil, nil, errorDisabled)
+	errorFrame.args.elvui = ACH:Execute(L["Options of ElvUI"], nil, 4, function() E.Libs.AceConfigDialog:SelectGroup("ElvUI", "general", "fonts") end)
+
+	-- Achievements
+	local achievements = Section(ACHIEVEMENTS, 4, L["Fills the bars of the achievement window with an animation."])
+	page.args.achievements = achievements
+	achievements.args.animatedAchievementBars = ACH:Toggle(L["Animated Achievement Bars"], nil, 1, nil, nil, nil, function() return E.private.enhanced.animatedAchievementBars end, function(_, value) E.private.enhanced.animatedAchievementBars = value ReloadPrivate() end)
+
+	-- Lua Errors
+	local luaErrors = Section(L["Lua Errors"], 5, L["The window with the lua errors like retail: a reload button, arrows to switch between the errors, and long errors are not cut off."])
+	page.args.luaErrors = luaErrors
+	luaErrors.args.luaErrors = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.luaErrors end, function(_, value) E.private.enhanced.luaErrors = value ReloadPrivate() end)
+
+	-- Event Log
+	local eventLog = Section(L["Event Log"], 6, L["Replaces the window of /etrace with the event log of retail: search, filters, pause, marks and a window you can resize."])
+	page.args.eventLog = eventLog
+	eventLog.args.eventLog = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.eventLog end, function(_, value) E.private.enhanced.eventLog = value ReloadPrivate() end)
+	eventLog.args.open = ACH:Execute(L["Open"], nil, 2, function() local log = B.EventLog if log then log:Show() end end, nil, nil, nil, nil, nil, function() return not B.EventLog end)
+
+	-- Frame Stack
+	local frameStack = Section(L["Frame Stack"], 7, L["Upgrades /fstack like retail: ALT picks the next frame, SHIFT shows its textures and CTRL opens a window with everything about it. That window also opens with /tinspect."])
+	page.args.frameStack = frameStack
+	frameStack.args.frameStack = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.frameStack end, function(_, value) E.private.enhanced.frameStack = value ReloadPrivate() end)
+	frameStack.args.open = ACH:Execute(L["Open"], nil, 2, function() FrameStackTooltip_Toggle() end, nil, nil, nil, nil, nil, function() return not B.FrameStack end)
+
+	return page
 end
 
-local function InterruptTrackerOptions()
-	return {
-		type = "group",
-		name = L["Interrupt Tracker"],
-		get = function(info) return E.db.enhanced.interruptTracker[info[#info]] end,
-		set = function(info, value)
-			E.db.enhanced.interruptTracker[info[#info]] = value
-			E:GetModule("Enhanced_InterruptTracker"):UpdateAllIconsTimers()
-		end,
-		args = {
-			header = {
-				order = 0,
-				type = "header",
-				name = EE:ColorizeSettingName(L["Interrupt Tracker"])
-			},
-			enable = {
-				order = 1,
-				type = "toggle",
-				width = "full",
-				name = L["Enable"],
-				get = function(info) return E.private.enhanced.interruptTracker.enable end,
-				set = function(info, value)
-					E.private.enhanced.interruptTracker.enable = value
-					E:StaticPopup_Show("PRIVATE_RL")
-				end
-			},
-			size = {
-				order = 2,
-				type = "range",
-				min = 10, max = 120, step = 1,
-				name = L["Size"],
-				disabled = function() return not E.private.enhanced.interruptTracker.enable end,
-			},
-			enableGroup = {
-				order = 3,
-				type = "group",
-				name = L["Where to show"],
-				guiInline = true,
-				get = function(info) return E.private.enhanced.interruptTracker[info[#info]] end,
-				set = function(info, value)
-					E.private.enhanced.interruptTracker[info[#info]] = value
-					E:GetModule("Enhanced_InterruptTracker"):UpdateState()
-				end,
-				disabled = function() return not E.private.enhanced.interruptTracker.enable end,
-				args = {
-					everywhere = {
-						order = 1,
-						type = "toggle",
-						name = L["Everywhere"],
-						desc = L["Show Everywhere"]
-					},
-					arena = {
-						order = 2,
-						type = "toggle",
-						name = ARENA,
-						desc = L["Show on Arena."],
-						disabled = function() return not E.private.enhanced.interruptTracker.enable or E.private.enhanced.interruptTracker.everywhere end
-					},
-					battleground = {
-						order = 3,
-						type = "toggle",
-						name = BATTLEGROUND,
-						desc = L["Show on Battleground."],
-						disabled = function() return not E.private.enhanced.interruptTracker.enable or E.private.enhanced.interruptTracker.everywhere end
-					}
-				}
-			},
-			textGroup = {
-				order = 4,
-				type = "group",
-				name = L["Text"],
-				guiInline = true,
-				get = function(info) return E.db.enhanced.interruptTracker.text[info[#info]] end,
-				set = function(info, value)
-					E.db.enhanced.interruptTracker.text[info[#info]] = value
-					E:GetModule("Enhanced_InterruptTracker"):UpdateAllIconsTimers()
-				end,
-				disabled = function() return not E.private.enhanced.interruptTracker.enable end,
-				args = {
-					position = {
-						order = 1,
-						type = "select",
-						name = L["Text Position"],
-						values = {
-							TOPLEFT = "TOPLEFT",
-							LEFT = "LEFT",
-							BOTTOMLEFT = "BOTTOMLEFT",
-							RIGHT = "RIGHT",
-							TOPRIGHT = "TOPRIGHT",
-							BOTTOMRIGHT = "BOTTOMRIGHT",
-							CENTER = "CENTER",
-							TOP = "TOP",
-							BOTTOM = "BOTTOM"
-						}
-					},
-					xOffset = {
-						order = 2,
-						type = "range",
-						name = L["X-Offset"],
-						min = -300, max = 300, step = 1
-					},
-					yOffset = {
-						order = 3,
-						type = "range",
-						name = L["Y-Offset"],
-						min = -300, max = 300, step = 1
-					},
-					font = {
-						order = 4,
-						type = "select",
-						dialogControl = "LSM30_Font",
-						name = L["Font"],
-						values = AceGUIWidgetLSMlists.font
-					},
-					fontSize = {
-						order = 5,
-						type = "range",
-						name = L["Font Size"],
-						min = 6, max = 32, step = 1
-					},
-					fontOutline = {
-						order = 6,
-						type = "select",
-						name = L["Font Outline"],
-						desc = L["Set the font outline."],
-						values = C.Values.FontFlags,
-					}
-				}
-			}
-		}
-	}
+local function MiscOptions()
+	local M = E:GetModule("Enhanced_Misc")
+	local page = Page(L["Miscellaneous"], 11, "cad3c8", "INV_Misc_Wrench_01")
+
+	local general = Section(L["General"], 1, L["Everything that does not fit anywhere else."], function(info) return E.db.enhanced.general[info[#info]] end)
+	page.args.general = general
+	general.args.pvpAutoRelease = ACH:Toggle(L["PvP Autorelease"], L["Automatically release body when killed inside a battleground."], 1, nil, nil, nil, nil, function(_, value) E.db.enhanced.general.pvpAutoRelease = value M:AutoRelease() end)
+	general.args.moverTransparancy = ACH:Range(L["Mover Transparency"], L["Changes the transparency of all the movers."], 2, {min = 0, max = 1, step = 0.01, isPercent = true}, nil, nil, function(_, value) E.db.enhanced.general.moverTransparancy = value M:UpdateMoverTransparancy() end)
+
+	if EE:NeedsRestart() then return page end
+
+	local PC = E:GetModule("Enhanced_ProfileConverter")
+	local converter = Section(L["Profile Converter"], 2, L["Converts an exported profile from Wago, TukUI or another player to a different ElvUI version, in both directions. Settings which were renamed or have different defaults are converted too."])
+	page.args.profileConverter = converter
+	converter.args.source = ACH:Select(L["Convert from"], L["Automatic finds the version by the settings in the profile. Choose it yourself if the result does not look right."], 1, {AUTO = L["Automatic"], ELVUI = PC.Versions.ELVUI, RETAIL = PC.Versions.RETAIL, CLASSIC = PC.Versions.CLASSIC, OLD = PC.Versions.OLD}, nil, "double", function() return PC.source end, function(_, value) PC:SetSource(value) end)
+	converter.args.target = ACH:Select(L["Convert to"], nil, 2, PC.Versions, nil, "double", function() return PC.target end, function(_, value) PC:SetTarget(value) end)
+	converter.args.reset = ACH:Execute(L["Clear"], nil, 3, function() PC:Convert() end)
+	converter.args.status = ACH:Description(function() return PC:GetStatus() end, 4, "medium")
+	converter.args.text = ACH:Input("", nil, 5, 20, "full", function() return PC:GetText() end, function(_, value) PC:Convert(value) end)
+
+	return page
 end
 
-local function UnitFrameOptions()
-	local TC = E:GetModule("Enhanced_TargetClass")
+local function InformationOptions()
+	local page = Page(L["Information"], 12, "ffffff", "INV_Misc_Book_09")
 
-	return {
-		type = "group",
-		name = L["UnitFrames"],
-		childGroups = "tab",
-		args = {
-			header = {
-				order = 1,
-				type = "header",
-				name = EE:ColorizeSettingName(L["UnitFrames"])
-			},
-			general = {
-				order = 2,
-				type = "group",
-				name = L["General"],
-				args = {
-					header = {
-						order = 1,
-						type = "header",
-						name = L["General"]
-					},
-					portraitHDModelFix = {
-						order = 2,
-						type = "group",
-						guiInline = true,
-						name = L["Portrait HD Fix"],
-						get = function(info) return E.db.enhanced.unitframe.portraitHDModelFix[info[#info]] end,
-						set = function(info, value) E.db.enhanced.unitframe.portraitHDModelFix[info[#info]] = value end,
-						disabled = function() return not E.db.enhanced.unitframe.portraitHDModelFix.enable end,
-						args = {
-							enable = {
-								order = 1,
-								type = "toggle",
-								name = L["Enable"],
-								set = function(info, value)
-									E.db.enhanced.unitframe.portraitHDModelFix.enable = value
-									E:GetModule("Enhanced_PortraitHDModelFix"):ToggleState()
-								end,
-								disabled = false
-							},
-							debug = {
-								order = 2,
-								type = "toggle",
-								name = L["Debug"],
-								desc = L["Print to chat model names of units with enabled 3D portraits."]
-							},
-							modelsToFix = {
-								order = 3,
-								type = "input",
-								name = L["Models to fix"],
-								desc = L["List of models with broken portrait camera. Separete each model name with ';' simbol"],
-								width = "full",
-								multiline = true,
-								set = function(info, value)
-									E.db.enhanced.unitframe.portraitHDModelFix.modelsToFix = value
-									E:GetModule("Enhanced_PortraitHDModelFix"):UpdatePortraits()
-								end
-							}
-						}
-					}
-				}
-			},
-			player = {
-				order = 3,
-				type = "group",
-				name = L["Player"],
-				args = {
-					header = {
-						order = 1,
-						type = "header",
-						name = L["Player"]
-					},
-					detachPortrait = {
-						order = 3,
-						type = "group",
-						name = L["Detached Portrait"],
-						get = function(info) return E.db.enhanced.unitframe.detachPortrait.player[info[#info]] end,
-						set = function(info, value)
-							E.db.enhanced.unitframe.detachPortrait.player[info[#info]] = value
-							E:GetModule("UnitFrames"):CreateAndUpdateUF("player")
-						end,
-						disabled = function() return not E.db.unitframe.units.player.portrait.enable or E.db.unitframe.units.player.portrait.overlay end,
-						args = {
-							header = {
-								order = 0,
-								type = "header",
-								name = L["Portrait"]
-							},
-							enable = {
-								order = 1,
-								type = "toggle",
-								name = L["Detach From Frame"],
-								set = function(info, value)
-									E.db.enhanced.unitframe.detachPortrait.player[info[#info]] = value
-									E:GetModule("Enhanced_DetachedPortrait"):ToggleState("player")
-								end
-							},
-							spacer = {
-								order = 2,
-								type = "description",
-								name = " "
-							},
-							width = {
-								order = 3,
-								type = "range",
-								name = L["Detached Width"],
-								min = 10, max = 600, step = 1
-							},
-							height = {
-								order = 4,
-								type = "range",
-								name = L["Detached Height"],
-								min = 10, max = 600, step = 1
-							}
-						}
-					}
-				}
-			},
-			target = {
-				order = 4,
-				type = "group",
-				name = L["Target"],
-				args = {
-					header = {
-						order = 1,
-						type = "header",
-						name = L["Target"]
-					},
-					classIcon = {
-						order = 2,
-						type = "group",
-						name = L["Class Icons"],
-						get = function(info) return E.db.enhanced.unitframe.units.target.classicon[info[#info]] end,
-						set = function(info, value)
-							E.db.enhanced.unitframe.units.target.classicon[info[#info]] = value
-							TC:ToggleSettings()
-						end,
-						args = {
-							header = {
-								order = 0,
-								type = "header",
-								name = L["Class Icons"]
-							},
-							enable = {
-								order = 1,
-								type = "toggle",
-								name = L["Enable"],
-								desc = L["Show class icon for units."],
-								disabled = false
-							},
-							spacer = {
-								order = 2,
-								type = "description",
-								name = " "
-							},
-							size = {
-								order = 3,
-								type = "range",
-								name = L["Size"],
-								desc = L["Size of the indicator icon."],
-								min = 16, max = 40, step = 1
-							},
-							xOffset = {
-								order = 4,
-								type = "range",
-								name = L["X-Offset"],
-								min = -100, max = 100, step = 1
-							},
-							yOffset = {
-								order = 5,
-								type = "range",
-								name = L["Y-Offset"],
-								min = -80, max = 40, step = 1
-							}
-						}
-					},
-					detachPortrait = {
-						order = 3,
-						type = "group",
-						name = L["Detached Portrait"],
-						get = function(info) return E.db.enhanced.unitframe.detachPortrait.target[info[#info]] end,
-						set = function(info, value)
-							E.db.enhanced.unitframe.detachPortrait.target[info[#info]] = value
-							E:GetModule("UnitFrames"):CreateAndUpdateUF("target")
-						end,
-						disabled = function() return not E.db.unitframe.units.target.portrait.enable or E.db.unitframe.units.target.portrait.overlay end,
-						args = {
-							header = {
-								order = 0,
-								type = "header",
-								name = L["Portrait"]
-							},
-							enable = {
-								order = 1,
-								type = "toggle",
-								name = L["Detach From Frame"],
-								set = function(info, value)
-									E.db.enhanced.unitframe.detachPortrait.target[info[#info]] = value
-									E:GetModule("Enhanced_DetachedPortrait"):ToggleState("target")
-								end
-							},
-							spacer = {
-								order = 2,
-								type = "description",
-								name = " "
-							},
-							width = {
-								order = 3,
-								type = "range",
-								name = L["Detached Width"],
-								min = 10, max = 600, step = 1
-							},
-							height = {
-								order = 4,
-								type = "range",
-								name = L["Detached Height"],
-								min = 10, max = 600, step = 1
-							}
-						}
-					}
-				}
-			}
-		}
-	}
+	local about = Section(L["Information"], 1, format("%s %s", L["Version"], EE.version or GetAddOnMetadata("ElvUI_Enhanced", "Version")))
+	page.args.about = about
+	about.args.issues = ACH:Input(L["Ticket Tracker"], nil, 1, nil, "full", function() return "https://github.com/Crumdidlyumshis/ElvUI_Enhanced/issues" end)
+	about.args.issues.focusSelect = true
+
+	-- options which are part of ElvUI now
+	local moved = Section(L["Moved to ElvUI"], 2, L["ElvUI has these options by itself now. What you had set here was carried over."])
+	page.args.moved = moved
+	for index, data in ipairs({
+		{L["Track Reputation"], "general", "general"},
+		{L["Hide Zone Text"], "general", "blizzardImprovements", "general"},
+		{L["Error Font"], "general", "fonts"},
+		{L["Guilds and NPC Titles"], "nameplates"}
+	}) do
+		moved.args["option"..index] = ACH:Execute(data[1], nil, index, function() E.Libs.AceConfigDialog:SelectGroup("ElvUI", unpack(data, 2)) end)
+	end
+
+	return page
+end
+
+-- options which are new since the last release, the Whats New button of ElvUI looks for the icon
+local whatsNew = {
+	{"social", "friendsList"},
+	{"actionbars", "visualProcs"},
+	{"unitframes", "swingBar"},
+	{"nameplates", "scaling"},
+	{"blizzard", "luaErrors"},
+	{"blizzard", "eventLog"},
+	{"blizzard", "frameStack"},
+	{"misc", "profileConverter"}
+}
+
+local function MarkNewOptions(options)
+	if not E.NewSign then return end
+
+	for _, path in ipairs(whatsNew) do
+		local option = options.args[path[1]].args[path[2]]
+		if option then
+			option.name = E.NewSign..option.name
+		end
+	end
 end
 
 function EE:GetOptions()
-	E.Options.args.enhanced = {
-		order = 50,
-		type = "group",
-		childGroups = "tab",
-		name = EE:ColorizeSettingName(L["Enhanced"]),
-		args = {
-			generalGroup = GeneralOptions(),
-			actionbarGroup = ActionbarOptions(),
-			blizzardGroup = BlizzardOptions(),
-			equipmentInfoGroup = EquipmentInfoOptions(),
-			mapGroup = MapOptions(),
-			minimapGroup = MinimapOptions(),
-			namePlatesGroup = NamePlatesOptions(),
-			tooltipGroup = TooltipOptions(),
-			unitframesGroup = UnitFrameOptions(),
-			loseControlGroup = LoseControlOptions(),
-			interruptGroup = InterruptTrackerOptions(),
-		}
-	}
+	local title = format("|cff1784d1E|cff3399d1l|cff4daed1v|cff66c3d1U|cff80d8d1I|r |cffffffff%s|r", L["Enhanced"])
 
-	E.Options.args.enhanced.args.generalGroup.order = 1
-	E.Options.args.enhanced.args.blizzardGroup.order = 2
---	E.Options.args.enhanced.args.actionbarGroup.order = 3
---	E.Options.args.enhanced.args.equipmentInfoGroup.order = 4
---	E.Options.args.enhanced.args.minimapGroup.order = 5
---	E.Options.args.enhanced.args.namePlatesGroup.order = 6
---	E.Options.args.enhanced.args.tooltipGroup.order = 7
---	E.Options.args.enhanced.args.loseControlGroup.order = 8
---	E.Options.args.enhanced.args.interruptGroup.order = 9
---	E.Options.args.enhanced.args.unitframesGroup.order = 10
+	local options = ACH:Group(title, nil, 50, "tree")
+	E.Options.args.enhanced = options
+
+	options.args.title = ACH:Description(title, 1, nil, nil, nil, nil, nil, "full")
+	options.args.title.dialogControl = "Enhanced_Title"
+	options.args.version = ACH:Header(format("%s %s", L["Version"], EE.version or ""), 2)
+
+	options.args.items = ItemOptions()
+	options.args.combat = CombatOptions()
+	options.args.maps = MapOptions()
+	options.args.quests = QuestOptions()
+	options.args.social = SocialOptions()
+	options.args.actionbars = ActionbarOptions()
+	options.args.unitframes = UnitFrameOptions()
+	options.args.nameplates = NamePlatesOptions()
+	options.args.tooltip = TooltipOptions()
+	options.args.blizzard = BlizzardOptions()
+	options.args.misc = MiscOptions()
+	options.args.information = InformationOptions()
+
+	MarkNewOptions(options)
 end

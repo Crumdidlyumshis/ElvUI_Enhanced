@@ -53,7 +53,7 @@ function M:QUEST_COMPLETE()
 end
 
 function M:ToggleQuestReward()
-	if E.private.general.selectQuestReward then
+	if E.private.enhanced.selectQuestReward then
 		self:RegisterEvent("QUEST_COMPLETE")
 	else
 		self:UnregisterEvent("QUEST_COMPLETE")

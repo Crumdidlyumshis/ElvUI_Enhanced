@@ -199,9 +199,7 @@ local function AddonTooltip_Update(self)
 	GameTooltip:Show()
 end
 
-function mod:AddonList()
-	if IsAddOnLoaded("ACP") then return end
-
+local function CreateAddonList(startStatus)
 	local S = E:GetModule("Skins")
 
 	local addonList = CreateFrame("Frame", "ElvUI_AddonList", UIParent)
@@ -217,16 +215,7 @@ function mod:AddonList()
 	tinsert(UISpecialFrames, addonList:GetName())
 
 	addonList.offset = 0
-	addonList.startStatus = {}
-
-	for i = 1, GetNumAddOns() do
-		local _, _, _, enabled, _, reason = GetAddOnInfo(i)
-		addonList.startStatus[i] = {
-			enabled = enabled,
-			reason = reason,
-			lod = IsAddOnLoadOnDemand(i)
-		}
-	end
+	addonList.startStatus = startStatus
 
 	addonList:SetScript("OnDragStart", function(self)
 		if IsShiftKeyDown() then
@@ -368,7 +357,24 @@ function mod:AddonList()
 		enabled:SetScript("OnClick", Enable_OnClick)
 		load:SetScript("OnClick", Load_OnClick)
 	end
+end
 
+function mod:AddonList()
+	if IsAddOnLoaded("ACP") then return end
+
+	-- how the addons were at login, to know when a reload is needed
+	local startStatus = {}
+
+	for i = 1, GetNumAddOns() do
+		local _, _, _, enabled, _, reason = GetAddOnInfo(i)
+		startStatus[i] = {
+			enabled = enabled,
+			reason = reason,
+			lod = IsAddOnLoadOnDemand(i)
+		}
+	end
+
+	local S = E:GetModule("Skins")
 	local buttonAddons = CreateFrame("Button", "ElvUI_AddonListButton", GameMenuFrame, "GameMenuButtonTemplate")
 	buttonAddons:SetText(_G.ADDONS)
 
@@ -376,6 +382,11 @@ function mod:AddonList()
 
 	buttonAddons:SetScript("OnClick", function()
 		HideUIPanel(GameMenuFrame)
+
+		if not ElvUI_AddonList then -- built when it is opened for the first time
+			CreateAddonList(startStatus)
+		end
+
 		ElvUI_AddonList:Show()
 	end)
 

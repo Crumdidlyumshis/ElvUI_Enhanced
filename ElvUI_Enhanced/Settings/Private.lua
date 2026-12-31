@@ -3,6 +3,13 @@ local E, L, V, P, G = unpack(ElvUI)
 V.enhanced = {
 	animatedAchievementBars = false,
 	deathRecap = false,
+	eventLog = false,
+	frameStack = false,
+	friendsList = false,
+	luaErrors = false,
+	selectQuestReward = false,
+	swingBar = false,
+	visualProcs = false,
 	actionbar = {
 		keyPressAnimation = false
 	},
@@ -34,9 +41,6 @@ V.enhanced = {
 				RESISTANCE = false
 			}
 		}
-	},
-	timerTracker = {
-		enable = false
 	},
 	loseControl = {
 		enable = false

@@ -80,7 +80,7 @@ function WF:UpdateWatchFrame()
 		if link.type == 'QUEST' then
 			local questIndex = GetQuestIndexForWatch(link.index)
 			if questIndex then
-				local title, level = GetQuestLogTitle(questIndex)
+				local _, level = GetQuestLogTitle(questIndex)
 				local color = GetQuestDifficultyColor(level)
 				local startLine, lastLine = link.startLine, link.lastLine
 
@@ -214,7 +214,24 @@ local function ResetLineColors()
 	end
 end
 
+-- brings the colors back after the mouse left a quest
+local function HookLinkButtons()
+	if not WF.db.color then return end
+
+	for _, button in ipairs(WATCHFRAME_LINKBUTTONS or {}) do
+		if not button.__colorHooked then
+			button:HookScript('OnLeave', RestoreQuestColors)
+			button.__colorHooked = true
+		end
+	end
+end
+
 function WF:QuestLevelToggle()
+	if WF.db.color and not WF.linksHooked then
+		hooksecurefunc('WatchFrame_Update', HookLinkButtons)
+		WF.linksHooked = true
+	end
+
 	if WF.db.level or WF.db.color then
 		if not WF:IsHooked('WatchFrame_Update') then
 			WF:SecureHook('WatchFrame_Update', 'UpdateWatchFrame')
@@ -235,20 +252,13 @@ end
 function WF:Initialize()
 	WF.db = E.db.enhanced.watchframe
 
-	WF:UpdateSettings()
-	WF:QuestLevelToggle()
-	WF:QuestColorToggle()
+	if WF.db.enable then
+		WF:UpdateSettings()
+	end
 
-	-- Hook color restoration on mouse leave
-	hooksecurefunc('WatchFrame_Update', function()
-		if not WF.db or not WF.db.color then return end
-		for _, button in ipairs(WATCHFRAME_LINKBUTTONS or {}) do
-			if not button.__colorHooked then
-				button:HookScript('OnLeave', RestoreQuestColors)
-				button.__colorHooked = true
-			end
-		end
-	end)
+	if WF.db.level or WF.db.color then
+		WF:QuestLevelToggle()
+	end
 end
 
 E:RegisterModule(WF:GetName())

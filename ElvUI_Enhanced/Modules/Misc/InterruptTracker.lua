@@ -1,4 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
+if E:GetModule("ElvUI_Enhanced"):IsOff("interruptTracker", "enable") then return end
+
 local IT = E:NewModule("Enhanced_InterruptTracker", "AceEvent-3.0")
 
 local ipairs = ipairs
@@ -76,6 +78,7 @@ function IT:RepositionIcons()
 	for i, activeIcon in ipairs(activeIcons) do
 		icon = self.icons[i]
 		icon.texture:SetTexture(activeIcon.iconTexture)
+		icon.iconTexture = activeIcon.iconTexture
 		icon.expirationTime = activeIcon.expirationTime
 		icon.cooldown:SetCooldown(GetTime(), activeIcon.expirationTime)
 		icon:SetScript("OnUpdate", UpdateIconTimer)
@@ -224,7 +227,7 @@ function IT:Initialize()
 	self.header:Size(50)
 	self.header:Point("CENTER", -300, 50)
 
-	E:CreateMover(self.header, self.header:GetName().."Mover", L["Interrupt Tracker"])
+	E:CreateMover(self.header, self.header:GetName().."Mover", L["Interrupt Tracker"], nil, nil, nil, nil, nil, "enhanced,combat,interruptTracker")
 
 	self:RegisterEvent("PLAYER_ENTERING_WORLD")
 	self:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")

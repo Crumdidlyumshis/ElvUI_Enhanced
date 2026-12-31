@@ -1,3 +1,7 @@
+-- added for Enhanced: the library asks for items and listens to events once it is loaded, the Target Range datatext loads it when needed
+local _, ns = ...
+function ns.LoadRangeCheck()
+
 --[[
 Name: LibRangeCheck-2.0
 Revision: $Revision: 98 $
@@ -1029,3 +1033,5 @@ end
 
 lib:activate()
 lib = nil
+
+end

@@ -7,10 +7,14 @@
 	<Script file="BetterSearchBox.lua"/>
 	<Script file="AnimatedAchievementsBars.lua"/>
 	<Script file="ErrorFrame.lua"/>
+	<Script file="LuaErrors.lua"/>
+	<Script file="EventLog.lua"/>
+	<Script file="FrameStack.lua"/>
+	<Script file="FriendsList.lua"/>
 
 	<Script file="TimerTracker.lua"/>
 
-	<Script file="Modelframes.lua"/>
+	<Script file="ModelFrames.lua"/>
 
 	<Include file="CharacterFrame.xml"/>
 	<Script file="CharacterFrame.lua"/>

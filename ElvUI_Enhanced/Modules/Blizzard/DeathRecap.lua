@@ -1,4 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
+if E:GetModule("ElvUI_Enhanced"):IsOff("deathRecap") then return end
+
 local mod = E:GetModule("Enhanced_Blizzard")
 
 local _G = _G
@@ -346,7 +348,7 @@ function mod:COMBAT_LOG_EVENT_UNFILTERED(_, timestamp, event, _, sourceName, sou
 
 	if event == "SWING_DAMAGE" then
 		amount, overkill, school, resisted, blocked, absorbed = ...
-	elseif subVal == "SPELL" then
+	elseif subVal == "SPELL" or subVal == "RANGE" then
 		spellId, spellName, _, amount, overkill, school, resisted, blocked, absorbed = ...
 	elseif event == "ENVIRONMENTAL_DAMAGE" then
 		environmentalType, amount, overkill, school, resisted, blocked, absorbed = ...
