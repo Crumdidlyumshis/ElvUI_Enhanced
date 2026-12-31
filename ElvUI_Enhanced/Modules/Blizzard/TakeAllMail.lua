@@ -112,16 +112,14 @@ function TAM:StopOpening(err)
 end
 
 function TAM:AdvanceToNextMail()
+	if self.mailIndex > GetInboxNumItems() then return false end
+
 	local _, _, _, _, money, _, _, itemCount = GetInboxHeaderInfo(self.mailIndex)
 
 	if money > 0 or (not self.collectCashOnly and (itemCount and itemCount > 0)) then
 		return true
 	else
 		self.mailIndex = self.mailIndex + 1
-
-		if self.mailIndex > GetInboxNumItems() then
-			return false
-		end
 
 		return self:AdvanceToNextMail()
 	end

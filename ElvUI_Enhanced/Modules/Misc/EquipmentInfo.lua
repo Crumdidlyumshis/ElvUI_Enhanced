@@ -156,11 +156,17 @@ function EI:OnEvent(event, unit)
 		self:UnregisterEvent("PLAYER_REGEN_ENABLED")
 		self:UpdatePaperDoll("player")
 	elseif event == "ADDON_LOADED" and unit == "Blizzard_InspectUI" then
-		self.initializedInspect = true
 		self:UnregisterEvent("ADDON_LOADED")
-		self:BuildInfoText("Inspect")
-		self:HookScript(InspectFrame, "OnShow", InspectFrameUpdate)
-		self:SecureHook("InspectFrame_UnitChanged", InspectFrameUpdate)
+
+		if not self.initializedInspect then
+			self.initializedInspect = true
+			self:BuildInfoText("Inspect")
+		end
+
+		if not self:IsHooked(InspectFrame, "OnShow") then
+			self:HookScript(InspectFrame, "OnShow", InspectFrameUpdate)
+			self:SecureHook("InspectFrame_UnitChanged", InspectFrameUpdate)
+		end
 	end
 end
 
@@ -197,22 +203,18 @@ function EI:ToggleState(init)
 			else
 				self:InitialUpdatePaperDoll()
 			end
+		end
 
-			if IsAddOnLoaded("Blizzard_InspectUI") or InspectFrame then
-				self:OnEvent("ADDON_LOADED", "Blizzard_InspectUI")
-			else
-				self:RegisterEvent("ADDON_LOADED", "OnEvent")
-			end
+		if InspectFrame then
+			self:OnEvent("ADDON_LOADED", "Blizzard_InspectUI")
+		else
+			self:RegisterEvent("ADDON_LOADED", "OnEvent")
 		end
 
 		self:UpdateText()
 
 		self:RegisterEvent("UPDATE_INVENTORY_DURABILITY", "OnEvent")
 		self:RegisterEvent("UNIT_INVENTORY_CHANGED", "OnEvent")
-
-		if not self.initializedInspect then
-			self:RegisterEvent("ADDON_LOADED", "OnEvent")
-		end
 	elseif self.initialized then
 		self:UnhookAll()
 		self:UnregisterAllEvents()

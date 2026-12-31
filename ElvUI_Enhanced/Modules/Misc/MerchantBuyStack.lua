@@ -12,9 +12,12 @@ local GetMerchantItemMaxStack = GetMerchantItemMaxStack
 local IsAltKeyDown = IsAltKeyDown
 
 function M:MerchantItemButton_OnModifiedClick(button)
-	if IsAltKeyDown() then
+	if IsAltKeyDown() and MerchantFrame.selectedTab == 1 then
 		local id = button:GetID()
-		local maxStack = select(8, GetItemInfo(GetMerchantItemLink(id)))
+		local link = GetMerchantItemLink(id)
+		if not link then return end
+
+		local maxStack = select(8, GetItemInfo(link))
 
 		if maxStack and maxStack > 1 then
 			local stack = GetMerchantItemMaxStack(id)

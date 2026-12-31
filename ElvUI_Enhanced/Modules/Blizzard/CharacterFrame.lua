@@ -1198,7 +1198,7 @@ function module:PaperDoll_InitStatCategories(defaultOrder, orderData, collapsedD
 end
 
 local function PaperDoll_SaveStatCategoryOrder()
-	local activeSpec = GetActiveTalentGroup()
+	local activeSpec = CharacterStatsPane.unit == "pet" and 1 or GetActiveTalentGroup() -- the pet has a single order
 
 	if CharacterStatsPane.defaultOrder and #CharacterStatsPane.defaultOrder == #StatCategoryFrames then
 		local same = true
@@ -1690,7 +1690,7 @@ function module:UpdateCharacterModelFrame()
 end
 
 function module:UpdateInspectModelFrame()
-	if not module.Initialized or not InspectModelFrame then return end
+	if not module.Initialized or not InspectModelFrame or not InspectFrame.unit then return end
 
 	if E.db.enhanced.character.inspectBackground then
 		if not InspectModelFrame.backdrop then

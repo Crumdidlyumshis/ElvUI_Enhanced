@@ -80,20 +80,20 @@ function addon:DBConversions()
 		E.private.enhanced.character.model.enable = nil
 	end
 
-	if P.unitframe.units.player.portrait.detachFromFrame ~= nil then
-		E.db.enhanced.unitframe.detachPortrait.player.enable = P.unitframe.units.player.portrait.detachFromFrame
-		E.db.enhanced.unitframe.detachPortrait.player.width = P.unitframe.units.player.portrait.detachedWidth
-		E.db.enhanced.unitframe.detachPortrait.player.height = P.unitframe.units.player.portrait.detachedHeight
-		E.db.enhanced.unitframe.detachPortrait.target.enable = P.unitframe.units.target.portrait.detachFromFrame
-		E.db.enhanced.unitframe.detachPortrait.target.width = P.unitframe.units.target.portrait.detachedWidth
-		E.db.enhanced.unitframe.detachPortrait.target.height = P.unitframe.units.target.portrait.detachedHeight
+	if E.db.unitframe.units.player.portrait.detachFromFrame ~= nil then
+		E.db.enhanced.unitframe.detachPortrait.player.enable = E.db.unitframe.units.player.portrait.detachFromFrame
+		E.db.enhanced.unitframe.detachPortrait.player.width = E.db.unitframe.units.player.portrait.detachedWidth
+		E.db.enhanced.unitframe.detachPortrait.player.height = E.db.unitframe.units.player.portrait.detachedHeight
+		E.db.enhanced.unitframe.detachPortrait.target.enable = E.db.unitframe.units.target.portrait.detachFromFrame
+		E.db.enhanced.unitframe.detachPortrait.target.width = E.db.unitframe.units.target.portrait.detachedWidth
+		E.db.enhanced.unitframe.detachPortrait.target.height = E.db.unitframe.units.target.portrait.detachedHeight
 
-		P.unitframe.units.player.portrait.detachFromFrame = nil
-		P.unitframe.units.player.portrait.detachedWidth = nil
-		P.unitframe.units.player.portrait.detachedHeight = nil
-		P.unitframe.units.target.portrait.detachFromFrame = nil
-		P.unitframe.units.target.portrait.detachedWidth = nil
-		P.unitframe.units.target.portrait.detachedHeight = nil
+		E.db.unitframe.units.player.portrait.detachFromFrame = nil
+		E.db.unitframe.units.player.portrait.detachedWidth = nil
+		E.db.unitframe.units.player.portrait.detachedHeight = nil
+		E.db.unitframe.units.target.portrait.detachFromFrame = nil
+		E.db.unitframe.units.target.portrait.detachedWidth = nil
+		E.db.unitframe.units.target.portrait.detachedHeight = nil
 	end
 
 	if E.db.enhanced.nameplates.cacheUnitClass ~= nil then

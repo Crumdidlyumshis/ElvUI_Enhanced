@@ -95,8 +95,9 @@ function TA:ButtonCreate()
 			end
 		end
 
+		local gold = E.global.datatexts.settings.Gold
 		GameTooltip:SetOwner(self.button,"ANCHOR_TOPLEFT", 0, 5)
-		GameTooltip:SetText(format("|cffffffff%s|r %s", TABARDVENDORCOST, E:FormatMoney(cost, E.db.datatexts.goldFormat or "BLIZZARD", not E.db.datatexts.goldCoins)))
+		GameTooltip:SetText(format("|cffffffff%s|r %s", TABARDVENDORCOST, E:FormatMoney(cost, gold.goldFormat or "BLIZZARD", not gold.goldCoins)))
 	end)
 
 	self.button:HookScript("OnLeave", function()

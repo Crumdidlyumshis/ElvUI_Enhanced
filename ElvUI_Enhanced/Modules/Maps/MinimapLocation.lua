@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local ML = E:NewModule('Enhanced_MinimapLocation', 'AceHook-3.0')
+local ML = E:NewModule('Enhanced_MinimapLocation', 'AceHook-3.0', 'AceEvent-3.0')
 local M = E:GetModule('Minimap')
 
 local utf8sub = string.utf8sub
@@ -10,7 +10,7 @@ local InCombatLockdown = InCombatLockdown
 local UIFrameFade = UIFrameFade
 
 local init = false
-local cluster, panel, location, xMap, yMap
+local panel, location, xMap, yMap
 
 local digits = {
 	[0] = {.5, '%.0f'},
@@ -30,8 +30,6 @@ local function UpdateLocation(self, elapsed)
 end
 
 local function CreateEnhancedMaplocation()
-	cluster = MinimapCluster
-
 	panel = CreateFrame('Frame', 'EnhancedLocationPanel', MinimapCluster)
 	panel:SetFrameStrata('BACKGROUND')
 	panel:Point('CENTER', E.UIParent, 'CENTER', 0, 0)
@@ -78,9 +76,9 @@ end
 
 local function FadeInMinimap()
 	if not InCombatLockdown() then
-		FadeFrame(cluster, 'IN', 0, 1, .5, function()
+		FadeFrame(MinimapCluster, 'IN', 0, 1, .5, function()
 			if not InCombatLockdown() then
-				cluster:Show()
+				MinimapCluster:Show()
 			end
 		end)
 	end
@@ -95,7 +93,17 @@ local function ShowMinimap()
 end
 
 local function HideMinimap()
-	cluster:Hide()
+	MinimapCluster:Hide()
+end
+
+local function UpdateCombatHide()
+	if E.db.enhanced.minimap.hideincombat then
+		ML:RegisterEvent('PLAYER_REGEN_DISABLED', HideMinimap)
+		ML:RegisterEvent('PLAYER_REGEN_ENABLED', ShowMinimap)
+	else
+		ML:UnregisterEvent('PLAYER_REGEN_DISABLED')
+		ML:UnregisterEvent('PLAYER_REGEN_ENABLED')
+	end
 end
 
 local function Update_ZoneText()
@@ -115,14 +123,6 @@ local function UpdateSettings()
 	if not init then
 		init = true
 		CreateEnhancedMaplocation()
-	end
-
-	if E.db.enhanced.minimap.hideincombat then
-		M:RegisterEvent('PLAYER_REGEN_DISABLED', HideMinimap)
-		M:RegisterEvent('PLAYER_REGEN_ENABLED', ShowMinimap)
-	else
-		M:UnregisterEvent('PLAYER_REGEN_DISABLED')
-		M:UnregisterEvent('PLAYER_REGEN_ENABLED')
 	end
 
 	local holder = ElvUI_MinimapHolder
@@ -166,6 +166,8 @@ end
 function ML:UpdateSettings()
 	if not E.private.general.minimap.enable then return end
 
+	UpdateCombatHide()
+
 	if E.db.enhanced.minimap.location then
 		if not self:IsHooked(M, 'Update_ZoneText') then
 			self:SecureHook(M, 'Update_ZoneText', Update_ZoneText)
@@ -183,11 +185,7 @@ function ML:UpdateSettings()
 		local point, relativeTo, relativePoint = ElvUI_MinimapHolder:GetPoint()
 		ElvUI_MinimapHolder:Point(point, relativeTo, relativePoint, 0, 0)
 
-		if E.db.datatexts.minimapPanels then
-			ElvUI_MinimapHolder:Height(Minimap:GetHeight() + (LeftMiniPanel and (LeftMiniPanel:GetHeight() + E.Border) or 24) + E.Spacing * 3)
-		else
-			ElvUI_MinimapHolder:Height(Minimap:GetHeight() + E.Border + E.Spacing * 3)
-		end
+		M:UpdateSettings()
 
 		if MinimapMover then
 			MinimapMover:Size(ElvUI_MinimapHolder:GetSize())
@@ -198,7 +196,11 @@ function ML:UpdateSettings()
 end
 
 function ML:Initialize()
-	if not (E.private.general.minimap.enable and E.db.enhanced.minimap.location) then return end
+	if not E.private.general.minimap.enable then return end
+
+	UpdateCombatHide()
+
+	if not E.db.enhanced.minimap.location then return end
 
 	self:SecureHook(M, 'Update_ZoneText', Update_ZoneText)
 	self:SecureHook(M, 'UpdateSettings', UpdateSettings)

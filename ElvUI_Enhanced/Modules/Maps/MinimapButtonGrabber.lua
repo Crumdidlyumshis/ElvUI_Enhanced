@@ -5,7 +5,7 @@ local pairs, ipairs, pcall = pairs, ipairs, pcall
 local select = select
 local unpack = unpack
 local ceil = math.ceil
-local find, len, strmatch, sub = string.find, string.len, string.match, string.sub
+local find, len, sub = string.find, string.len, string.sub
 local tinsert = table.insert
 
 local UIFrameFadeIn = UIFrameFadeIn
@@ -82,10 +82,14 @@ local buttonFunctions = {
 }
 
 local function OnEnter()
+	if not E.db.enhanced.minimap.buttonGrabber.mouseover then return end
+
 	UIFrameFadeIn(MBG.frame, 0.1, MBG.frame:GetAlpha(), MBG.maxAlpha)
 end
 
 local function OnLeave()
+	if not E.db.enhanced.minimap.buttonGrabber.mouseover then return end
+
 	UIFrameFadeOut(MBG.frame, 0.1, MBG.frame:GetAlpha(), 0)
 end
 
@@ -230,12 +234,10 @@ function MBG:SkinMinimapButton(button)
 	button:SetScript("OnDragStart", nil)
 	button:SetScript("OnDragStop", nil)
 
-	if E.db.enhanced.minimap.buttonGrabber.mouseover then
-		button:HookScript("OnEnter", OnEnter)
-		button:HookScript("OnLeave", OnLeave)
-	end
+	button:HookScript("OnEnter", OnEnter)
+	button:HookScript("OnLeave", OnLeave)
 
-	button.__hidden = button:IsVisible() and true or false
+	button.__hidden = not button:IsVisible()
 	button.isSkinned = true
 	tinsert(self.skinnedButtons, button)
 
@@ -343,19 +345,10 @@ end
 
 function MBG:ToggleMouseover()
 	local mouseover = E.db.enhanced.minimap.buttonGrabber.mouseover
-	local enter = mouseover and OnEnter or nil
-	local leave = mouseover and OnLeave or nil
 
 	self.frame:SetAlpha(mouseover and 0 or E.db.enhanced.minimap.buttonGrabber.alpha)
-	self.frame:SetScript("OnEnter", enter)
-	self.frame:SetScript("OnLeave", leave)
-
-	if #self.skinnedButtons > 0 then
-		for _, button in ipairs(self.skinnedButtons) do
-			button:SetScript("OnEnter", enter)
-			button:SetScript("OnLeave", leave)
-		end
-	end
+	self.frame:SetScript("OnEnter", OnEnter)
+	self.frame:SetScript("OnLeave", OnLeave)
 end
 
 local addonFixes = {

@@ -239,7 +239,7 @@ local function SetProgressionInfo(guid, tt)
 	for tier in pairs(tiers) do
 		if E.db.enhanced.tooltip.progressInfo.tiers[tier] then
 			for i = 1, #difficulties do
-				if #tiers[tier][i] > 0 then
+				if progressCache[guid].header[tier] and progressCache[guid].header[tier][i] then
 					tt:AddDoubleLine(progressCache[guid].header[tier][i], progressCache[guid].info[tier][i], nil, nil, nil, 1, 1, 1)
 				end
 			end

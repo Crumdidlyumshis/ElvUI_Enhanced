@@ -919,7 +919,7 @@ local function MapOptions()
 						hasAlpha = true,
 						get = function(info)
 							local t = E.db.enhanced.map.fogClear.color
-							local d = E.db.enhanced.map.fogClear.color
+							local d = P.enhanced.map.fogClear.color
 							return t.r, t.g, t.b, t.a, d.r, d.g, d.b, d.a
 						end,
 						set = function(_, r, g, b, a)
@@ -940,7 +940,7 @@ local function MinimapOptions()
 		["MOUSEOVER"] = L["Minimap Mouseover"],
 		["SHOW"] = L["Always Display"],
 		["ABOVE"] = EE:ColorizeSettingName(L["Above Minimap"]),
-		["HIDE"] = L["HIDE"]
+		["HIDE"] = HIDE
 	}
 
 	local MBG = E:GetModule("Enhanced_MinimapButtonGrabber")
@@ -1252,7 +1252,7 @@ local function NamePlatesOptions()
 							colorsGroup = {
 								order = 5,
 								type = "group",
-								name = L["COLORS"],
+								name = COLORS,
 								guiInline = true,
 								get = function(info)
 									local t = E.db.enhanced.nameplates.guild.colors[info[#info]]
@@ -1516,9 +1516,9 @@ local function TooltipOptions()
 						end,
 						values = {
 							["ALL"] = ALWAYS,
-							["SHIFT"] = L["SHIFT_KEY"],
-							["ALT"] = L["ALT_KEY"],
-							["CTRL"] = L["CTRL_KEY"]
+							["SHIFT"] = SHIFT_KEY,
+							["ALT"] = ALT_KEY,
+							["CTRL"] = CTRL_KEY
 						}
 					},
 					tiers = {

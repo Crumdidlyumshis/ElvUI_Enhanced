@@ -4,7 +4,7 @@ P.enhanced = {
 	general = {
 		pvpAutoRelease = false,
 		autoRepChange = false,
-		merchant = false,
+		altBuyMaxStack = false,
 		moverTransparancy = 0.8,
 		showQuestLevel = false,
 		declineduel = false,
@@ -143,12 +143,10 @@ P.enhanced = {
 			checkPlayer = false,
 			modifier = "SHIFT",
 			tiers = {
-				["DS"] = true,
-				["FL"] = true,
-				["BH"] = true,
-				["TOTFW"] = true,
-				["BT"] = true,
-				["BWD"] = true
+				["RS"] = true,
+				["ICC"] = true,
+				["ToC"] = true,
+				["Ulduar"] = true
 			}
 		}
 	},
@@ -163,6 +161,7 @@ P.enhanced = {
 		Snare = false
 	},
 	timerTracker = {
+		enable = false,
 		dbm = true,
 		dbmTimerType = 3
 	},
@@ -205,8 +204,7 @@ P.enhanced = {
 					yOffset = -22
 				}
 			}
-		},
-		hideRoleInCombat = false
+		}
 	},
 	watchframe = {
 		enable = false,

@@ -76,6 +76,7 @@ function IT:RepositionIcons()
 	for i, activeIcon in ipairs(activeIcons) do
 		icon = self.icons[i]
 		icon.texture:SetTexture(activeIcon.iconTexture)
+		icon.iconTexture = activeIcon.iconTexture
 		icon.expirationTime = activeIcon.expirationTime
 		icon.cooldown:SetCooldown(GetTime(), activeIcon.expirationTime)
 		icon:SetScript("OnUpdate", UpdateIconTimer)

@@ -443,7 +443,7 @@ function TT:SetGoTexture(timer)
 		local factionGroup = UnitFactionGroup("player")
 
 		if factionGroup and factionGroup ~= "Neutral" then
-			timer.GoTexture:SetTexture([[Interface\AddOns\ElvUI\media\textures\]]..factionGroup.."-Logo")
+			timer.GoTexture:SetTexture(E.Media.Textures[factionGroup.."Logo"])
 			timer.GoTextureGlow:SetTexture([[Interface\AddOns\ElvUI_Enhanced\media\textures\]]..factionGroup.."Glow-Logo")
 		end
 	elseif timer.type == TIMER_TYPE_CHALLENGE_MODE then
@@ -484,6 +484,8 @@ function TT:HookDBM()
 	if not DBM then return end
 
 	if E.db.enhanced.timerTracker.dbm then
+		if self:IsHooked(DBM, "CreatePizzaTimer") then return end
+
 		self:SecureHook(DBM, "CreatePizzaTimer", function(_, time, text)
 			if text == DBM_CORE_TIMER_PULL then
 				DBM.Bars:CancelBar(DBM_CORE_TIMER_PULL)
@@ -491,7 +493,7 @@ function TT:HookDBM()
 				self:CreateTimer(E.db.enhanced.timerTracker.dbmTimerType, time, time)
 			end
 		end)
-	else
+	elseif self:IsHooked(DBM, "CreatePizzaTimer") then
 		self:Unhook(DBM, "CreatePizzaTimer")
 	end
 end
@@ -508,7 +510,7 @@ function TT:ToggleState()
 		self:UnregisterEvent("CHAT_MSG_BG_SYSTEM_NEUTRAL")
 		self:UnregisterEvent("PLAYER_ENTERING_WORLD")
 
-		self:Unhook(DBM, "CreatePizzaTimer")
+		self:UnhookAll()
 		self:ReleaseTimers()
 	end
 end
