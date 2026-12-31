@@ -44,6 +44,7 @@ P.enhanced = {
 		animation = "SHINE",
 		animationSpeed = 1,
 		animationClassColor = false,
+		animationRainbow = false,
 		animationColor = {r = 1, g = 1, b = 1},
 		sound = true,
 		duration = 4,

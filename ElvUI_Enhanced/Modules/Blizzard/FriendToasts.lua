@@ -8,7 +8,7 @@ local FT = E:NewModule("Enhanced_FriendToasts", "AceEvent-3.0", "AceHook-3.0")
 
 local _G = _G
 local format, gsub, match, trim = string.format, string.gsub, string.match, string.trim
-local cos, max, min, pi = math.cos, math.max, math.min, math.pi
+local abs, exp, max, min, pi, sin = math.abs, math.exp, math.max, math.min, math.pi, math.sin
 local ipairs, pairs, tinsert, tremove, wipe = ipairs, pairs, table.insert, table.remove, wipe
 
 local LCG = E.Libs.CustomGlow
@@ -31,7 +31,8 @@ local CLASS_ICON_TCOORDS = CLASS_ICON_TCOORDS
 local CLASS_ICONS = [[Interface\Glues\CharacterCreate\UI-CharacterCreate-Classes]]
 local TOAST_ICONS = [[Interface\FriendsFrame\UI-Toast-ToastIcons]]
 local MAX_LINE_WIDTH = BN_TOAST_MAX_LINE_WIDTH or 196
-local PULSE_TIME = 1
+local BREATH_TIME, BREATH_LOW = 2.2, 0.2
+local RAINBOW_TIME = 4
 local SHINES, SHINE_TIME, SHINE_TAIL, SHINE_FRONT = 2, 1.2, 130, 50
 local BORDER_KEY = "FriendToasts"
 
@@ -92,17 +93,50 @@ function FT:ParseMessage(message)
 end
 
 -- until the toast is gone, it fades out together with it
-local function PulseGlow(self, elapsed)
-	self.timer = (self.timer + elapsed * E.db.enhanced.friendToasts.animationSpeed) % PULSE_TIME
-	self:SetAlpha(((1 - cos(self.timer / PULSE_TIME * 2 * pi)) / 2) ^ 0.7) -- bright a bit longer than dim
+local function BreatheGlow(self, elapsed)
+	self.timer = self.timer + elapsed * E.db.enhanced.friendToasts.animationSpeed
+
+	-- like breathing: in, out and a short rest, starts dark but never gets fully dark after that
+	local breath = (exp(sin((self.timer / BREATH_TIME * 2 - 0.5) * pi)) - exp(-1)) / (exp(1) - exp(-1))
+	local low = self.timer < BREATH_TIME / 2 and 0 or BREATH_LOW
+	self:SetAlpha(low + (1 - low) * breath)
+end
+
+local function GetRainbow(hue)
+	hue = (hue % 1) * 6
+
+	return max(0, min(1, abs(hue - 3) - 1)), max(0, min(1, 2 - abs(hue - 2))), max(0, min(1, 2 - abs(hue - 4)))
+end
+
+-- the glow changes its color, the lines and sparkles have different ones which move along
+local function UpdateRainbow(self, elapsed)
+	self.timer = self.timer + elapsed * E.db.enhanced.friendToasts.animationSpeed
+
+	local hue = self.timer / RAINBOW_TIME
+	local glow = FT.Glow
+	if glow and glow:IsShown() then
+		local r, g, b = GetRainbow(hue)
+		glow:SetBackdropBorderColor(r, g, b, 1)
+		glow.inner:SetBackdropBorderColor(r, g, b, 1)
+	end
+
+	local toast = _G.BNToastFrame
+	local lines = toast["_PixelGlow"..BORDER_KEY] or toast["_AutoCastGlow"..BORDER_KEY]
+	if lines then
+		local count = lines.info.N
+		for i, texture in ipairs(lines.textures) do
+			local r, g, b = GetRainbow(hue + (i % count) / count)
+			texture:SetVertexColor(r, g, b, 1)
+		end
+	end
 end
 
 local function CreateGlow(toast)
-	local glow = toast:CreateShadow(14, true)
-	glow:SetScript("OnUpdate", PulseGlow)
+	local glow = toast:CreateShadow(8, true)
+	glow:SetScript("OnUpdate", BreatheGlow)
 
 	-- a second one on top of it, makes the part next to the border brighter
-	local inner = toast:CreateShadow(7, true)
+	local inner = toast:CreateShadow(4, true)
 	inner:SetParent(glow)
 	inner:SetFrameLevel(glow:GetFrameLevel())
 	glow.inner = inner
@@ -137,8 +171,8 @@ end
 
 -- a long tail, bright in the middle and a short soft front
 local function UpdateSide(shine, name, middle, first, length)
-	UpdatePiece(shine[name.."Tail"], middle - SHINE_TAIL, middle, first, length, shine.edge, shine.center)
-	UpdatePiece(shine[name.."Front"], middle, middle + SHINE_FRONT, first, length, shine.center, shine.edge)
+	UpdatePiece(shine[name.."Tail"], middle - SHINE_TAIL, middle, first, length, shine.tail, shine.center)
+	UpdatePiece(shine[name.."Front"], middle, middle + SHINE_FRONT, first, length, shine.center, shine.front)
 end
 
 -- goes from the top left corner along both ways and meets in the bottom right one
@@ -153,6 +187,13 @@ local function MoveShine(self, elapsed)
 
 	local width, height = self:GetWidth(), self:GetHeight()
 	local middle = (progress % 1) * (width + height + SHINE_TAIL + SHINE_FRONT) - SHINE_FRONT
+	if self.rainbow then -- every part of the border has its own color
+		local path, tail, center, front = width + height, self.tail, self.center, self.front
+		tail[1], tail[2], tail[3] = GetRainbow((middle - SHINE_TAIL) / path)
+		center[1], center[2], center[3] = GetRainbow(middle / path)
+		front[1], front[2], front[3] = GetRainbow((middle + SHINE_FRONT) / path)
+	end
+
 	UpdateSide(self, "top", middle, 0, width)
 	UpdateSide(self, "right", middle, width, height)
 	UpdateSide(self, "left", middle, 0, height)
@@ -193,8 +234,10 @@ local function StartShine(shine, color)
 	end
 
 	local r, g, b = color.r, color.g, color.b
-	shine.edge = {r, g, b, 0}
+	shine.tail = {r, g, b, 0}
+	shine.front = {r, g, b, 0}
 	shine.center = {(r + 1) / 2, (g + 1) / 2, (b + 1) / 2, 1}
+	shine.rainbow = E.db.enhanced.friendToasts.animationRainbow
 	shine.timer = 0
 
 	MoveShine(shine, 0)
@@ -207,6 +250,7 @@ function FT:StopAnimation()
 
 	if self.Glow then self.Glow:Hide() end
 	if self.Shine then self.Shine:Hide() end
+	if self.Rainbow then self.Rainbow:Hide() end
 end
 
 function FT:StartAnimation()
@@ -233,6 +277,17 @@ function FT:StartAnimation()
 		glow:SetBackdropBorderColor(color.r, color.g, color.b, 1)
 		glow.inner:SetBackdropBorderColor(color.r, color.g, color.b, 1)
 		glow:Show()
+	end
+
+	if db.animationRainbow and animation ~= "NONE" and animation ~= "SHINE" then
+		if not self.Rainbow then
+			self.Rainbow = CreateFrame("Frame", nil, toast)
+			self.Rainbow:SetScript("OnUpdate", UpdateRainbow)
+		end
+
+		self.Rainbow.timer = 0
+		UpdateRainbow(self.Rainbow, 0)
+		self.Rainbow:Show()
 	end
 end
 
