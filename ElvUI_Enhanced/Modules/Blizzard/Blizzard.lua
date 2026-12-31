@@ -6,6 +6,14 @@ function mod:Initialize()
 		self:DeathRecap()
 	end
 
+	if self.LuaErrors then
+		self:LuaErrors()
+	end
+
+	if self.EventLogInitialize then
+		self:EventLogInitialize()
+	end
+
 	self:AddonList()
 	self:DressUpFrame()
 	self:ErrorFrameToggle()

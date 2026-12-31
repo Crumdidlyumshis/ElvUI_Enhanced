@@ -722,6 +722,17 @@ local function BlizzardOptions()
 	page.args.achievements = achievements
 	achievements.args.animatedAchievementBars = ACH:Toggle(L["Animated Achievement Bars"], nil, 1, nil, nil, nil, function() return E.private.enhanced.animatedAchievementBars end, function(_, value) E.private.enhanced.animatedAchievementBars = value ReloadPrivate() end)
 
+	-- Lua Errors
+	local luaErrors = Section(L["Lua Errors"], 5, L["The window with the lua errors like retail: a reload button, arrows to switch between the errors, and long errors are not cut off."])
+	page.args.luaErrors = luaErrors
+	luaErrors.args.luaErrors = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.luaErrors end, function(_, value) E.private.enhanced.luaErrors = value ReloadPrivate() end)
+
+	-- Event Log
+	local eventLog = Section(L["Event Log"], 6, L["Replaces the window of /etrace with the event log of retail: search, filters, pause, marks and a window you can resize."])
+	page.args.eventLog = eventLog
+	eventLog.args.eventLog = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.eventLog end, function(_, value) E.private.enhanced.eventLog = value ReloadPrivate() end)
+	eventLog.args.open = ACH:Execute(L["Open"], nil, 2, function() local log = B.EventLog if log then log:Show() end end, nil, nil, nil, nil, nil, function() return not B.EventLog end)
+
 	return page
 end
 
