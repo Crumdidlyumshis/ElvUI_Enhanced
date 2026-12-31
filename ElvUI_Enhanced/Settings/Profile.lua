@@ -99,6 +99,7 @@ P.enhanced = {
 		}
 	},
 	nameplates = {
+		smoothScale = true,
 		classCache = false,
 		chatBubbles = false,
 		titleCache = false,

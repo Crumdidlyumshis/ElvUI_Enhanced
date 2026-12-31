@@ -101,6 +101,8 @@ L["Interrupt Tracker"] = true
 
 -- Nameplates
 L["Cache Unit Class"] = true
+L["Smooth Scaling"] = true
+L["Smoothly change the size of a nameplate when its scale changes."] = true
 
 -- Minimap
 L["Above Minimap"] = "Sous la minicarte"

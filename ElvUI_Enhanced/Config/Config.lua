@@ -1162,8 +1162,18 @@ local function NamePlatesOptions()
 					E:GetModule("Enhanced_NamePlates"):UpdateAllSettings()
 				end
 			},
-			chatBubbles = {
+			smoothScale = {
 				order = 2,
+				type = "toggle",
+				name = L["Smooth Scaling"],
+				desc = L["Smoothly change the size of a nameplate when its scale changes."],
+				set = function(info, value)
+					E.db.enhanced.nameplates[info[#info]] = value
+					E:GetModule("Enhanced_NamePlates"):SmoothScale()
+				end
+			},
+			chatBubbles = {
+				order = 3,
 				type = "toggle",
 				name = L["Chat Bubbles"],
 				set = function(info, value)
@@ -1173,7 +1183,7 @@ local function NamePlatesOptions()
 				end
 			},
 			titleCacheGroup = {
-				order = 3,
+				order = 4,
 				type = "group",
 				name = L["Cache Unit Guilds / NPC Titles"],
 				guiInline = true,

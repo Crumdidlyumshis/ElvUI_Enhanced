@@ -108,6 +108,8 @@ L["Where to show"] = "何处显示"
 
 -- Nameplates
 L["Cache Unit Class"] = "缓存单位职业"
+L["Smooth Scaling"] = true
+L["Smoothly change the size of a nameplate when its scale changes."] = true
 L["Cache Unit Guilds / NPC Titles"] = "缓存单位公会/NPC头衔"
 L["Guild"] = "公会"
 

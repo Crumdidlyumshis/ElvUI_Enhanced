@@ -10,7 +10,9 @@ local sub, gsub = string.sub, string.gsub
 local find, match, gmatch, format, lower = string.find, string.match, string.gmatch, string.format, string.lower
 local tinsert, tremove = table.insert, table.remove
 
+local CreateFrame = CreateFrame
 local GetGuildInfo = GetGuildInfo
+local GetTime = GetTime
 local IsInGuild = IsInGuild
 local IsInInstance = IsInInstance
 local IsResting = IsResting
@@ -122,6 +124,73 @@ function ENP:ClassCache()
 	else
 		if self:IsHooked(NP, "UnitClass") then
 			self:Unhook(NP, "UnitClass")
+		end
+	end
+end
+
+-- Smooth Scaling
+local SCALE_DURATION = 0.2
+local scalingPlates, shownPlates = {}, {}
+
+local scaleFrame = CreateFrame("Frame")
+scaleFrame:Hide()
+scaleFrame:SetScript("OnUpdate", function(self, elapsed)
+	for frame, info in pairs(scalingPlates) do
+		info.elapsed = info.elapsed + elapsed
+
+		if not frame.currentScale then -- hidden
+			scalingPlates[frame] = nil
+		elseif info.elapsed >= SCALE_DURATION then
+			frame:SetScale(info.to)
+			scalingPlates[frame] = nil
+		else
+			frame:SetScale(info.from + (info.to - info.from) * (info.elapsed / SCALE_DURATION))
+		end
+	end
+
+	if not next(scalingPlates) then
+		self:Hide()
+	end
+end)
+
+local function ScalePlateHook(self, frame, scale)
+	if frame.currentScale == scale then return end
+
+	if not frame.currentScale then -- the nameplate just appeared or got updated
+		shownPlates[frame] = GetTime()
+	end
+
+	local from, info = frame:GetScale(), scalingPlates[frame]
+	ENP.hooks[NP].ScalePlate(self, frame, scale)
+
+	if frame == NP.TestFrame or GetTime() - (shownPlates[frame] or 0) < 0.1 then
+		scalingPlates[frame] = nil
+		return
+	end
+
+	if not info then
+		info = {}
+		scalingPlates[frame] = info
+	end
+
+	info.from, info.to, info.elapsed = from, frame:GetScale(), 0
+	frame:SetScale(from)
+	scaleFrame:Show()
+end
+
+function ENP:SmoothScale()
+	if E.db.enhanced.nameplates.smoothScale then
+		if not self:IsHooked(NP, "ScalePlate") then
+			self:RawHook(NP, "ScalePlate", ScalePlateHook)
+		end
+	elseif self:IsHooked(NP, "ScalePlate") then
+		self:Unhook(NP, "ScalePlate")
+
+		for frame, info in pairs(scalingPlates) do
+			if frame.currentScale then
+				frame:SetScale(info.to)
+			end
+			scalingPlates[frame] = nil
 		end
 	end
 end
@@ -509,6 +578,7 @@ end
 
 function ENP:UpdateAllSettings()
 	self:ClassCache()
+	self:SmoothScale()
 	self:ChatBubbles()
 	self:TitleCache()
 

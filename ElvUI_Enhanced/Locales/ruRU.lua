@@ -101,6 +101,8 @@ L["Interrupt Tracker"] = "Отслеживание сбивания кастов
 
 -- Nameplates
 L["Cache Unit Class"] = "Кэшировать класс цели"
+L["Smooth Scaling"] = true
+L["Smoothly change the size of a nameplate when its scale changes."] = true
 
 -- Minimap
 L["Above Minimap"] = "Над миникартой"

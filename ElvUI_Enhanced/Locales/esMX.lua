@@ -101,6 +101,8 @@ L["Interrupt Tracker"] = "Rastreador de Interrupciones"
 
 -- Nameplates
 L["Cache Unit Class"] = "Guardar en Caché la Clase de las Unidades"
+L["Smooth Scaling"] = true
+L["Smoothly change the size of a nameplate when its scale changes."] = true
 
 -- Minimap
 L["Above Minimap"] = "Encima del Minimapa"
