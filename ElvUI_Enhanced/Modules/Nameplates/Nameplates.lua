@@ -7,7 +7,7 @@ local CH = E:GetModule("Chat")
 local _G = _G
 local ipairs, next, pairs = ipairs, next, pairs
 local sub, gsub, floor = string.sub, string.gsub, math.floor
-local match, gmatch, format, lower = string.match, string.gmatch, string.format, string.lower
+local find, match, gmatch, format, lower = string.find, string.match, string.gmatch, string.format, string.lower
 local tinsert, tremove = table.insert, table.remove
 
 local GetGuildInfo = GetGuildInfo
@@ -71,7 +71,7 @@ function ENP:UPDATE_MOUSEOVER_UNIT()
 				UpdateNameplateByName(name)
 			end
 		end
-	else
+	elseif E.db.enhanced.nameplates.titleCache then
 		self.scanner:ClearLines()
 		self.scanner:SetUnit("mouseover")
 
@@ -80,11 +80,17 @@ function ENP:UPDATE_MOUSEOVER_UNIT()
 		local description = _G["Enhanced_ScanningTooltipTextLeft2"]:GetText()
 		if not description then return end
 
-		if match(description, UNIT_LEVEL_TEMPLATE) then return end
-
 		name = gsub(gsub((name), "|c........", "" ), "|r", "")
 		if name ~= UnitName("mouseover") then return end
 		if UnitPlayerControlled("mouseover") then return end
+
+		if match(description, UNIT_LEVEL_TEMPLATE) or find(description, "??", 1, true) then -- no title, bosses have ?? as level
+			if EnhancedDB.UnitTitle[name] then
+				EnhancedDB.UnitTitle[name] = nil
+				UpdateNameplateByName(name)
+			end
+			return
+		end
 
 		if not npcTitleMap[description] then
 			tinsert(EnhancedDB.NPCList, description)
@@ -99,29 +105,13 @@ function ENP:UPDATE_MOUSEOVER_UNIT()
 end
 
 -- Class Cache
-local grenColorToClass = {}
-for class, color in pairs(RAID_CLASS_COLORS) do
-	grenColorToClass[color.g] = class
-end
-
 local function UnitClassHook(self, frame, unitType)
-	if unitType == "FRIENDLY_PLAYER" then
-		local unitName = frame.UnitName
-		local unit = self[unitType][unitName]
-		if unit then
-			local _, class = UnitClass(unit)
-			if class then
-				return class
-			end
-		elseif EnhancedDB.UnitClass[unitName] then
-			return CLASS_SORT_ORDER[EnhancedDB.UnitClass[unitName]]
-		else
-			return NP:GetUnitClassByGUID(frame)
-		end
-	elseif unitType == "ENEMY_PLAYER" then
-		local _, g = frame.oldHealthBar:GetStatusBarColor()
-		return grenColorToClass[floor(g*100 + 0.5) / 100]
+	local class = ENP.hooks[NP].UnitClass(self, frame, unitType)
+	if not class and unitType == "FRIENDLY_PLAYER" then
+		class = CLASS_SORT_ORDER[EnhancedDB.UnitClass[frame.UnitName]]
 	end
+
+	return class
 end
 
 function ENP:ClassCache()
@@ -148,10 +138,11 @@ local separatorMap = {
 local function Update_NameHook(self, frame)
 	if not E.db.enhanced.nameplates.titleCache then return end
 
-	if frame.Health:IsShown() then
-		if frame.Title then
-			frame.Title:SetText()
-			frame.Title:Hide()
+	local units = self.db.units[frame.UnitType]
+	if frame.Health:IsShown() or (units and units.title.enable) then -- the title of ElvUI goes first
+		if frame.EnhancedTitle then
+			frame.EnhancedTitle:SetText()
+			frame.EnhancedTitle:Hide()
 		end
 		return
 	end
@@ -179,61 +170,61 @@ local function Update_NameHook(self, frame)
 		end
 
 		if shown then
-			if not frame.Title then
-				frame.Title = frame:CreateFontString(nil, "OVERLAY")
-				frame.Title:SetWordWrap(false)
+			if not frame.EnhancedTitle then
+				frame.EnhancedTitle = frame:CreateFontString(nil, "OVERLAY")
+				frame.EnhancedTitle:SetWordWrap(false)
 			end
 
-			frame.Title:SetFont(E.LSM:Fetch("font", db.font), db.fontSize, db.fontOutline)
+			frame.EnhancedTitle:SetFont(E.LSM:Fetch("font", db.font), db.fontSize, db.fontOutline)
 
 			local color
 			if UnitInRaid(frame.UnitName) then
 				color = db.colors.raid
 			elseif UnitInParty(frame.UnitName) then
 				color = db.colors.party
-			elseif IsInGuild and GetGuildInfo("player") == guildName then
+			elseif IsInGuild() and GetGuildInfo("player") == guildName then
 				color = db.colors.guild
 			else
 				color = db.colors.none
 			end
 
-			frame.Title:SetTextColor(color.r, color.g, color.b)
-			frame.Title:SetPoint("TOP", frame.Name, "BOTTOM")
-			frame.Title:SetFormattedText(separatorMap[db.separator], guildName)
-			frame.Title:Show()
-		elseif frame.Title then
-			frame.Title:Hide()
+			frame.EnhancedTitle:SetTextColor(color.r, color.g, color.b)
+			frame.EnhancedTitle:SetPoint("TOP", frame.Name, "BOTTOM")
+			frame.EnhancedTitle:SetFormattedText(separatorMap[db.separator], guildName)
+			frame.EnhancedTitle:Show()
+		elseif frame.EnhancedTitle then
+			frame.EnhancedTitle:Hide()
 		end
 	elseif (frame.UnitType == "FRIENDLY_NPC" or frame.UnitType == "ENEMY_NPC") and EnhancedDB.NPCList[EnhancedDB.UnitTitle[frame.UnitName]] then
-		if not frame.Title then
-			frame.Title = frame:CreateFontString(nil, "OVERLAY")
-			frame.Title:SetWordWrap(false)
+		if not frame.EnhancedTitle then
+			frame.EnhancedTitle = frame:CreateFontString(nil, "OVERLAY")
+			frame.EnhancedTitle:SetWordWrap(false)
 		end
 
 		local db = E.db.enhanced.nameplates.npc
-		frame.Title:SetFont(E.LSM:Fetch("font", db.font), db.fontSize, db.fontOutline)
+		frame.EnhancedTitle:SetFont(E.LSM:Fetch("font", db.font), db.fontSize, db.fontOutline)
 
 		if E.db.enhanced.nameplates.npc.reactionColor then
-			local db = self.db.colors
+			local reactions, r, g, b = self.db.colors.reactions
 			if frame.UnitReaction == 5 then -- friendly
-				r, g, b = db.reactions.good.r, db.reactions.good.g, db.reactions.good.b
+				r, g, b = reactions.good.r, reactions.good.g, reactions.good.b
 			elseif frame.UnitReaction == 1 or frame.UnitReaction == 2 then -- hostile
-				r, g, b = db.reactions.bad.r, db.reactions.bad.g, db.reactions.bad.b
+				r, g, b = reactions.bad.r, reactions.bad.g, reactions.bad.b
 			elseif frame.UnitReaction == 4  then -- neutral
-				r, g, b = db.reactions.neutral.r, db.reactions.neutral.g, db.reactions.neutral.b
+				r, g, b = reactions.neutral.r, reactions.neutral.g, reactions.neutral.b
 			else
 				r, g, b = 1, 1, 1
 			end
-			frame.Title:SetTextColor(r, g, b)
+			frame.EnhancedTitle:SetTextColor(r, g, b)
 		else
-			frame.Title:SetTextColor(db.color.r, db.color.g, db.color.b)
+			frame.EnhancedTitle:SetTextColor(db.color.r, db.color.g, db.color.b)
 		end
 
-		frame.Title:SetPoint("TOP", frame.Name, "BOTTOM")
-		frame.Title:SetFormattedText(separatorMap[db.separator], EnhancedDB.NPCList[EnhancedDB.UnitTitle[frame.UnitName]])
-		frame.Title:Show()
-	elseif frame.Title then
-		frame.Title:SetText("")
+		frame.EnhancedTitle:SetPoint("TOP", frame.Name, "BOTTOM")
+		frame.EnhancedTitle:SetFormattedText(separatorMap[db.separator], EnhancedDB.NPCList[EnhancedDB.UnitTitle[frame.UnitName]])
+		frame.EnhancedTitle:Show()
+	elseif frame.EnhancedTitle then
+		frame.EnhancedTitle:SetText("")
 	end
 end
 
@@ -498,9 +489,9 @@ local function OnHideHook(frame)
 	if frame.UnitFrame.bubbleFrame then
 		frame.UnitFrame.bubbleFrame:Hide()
 	end
-	if frame.UnitFrame.Title then
-		frame.UnitFrame.Title:SetText()
-		frame.UnitFrame.Title:Hide()
+	if frame.UnitFrame.EnhancedTitle then
+		frame.UnitFrame.EnhancedTitle:SetText()
+		frame.UnitFrame.EnhancedTitle:Hide()
 	end
 end
 
@@ -528,8 +519,7 @@ function ENP:UpdateAllSettings()
 		end
 
 		self:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
-
-	elseif not E.db.enhanced.nameplates.titleCache and not E.db.enhanced.nameplates.classCache then
+	else
 		self:UnregisterEvent("UPDATE_MOUSEOVER_UNIT")
 	end
 
@@ -537,7 +527,7 @@ function ENP:UpdateAllSettings()
 		if not ENP:IsHooked(NP, "OnHide") then
 			ENP:Hook(NP, "OnHide", OnHideHook)
 		end
-	elseif not E.db.enhanced.nameplates.chatBubbles and not E.db.enhanced.nameplates.titleCache then
+	else
 		if ENP:IsHooked(NP, "OnHide") then
 			ENP:Unhook(NP, "OnHide")
 		end

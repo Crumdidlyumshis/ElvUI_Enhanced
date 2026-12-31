@@ -97,7 +97,8 @@ function addon:DBConversions()
 	end
 
 	if E.db.enhanced.nameplates.cacheUnitClass ~= nil then
-		E.db.enhanced.nameplates.classCache = true
+		E.db.enhanced.nameplates.classCache = E.db.enhanced.nameplates.cacheUnitClass
+		E.db.enhanced.nameplates.cacheUnitClass = nil
 	end
 	if EnhancedDB and EnhancedDB.UnitClass and next(EnhancedDB.UnitClass) then
 		local classMap = {}
