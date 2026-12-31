@@ -40,6 +40,11 @@ local function portraitHDModelFix(self)
 
 		model = lower(model)
 
+		if UFPM.secondCamera[model] then
+			self:SetCamera(1)
+			return
+		end
+
 		for _, modelName in ipairs(UFPM.modelsToFix) do
 			if find(model, modelName, 1, true) then
 				self:SetCamera(1)
