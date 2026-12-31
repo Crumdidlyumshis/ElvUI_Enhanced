@@ -32,7 +32,7 @@ local CLASS_ICONS = [[Interface\Glues\CharacterCreate\UI-CharacterCreate-Classes
 local TOAST_ICONS = [[Interface\FriendsFrame\UI-Toast-ToastIcons]]
 local MAX_LINE_WIDTH = BN_TOAST_MAX_LINE_WIDTH or 196
 local PULSES, PULSE_TIME = 3, 1
-local SHINES, SHINE_TIME, SHINE_LENGTH, SHINE_SIZE = 2, 1.2, 110, 2
+local SHINES, SHINE_TIME, SHINE_TAIL, SHINE_FRONT = 2, 1.2, 130, 50
 local BORDER_KEY = "FriendToasts"
 
 local queue, classes, whispers = {}, {}, {}
@@ -109,29 +109,35 @@ local function CreateGlow(toast)
 	return glow
 end
 
--- the part of the shine which is on this side, brighter towards its head
-local function UpdateSide(side, head, first, length, color)
-	local from, to = max(head - SHINE_LENGTH, first), min(head, first + length)
+-- the part of a gradient from start to stop which is on this side
+local function UpdatePiece(piece, start, stop, first, length, c1, c2)
+	local from, to = max(start, first), min(stop, first + length)
 	if to <= from then
-		side:Hide()
+		piece:Hide()
 		return
 	end
 
-	local tail = head - SHINE_LENGTH
-	local dim, bright = (from - tail) / SHINE_LENGTH, (to - tail) / SHINE_LENGTH
-	local r, g, b = color.r, color.g, color.b
+	local p1, p2 = (from - start) / (stop - start), (to - start) / (stop - start)
+	local r1, g1, b1, a1 = c1[1] + (c2[1] - c1[1]) * p1, c1[2] + (c2[2] - c1[2]) * p1, c1[3] + (c2[3] - c1[3]) * p1, c1[4] + (c2[4] - c1[4]) * p1
+	local r2, g2, b2, a2 = c1[1] + (c2[1] - c1[1]) * p2, c1[2] + (c2[2] - c1[2]) * p2, c1[3] + (c2[3] - c1[3]) * p2, c1[4] + (c2[4] - c1[4]) * p2
 
-	side:ClearAllPoints()
-	if side.vertical then -- the gradient starts at the bottom, the shine goes down
-		side:SetPoint(side.point, 0, first - from)
-		side:SetHeight(to - from)
-		side:SetGradientAlpha("VERTICAL", r, g, b, bright, r, g, b, dim)
+	piece:ClearAllPoints()
+	if piece.vertical then -- the gradient starts at the bottom, the shine goes down
+		piece:SetPoint(piece.point, 0, first - from)
+		piece:SetHeight(to - from)
+		piece:SetGradientAlpha("VERTICAL", r2, g2, b2, a2, r1, g1, b1, a1)
 	else
-		side:SetPoint(side.point, from - first, 0)
-		side:SetWidth(to - from)
-		side:SetGradientAlpha("HORIZONTAL", r, g, b, dim, r, g, b, bright)
+		piece:SetPoint(piece.point, from - first, 0)
+		piece:SetWidth(to - from)
+		piece:SetGradientAlpha("HORIZONTAL", r1, g1, b1, a1, r2, g2, b2, a2)
 	end
-	side:Show()
+	piece:Show()
+end
+
+-- a long tail, bright in the middle and a short soft front
+local function UpdateSide(shine, name, middle, first, length)
+	UpdatePiece(shine[name.."Tail"], middle - SHINE_TAIL, middle, first, length, shine.edge, shine.center)
+	UpdatePiece(shine[name.."Front"], middle, middle + SHINE_FRONT, first, length, shine.center, shine.edge)
 end
 
 -- goes from the top left corner along both ways and meets in the bottom right one
@@ -145,11 +151,11 @@ local function MoveShine(self, elapsed)
 	end
 
 	local width, height = self:GetWidth(), self:GetHeight()
-	local head = (progress % 1) * (width + height + SHINE_LENGTH)
-	UpdateSide(self.top, head, 0, width, self.color)
-	UpdateSide(self.right, head, width, height, self.color)
-	UpdateSide(self.left, head, 0, height, self.color)
-	UpdateSide(self.bottom, head, height, width, self.color)
+	local middle = (progress % 1) * (width + height + SHINE_TAIL + SHINE_FRONT) - SHINE_FRONT
+	UpdateSide(self, "top", middle, 0, width)
+	UpdateSide(self, "right", middle, width, height)
+	UpdateSide(self, "left", middle, 0, height)
+	UpdateSide(self, "bottom", middle, height, width)
 end
 
 local function CreateShine(toast)
@@ -159,17 +165,39 @@ local function CreateShine(toast)
 	shine:SetScript("OnUpdate", MoveShine)
 
 	for name, point in pairs({top = "TOPLEFT", left = "TOPLEFT", right = "TOPRIGHT", bottom = "BOTTOMLEFT"}) do
-		local side = shine:CreateTexture(nil, "OVERLAY")
-		side:SetTexture(E.media.blankTex)
-		side:SetBlendMode("ADD")
-		side:SetWidth(SHINE_SIZE)
-		side:SetHeight(SHINE_SIZE)
-		side.point = point
-		side.vertical = name == "left" or name == "right"
-		shine[name] = side
+		for _, part in ipairs({"Tail", "Front"}) do
+			local piece = shine:CreateTexture(nil, "OVERLAY")
+			piece:SetTexture(E.media.blankTex)
+			piece:SetBlendMode("ADD")
+			piece.point = point
+			piece.vertical = name == "left" or name == "right"
+			shine[name..part] = piece
+		end
 	end
 
 	return shine
+end
+
+local function StartShine(shine, color)
+	local size = E:Scale(E.twoPixelsPlease and 2 or 1) -- same as the border of SetTemplate
+	for _, name in ipairs({"top", "left", "right", "bottom"}) do
+		for _, part in ipairs({"Tail", "Front"}) do
+			local piece = shine[name..part]
+			if piece.vertical then
+				piece:SetWidth(size)
+			else
+				piece:SetHeight(size)
+			end
+		end
+	end
+
+	local r, g, b = color.r, color.g, color.b
+	shine.edge = {r, g, b, 0}
+	shine.center = {(r + 1) / 2, (g + 1) / 2, (b + 1) / 2, 1}
+	shine.timer = 0
+
+	MoveShine(shine, 0)
+	shine:Show()
 end
 
 function FT:StopAnimation()
@@ -187,9 +215,7 @@ function FT:StartAnimation()
 	local animation = E.db.enhanced.friendToasts.animation
 	if animation == "SHINE" or animation == "SHINEGLOW" then
 		self.Shine = self.Shine or CreateShine(toast)
-		self.Shine.timer, self.Shine.color = 0, color
-		MoveShine(self.Shine, 0)
-		self.Shine:Show()
+		StartShine(self.Shine, color)
 	elseif animation == "SPARKLES" then
 		LCG.AutoCastGlow_Start(toast, {color.r, color.g, color.b, 1}, 8, 0.2, 1.2, 0, 0, BORDER_KEY)
 	elseif animation == "BORDER" then
