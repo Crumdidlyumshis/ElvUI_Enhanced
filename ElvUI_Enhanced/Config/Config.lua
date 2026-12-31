@@ -2,27 +2,10 @@ local E, L, V, P, G = unpack(ElvUI)
 local EE = E:GetModule("ElvUI_Enhanced")
 local ACH = E.Libs.ACH
 
-local format = string.format
-
 local C = {
-	version = tonumber(GetAddOnMetadata("ElvUI_OptionsUI", "Version")),
-	Blank = function() return "" end,
-	SearchCache = {},
-	SearchText = "",
-}
-
-C.Values = {
-	GrowthDirection = {
-		DOWN_RIGHT = format(L["%s and then %s"], L["Down"], L["Right"]),
-		DOWN_LEFT = format(L["%s and then %s"], L["Down"], L["Left"]),
-		UP_RIGHT = format(L["%s and then %s"], L["Up"], L["Right"]),
-		UP_LEFT = format(L["%s and then %s"], L["Up"], L["Left"]),
-		RIGHT_DOWN = format(L["%s and then %s"], L["Right"], L["Down"]),
-		RIGHT_UP = format(L["%s and then %s"], L["Right"], L["Up"]),
-		LEFT_DOWN = format(L["%s and then %s"], L["Left"], L["Down"]),
-		LEFT_UP = format(L["%s and then %s"], L["Left"], L["Up"]),
-	},
-	FontFlags = ACH.FontValues,
+	Values = {
+		FontFlags = ACH.FontValues
+	}
 }
 
 local function GeneralOptions()
@@ -2028,12 +2011,4 @@ function EE:GetOptions()
 
 	E.Options.args.enhanced.args.generalGroup.order = 1
 	E.Options.args.enhanced.args.blizzardGroup.order = 2
---	E.Options.args.enhanced.args.actionbarGroup.order = 3
---	E.Options.args.enhanced.args.equipmentInfoGroup.order = 4
---	E.Options.args.enhanced.args.minimapGroup.order = 5
---	E.Options.args.enhanced.args.namePlatesGroup.order = 6
---	E.Options.args.enhanced.args.tooltipGroup.order = 7
---	E.Options.args.enhanced.args.loseControlGroup.order = 8
---	E.Options.args.enhanced.args.interruptGroup.order = 9
---	E.Options.args.enhanced.args.unitframesGroup.order = 10
 end

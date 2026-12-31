@@ -131,9 +131,7 @@ L["Hook DBM"] = "连接DBM"
 -- Tooltip
 L["Check Player"] = "检查玩家"
 L["Check achievement completion instead of boss kill stats.\nSome servers log incorrect boss kill statistics, this is an alternative way to get player progress."] = true
-L["Colorize the tooltip border based on item quality."] = "以物品品质着色鼠标提示边框。"
 L["Icecrown Citadel"] = "冰冠堡垒"
-L["Item Border Color"] = "物品边框颜色"
 L["Progress Info"] = "进度信息"
 L["Ruby Sanctum"] = "红玉圣殿"
 L["Show/Hides an Icon for Achievements on the Tooltip."] = "在鼠标提示中显示成就图标。"
@@ -202,7 +200,6 @@ L["Titles"] = "头衔"
 L["Total Companions"] = "所有小伙伴"
 L["Total Mounts"] = "所有坐骑"
 
-L["ALL"] = "全部"
 L["ALT_KEY"] = "ALT键"
 
 L["%d mails\nShift-Click to remove empty mails."] = true

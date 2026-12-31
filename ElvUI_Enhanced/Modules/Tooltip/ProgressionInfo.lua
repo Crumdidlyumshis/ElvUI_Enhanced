@@ -141,25 +141,6 @@ local achievementTiers = {
 
 local progressCache = {}
 
---[[
-local GetAchievementCriteriaInfo = GetAchievementCriteriaInfo
-local GetAchievementNumCriteria = GetAchievementNumCriteria
-
-local function getAchievementProgress(achievementID, criteriaInfo)
-	local progress = 0
-
-	for i = 1, GetAchievementNumCriteria(achievementID) do
-		local _, _, completed = GetAchievementCriteriaInfo(achievementID, i)
-
-		if completed then
-			progress = progress + 1
-		end
-	end
-
-	return progress
-end
-]]
-
 local function isAchievementComplete(achievementID)
 	return (select(4, GetAchievementInfo(achievementID))) and 1 or 0
 end

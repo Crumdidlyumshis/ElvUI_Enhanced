@@ -80,7 +80,7 @@ function WF:UpdateWatchFrame()
 		if link.type == 'QUEST' then
 			local questIndex = GetQuestIndexForWatch(link.index)
 			if questIndex then
-				local title, level = GetQuestLogTitle(questIndex)
+				local _, level = GetQuestLogTitle(questIndex)
 				local color = GetQuestDifficultyColor(level)
 				local startLine, lastLine = link.startLine, link.lastLine
 

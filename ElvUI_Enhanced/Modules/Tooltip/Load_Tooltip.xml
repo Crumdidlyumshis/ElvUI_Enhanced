@@ -1,4 +1,4 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<Script file="Tooltipicon.lua"/>
+	<Script file="TooltipIcon.lua"/>
 	<Script file="ProgressionInfo.lua"/>
 </Ui>

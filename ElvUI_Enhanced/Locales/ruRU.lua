@@ -122,9 +122,7 @@ L["Hook DBM"] = "Перехват DBM"
 -- Tooltip
 L["Check Player"] = "Проверить игрока"
 L["Check achievement completion instead of boss kill stats.\nSome servers log incorrect boss kill statistics, this is an alternative way to get player progress."] = "Проверять выполнение достижений вместо статистики убийств боссов.\nНекоторые серверы некорректно ведут статистику боссов, это альтернативный способ узнать прогресс игрока."
-L["Colorize the tooltip border based on item quality."] = "Окрашивать рамку подсказки в цвет качества предмета."
 L["Icecrown Citadel"] = "Цитадель Ледяной Короны"
-L["Item Border Color"] = "Цвет рамки предметов"
 L["Progress Info"] = "Прогресс"
 L["Ruby Sanctum"] = "Рубиновое святилище"
 L["Show/Hides an Icon for Achievements on the Tooltip."] = "Показать/скрыть значок достижений во всплывающей подсказке."
@@ -193,7 +191,6 @@ L["Titles"] = "Звания"
 L["Total Companions"] = "Всего спутников"
 L["Total Mounts"] = "Всего средств передвижения"
 
-L["ALL"] = "Все"
 L["ALT_KEY"] = "ALT"
 
 L["%d mails\nShift-Click to remove empty mails."] = "%d писем\nShift-клик для удаления пустых писем."

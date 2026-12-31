@@ -122,9 +122,7 @@ L["Hook DBM"] = "Integrar com o DBM"
 -- Tooltip
 L["Check Player"] = "Verificar Jogador"
 L["Check achievement completion instead of boss kill stats.\nSome servers log incorrect boss kill statistics, this is an alternative way to get player progress."] = "Verificar a conclusão de conquistas em vez das estatísticas de chefes mortos.\nAlguns servidores registram estatísticas incorretas de chefes mortos, esta é uma forma alternativa de obter o progresso do jogador."
-L["Colorize the tooltip border based on item quality."] = "Colorir a borda da dica com base na qualidade do item."
 L["Icecrown Citadel"] = "Cidadela da Coroa de Gelo"
-L["Item Border Color"] = "Cor da Borda de Item"
 L["Progress Info"] = "Informações de Progresso"
 L["Ruby Sanctum"] = "Santuário Rubi"
 L["Show/Hides an Icon for Achievements on the Tooltip."] = "Mostra/Esconde um Ícone para Conquistas na Dica."
@@ -193,7 +191,6 @@ L["Titles"] = "Títulos"
 L["Total Companions"] = "Total de Companheiros"
 L["Total Mounts"] = "Total de Montarias"
 
-L["ALL"] = "Tudo"
 L["ALT_KEY"] = "Tecla ALT"
 
 L["%d mails\nShift-Click to remove empty mails."] = "%d correios\nShift-Clique para remover correios vazios."

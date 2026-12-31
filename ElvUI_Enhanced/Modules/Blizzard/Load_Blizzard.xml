@@ -10,7 +10,7 @@
 
 	<Script file="TimerTracker.lua"/>
 
-	<Script file="Modelframes.lua"/>
+	<Script file="ModelFrames.lua"/>
 
 	<Include file="CharacterFrame.xml"/>
 	<Script file="CharacterFrame.lua"/>

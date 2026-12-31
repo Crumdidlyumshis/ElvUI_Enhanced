@@ -6,7 +6,7 @@ local CH = E:GetModule("Chat")
 
 local _G = _G
 local ipairs, next, pairs = ipairs, next, pairs
-local sub, gsub, floor = string.sub, string.gsub, math.floor
+local sub, gsub = string.sub, string.gsub
 local find, match, gmatch, format, lower = string.find, string.match, string.gmatch, string.format, string.lower
 local tinsert, tremove = table.insert, table.remove
 

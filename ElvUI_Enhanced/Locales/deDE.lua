@@ -121,10 +121,8 @@ L["Hook DBM"] = true
 
 -- Tooltip
 L["Check Player"] = true
-L["Colorize the tooltip border based on item quality."] = "Färbe den Tooltip-Rahmen basierend auf der Gegenstandsqualität"
 L["Check achievement completion instead of boss kill stats.\nSome servers log incorrect boss kill statistics, this is an alternative way to get player progress."] = true
 L["Icecrown Citadel"] = true
-L["Item Border Color"] = "Gegenstandsrahmen-Farbe"
 L["Progress Info"] = true
 L["Ruby Sanctum"] = true
 L["Show/Hides an Icon for Achievements on the Tooltip."] = "Icon für Erfolge am Tooltip anzeigen oder ausblenden."
@@ -193,7 +191,6 @@ L["Titles"] = true
 L["Total Companions"] = true
 L["Total Mounts"] = true
 
-L["ALL"] = "Alle"
 L["ALT_KEY"] = "ALT-Taste"
 
 L["%d mails\nShift-Click to remove empty mails."] = true
