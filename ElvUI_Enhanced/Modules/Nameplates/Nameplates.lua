@@ -138,7 +138,7 @@ local function SetTextScale(text, info, scale)
 	if info.scale == scale then return end
 	info.scale = scale
 
-	if info.size then
+	if info.font and info.size > 0 then -- some have no font until they are used
 		settingFont = true
 		text:SetFont(info.font, info.size * scale, info.flags)
 		settingFont = nil
