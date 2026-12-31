@@ -2029,7 +2029,7 @@ function EE:GetOptions()
 		order = 50,
 		type = "group",
 		childGroups = "tab",
-		name = EE:ColorizeSettingName(L["Enhanced"]),
+		name = format("|cff1784d1E|cff3399d1l|cff4daed1v|cff66c3d1U|cff80d8d1I|r |cffffffff%s|r", L["Enhanced"]),
 		args = {
 			generalGroup = GeneralOptions(),
 			actionbarGroup = ActionbarOptions(),
