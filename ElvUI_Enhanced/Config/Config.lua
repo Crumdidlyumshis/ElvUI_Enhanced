@@ -34,6 +34,29 @@ local offset = {min = -50, max = 50, step = 1}
 local fontSize = {min = 6, max = 36, step = 1}
 local detachedSize = {min = 10, max = 600, step = 1}
 
+do -- the title on top, a label with big centered text
+	local AceGUI = E.Libs.AceGUI
+	local font = CreateFont("ElvUI_EnhancedTitleFont")
+
+	AceGUI:RegisterWidgetType("Enhanced_Title", function()
+		local widget = AceGUI.WidgetRegistry.Label()
+		widget.type = "Enhanced_Title"
+
+		local OnAcquire, SetFontObject = widget.OnAcquire, widget.SetFontObject
+		widget.OnAcquire = function(self)
+			E:SetFont(font, E.media.normFont, 40, "SHADOW")
+
+			OnAcquire(self)
+			self:SetJustifyH("CENTER")
+		end
+		widget.SetFontObject = function(self)
+			SetFontObject(self, font)
+		end
+
+		return widget
+	end, 1)
+end
+
 local function InlineGroup(name, order, get, set, disabled)
 	local group = ACH:Group(name, nil, order, nil, get, set, disabled)
 	group.inline = true
@@ -533,8 +556,9 @@ function EE:GetOptions()
 	local options = ACH:Group(title, nil, 50, "tree")
 	E.Options.args.enhanced = options
 
-	options.args.logo = ACH:Description("", 1, nil, E.Media.Textures.Logo, nil, 128, 64, "full")
-	options.args.version = ACH:Header(format("%s |cff999999%s|r", title, EE.version or ""), 2)
+	options.args.title = ACH:Description(title, 1, nil, nil, nil, nil, nil, "full")
+	options.args.title.dialogControl = "Enhanced_Title"
+	options.args.version = ACH:Header(format("%s %s", L["Version"], EE.version or ""), 2)
 
 	options.args.items = ItemOptions()
 	options.args.combat = CombatOptions()
