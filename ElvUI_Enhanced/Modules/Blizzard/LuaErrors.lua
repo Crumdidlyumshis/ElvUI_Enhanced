@@ -70,5 +70,7 @@ function mod:LuaErrors()
 		S:HandleNextPrevButton(frame.next, "right")
 	end
 
-	_G.ScriptErrorsFrame_UpdateButtons()
+	if frame.index then -- there was an error already, otherwise it updates when it opens
+		_G.ScriptErrorsFrame_UpdateButtons()
+	end
 end
