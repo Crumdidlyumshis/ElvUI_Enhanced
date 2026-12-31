@@ -3,7 +3,10 @@ local E, L, V, P, G = unpack(ElvUI)
 V.enhanced = {
 	animatedAchievementBars = false,
 	deathRecap = false,
+	friendsList = false,
 	selectQuestReward = false,
+	swingBar = false,
+	visualProcs = false,
 	actionbar = {
 		keyPressAnimation = false
 	},

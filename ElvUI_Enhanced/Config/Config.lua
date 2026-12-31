@@ -319,6 +319,92 @@ local function QuestOptions()
 	return page
 end
 
+local function FriendsListOptions(page)
+	if EE:IsStandalone("ElvUI_EnhancedFriendsList") then return end -- the old addon still does it
+
+	local EFL = E:GetModule("EnhancedFriendsList")
+
+	local function disabled() return not EFL.Initialized end
+	local function Update() if EFL.Initialized then EFL:Update() FriendsList_Update() FriendsFrameStatusDropDown_Update() end end
+
+	local general = Section(L["Friends List"], 2, L["Changes the look of your friends list, with class colors, class icons and the time a friend was last seen."], function(info) return E.db.enhanceFriendsList[info[#info]] end, function(info, value) E.db.enhanceFriendsList[info[#info]] = value Update() end)
+	page.args.friendsList = general
+	general.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.friendsList end, function(_, value) E.private.enhanced.friendsList = value ReloadPrivate() end)
+	general.args.showBackground = ACH:Toggle(L["Show Background"], nil, 2, nil, nil, nil, nil, nil, disabled)
+	general.args.showStatusIcon = ACH:Toggle(L["Show Status Icon"], nil, 3, nil, nil, nil, nil, nil, disabled)
+	general.args.statusIcons = ACH:Select(L["Status Icons Textures"], nil, 4, {Default = L["Default"], Square = "Square", D3 = "Diablo 3"}, nil, nil, nil, nil, function() return disabled() or not E.db.enhanceFriendsList.showStatusIcon end)
+
+	for index, key in ipairs({"name", "zone"}) do
+		local font = InlineGroup(key == "name" and L["Name Font"] or L["Zone Font"], 4 + index, nil, nil, disabled)
+		general.args[key.."FontGroup"] = font
+		font.args[key.."Font"] = ACH:SharedMediaFont(L["Font"], nil, 1)
+		font.args[key.."FontSize"] = ACH:Range(L["Font Size"], nil, 2, {min = 6, max = 22, step = 1})
+		font.args[key.."FontOutline"] = ACH:Select(L["Font Outline"], L["Set the font outline."], 3, {NONE = NONE, OUTLINE = "OUTLINE", MONOCHROMEOUTLINE = "MONOCHROMEOUTLINE", THICKOUTLINE = "THICKOUTLINE"})
+	end
+
+	local function StateOptions(which, order, name, desc)
+		local function db() return E.db.enhanceFriendsList[which] end
+		local function Without(...)
+			local keys = {...}
+			return function()
+				if disabled() then return true end
+				for _, key in ipairs(keys) do
+					if not db()[key] then return true end
+				end
+			end
+		end
+
+		local section = Section(name, order, desc, function(info) return db()[info[#info]] end, function(info, value) db()[info[#info]] = value Update() end, disabled)
+		page.args["friends"..which] = section
+
+		local names = InlineGroup(NAME, 1)
+		section.args.name = names
+		names.args.enhancedName = ACH:Toggle(L["Enhanced Name"], nil, 1)
+		names.args.colorizeNameOnly = ACH:Toggle(L["Colorize Name Only"], nil, 2, nil, nil, nil, nil, nil, Without("enhancedName"))
+
+		local level = InlineGroup(LEVEL, 2)
+		section.args.levels = level
+		level.args.level = ACH:Toggle(L["Show"], nil, 1)
+		level.args.levelColor = ACH:Toggle(L["Level Range Color"], nil, 2, nil, nil, nil, nil, nil, Without("level"))
+		level.args.levelText = ACH:Toggle(L["Level Text"], L["Hides the 'Level' or 'L' text."], 3, nil, nil, nil, nil, nil, Without("level"))
+		level.args.shortLevel = ACH:Toggle(L["Short Level"], nil, 4, nil, nil, nil, nil, nil, Without("level", "levelText"))
+
+		local class = InlineGroup(CLASS, 3)
+		section.args.class = class
+		class.args.classText = ACH:Toggle(L["Class Text"], nil, 1)
+		class.args.classIcon = ACH:Toggle(L["Class Icon"], nil, 2)
+
+		local zone = InlineGroup(ZONE, 4)
+		section.args.zone = zone
+		zone.args.zoneText = ACH:Toggle(L["Zone Text"], nil, 1)
+
+		if which == "Offline" then
+			zone.args.lastSeen = ACH:Toggle(L["Last Seen"], nil, 2)
+			return
+		end
+
+		class.args.classIconStatusColor = ACH:Toggle(L["Class Icon Status Color"], nil, 3, nil, nil, nil, nil, nil, Without("classIcon"))
+
+		local function ZoneColor(label, position, key, setting)
+			return ACH:Color(label, nil, position, nil, nil, ColorGetter(function() return db()[key] end, function() return P.enhanceFriendsList[which][key] end), function(_, r, g, b)
+				local color = db()[key]
+				color.r, color.g, color.b = r, g, b
+				Update()
+			end, Without("zoneText", setting))
+		end
+
+		zone.args.spacer = ACH:Spacer(2, "full")
+		zone.args.enhancedZone = ACH:Toggle(L["Enhanced Zone"], nil, 3, nil, nil, nil, nil, nil, Without("zoneText"))
+		zone.args.enhancedZoneColor = ZoneColor(L["Enhanced Zone Color"], 4, "enhancedZoneColor", "enhancedZone")
+		zone.args.spacer2 = ACH:Spacer(5, "full")
+		zone.args.sameZone = ACH:Toggle(L["Same Zone"], L["Friends that are in the same area as you, have their zone info colorized green."], 6, nil, nil, nil, nil, nil, Without("zoneText"))
+		zone.args.sameZoneColor = ZoneColor(L["Same Zone Color"], 7, "sameZoneColor", "sameZone")
+	end
+
+	StateOptions("Online", 3, L["Online Friends"], L["What the friends list shows for friends who are online."])
+	StateOptions("Offline", 4, L["Offline Friends"], L["What the friends list shows for friends who are offline."])
+end
+
 local function SocialOptions()
 	local M = E:GetModule("Enhanced_Misc")
 	local page = Page(L["Social"], 5, "82ccdd", "INV_Letter_15")
@@ -328,7 +414,30 @@ local function SocialOptions()
 	general.args.dpsLinks = ACH:Toggle(L["Filter DPS meters Spam"], L["Replaces reports from damage meters with a clickable hyperlink to reduce chat spam"], 1, nil, nil, nil, function() return E.db.enhanced.chat.dpsLinks end, function(_, value) E.db.enhanced.chat.dpsLinks = value E:GetModule("Enhanced_DPSLinks"):UpdateSettings() end)
 	general.args.declineduel = ACH:Toggle(L["Decline Duel"], L["Auto decline all duels"], 2, nil, nil, nil, function() return E.db.enhanced.general.declineduel end, function(_, value) E.db.enhanced.general.declineduel = value M:DeclineDuel() end)
 
+	FriendsListOptions(page)
+
 	return page
+end
+
+local function VisualProcsOptions(page)
+	if EE:IsStandalone("ElvUI_VisualProcs") then return end -- the old addon still does it
+
+	local VP = E:GetModule("VisualProcs")
+
+	local function disabled() return not (VP.Initialized and LibStub("LibBlizzardProcs-1.0").isClassSupported) end
+	local function overlayDisabled() return disabled() or not E.db.visualProcs.overlay.enable end
+
+	local procs = Section(L["Visual Procs"], 2, L["Lights up your screen and your action buttons when a proc makes one of your spells better, like in Cataclysm."])
+	page.args.visualProcs = procs
+	procs.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.visualProcs end, function(_, value) E.private.enhanced.visualProcs = value ReloadPrivate() end)
+	procs.args.buttonGlow = ACH:Toggle(L["Button Glow"], nil, 2, nil, nil, nil, function() return E.db.visualProcs.buttonGlow.enable end, function(_, value) E.db.visualProcs.buttonGlow.enable = value VP:ToggleButtonGlow() end, disabled)
+
+	local overlay = InlineGroup(L["Overlay Frame"], 3, function(info) return E.db.visualProcs.overlay[info[#info]] end, nil, overlayDisabled)
+	procs.args.overlay = overlay
+	overlay.args.enable = ACH:Toggle(L["Enable"], nil, 1, nil, nil, nil, nil, function(_, value) E.db.visualProcs.overlay.enable = value VP:ToggleOverlay() end, disabled)
+	overlay.args.disableSound = ACH:Toggle(L["Disable Sound"], L["Disable playing sound on overlay proc."], 2, nil, nil, nil, nil, function(_, value) E.db.visualProcs.overlay.disableSound = value VP:UpdateSettings() end)
+	overlay.args.scale = ACH:Range(L["Overlay Frame Scale"], nil, 3, {min = 0.1, max = 2, step = 0.01, isPercent = true}, nil, nil, function(_, value) E.db.visualProcs.overlay.scale = value VP:UpdateOverlay() end)
+	overlay.args.test = ACH:Execute(L["Show/Hide Overlay"], nil, 4, function() VP:ToggleTestFrame() end)
 end
 
 local function ActionbarOptions()
@@ -347,7 +456,88 @@ local function ActionbarOptions()
 	animation.args.scale = ACH:Range(L["Scale"], nil, 3, {min = 1, max = 3, step = 0.1, isPercent = true}, nil, nil, nil, disabled)
 	animation.args.rotation = ACH:Range(L["Rotation"], nil, 4, {min = 0, max = 360, step = 1}, nil, nil, nil, disabled)
 
+	VisualProcsOptions(page)
+
 	return page
+end
+
+local function SwingBarOptions(page)
+	if EE:IsStandalone("ElvUI_SwingBar") then return end -- the old addon still does it
+
+	local SB = E:GetModule("SwingBar")
+
+	local function db() return E.db.unitframe.units.player.swingbar end
+	local function Update() if SB.Initialized then E:GetModule("UnitFrames"):CreateAndUpdateUF("player") end end
+	local function disabled() return not (SB.Initialized and db().enable) end
+	local function textDisabled() return disabled() or not db().text.enable end
+
+	local function BarColor(name, order, get, getDefault, isDisabled)
+		return ACH:Color(name, nil, order, nil, nil, ColorGetter(get, getDefault), function(_, r, g, b)
+			local color = get()
+			color.r, color.g, color.b = r, g, b
+			Update()
+		end, isDisabled)
+	end
+
+	local function Test(...)
+		local bar = ElvUF_PlayerSwingBar
+		if bar.testMode then
+			bar:Hide()
+			bar.testMode = nil
+			return
+		end
+
+		bar:Show()
+		for _, name in ipairs({"Twohand", "Mainhand", "Offhand"}) do
+			bar[name]:Hide()
+		end
+
+		for _, name in ipairs({...}) do
+			bar[name]:Show()
+			bar[name]:SetMinMaxValues(1, 100)
+			bar[name]:SetValue(math.random(10, 90))
+			bar[name].Text:SetText("0.0")
+		end
+
+		bar.testMode = true
+	end
+
+	local swing = Section(L["Swing Bar"], 4, L["Shows a bar with the time until your next weapon swing or shot."], function(info) return db()[info[#info]] end, function(info, value) db()[info[#info]] = value Update() end)
+	page.args.swingBar = swing
+	swing.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.swingBar and db().enable end, function(_, value)
+		db().enable = value
+
+		if value and not SB.Initialized then
+			E.private.enhanced.swingBar = true
+			ReloadPrivate()
+		else
+			Update()
+		end
+	end, function() return not E.private.unitframe.enable end)
+	swing.args.testSingle = ACH:Execute(L["Show Swing Bar"], nil, 2, function() Test("Twohand") end, nil, nil, nil, nil, nil, disabled)
+	swing.args.testDual = ACH:Execute(L["Show Swing Bar (Dual Wield)"], nil, 3, function() Test("Mainhand", "Offhand") end, nil, nil, nil, nil, nil, disabled)
+	swing.args.restore = ACH:Execute(L["Restore Defaults"], nil, 4, function() E:CopyTable(db(), P.unitframe.units.player.swingbar) E:ResetMovers(L["Player SwingBar"]) Update() end, nil, nil, nil, nil, nil, disabled)
+
+	local bar = InlineGroup(L["Bar"], 5, nil, nil, disabled)
+	swing.args.bar = bar
+	bar.args.width = ACH:Range(L["Width"], nil, 1, {min = 5, max = 1200, step = 1})
+	bar.args.height = ACH:Range(L["Height"], nil, 2, {min = 5, max = 600, step = 1})
+	bar.args.spacing = ACH:Range(L["Spacing"], nil, 3, {min = 0, max = 20, step = 1})
+	bar.args.spark = ACH:Toggle(L["Spark"], nil, 4)
+	bar.args.verticalOrientation = ACH:Toggle(L["Vertical Fill Direction"], nil, 5)
+	bar.args.color = BarColor(L["COLOR"], 6, function() return db().color end, function() return P.unitframe.units.player.swingbar.color end)
+	bar.args.backdropColor = BarColor(L["Backdrop Color"], 7, function() return db().backdropColor end, function() return P.unitframe.units.player.swingbar.backdropColor end)
+
+	local text = InlineGroup(L["Text"], 6, function(info) return db().text[info[#info]] end, function(info, value) db().text[info[#info]] = value Update() end, textDisabled)
+	swing.args.textGroup = text
+	text.args.enable = ACH:Toggle(L["Enable"], nil, 1, nil, nil, "full", nil, nil, disabled)
+	text.args.position = ACH:Select(L["Text Position"], nil, 2, ALL_POINTS)
+	text.args.xOffset = ACH:Range(L["X-Offset"], nil, 3, {min = -300, max = 300, step = 1})
+	text.args.yOffset = ACH:Range(L["Y-Offset"], nil, 4, {min = -300, max = 300, step = 1})
+	text.args.color = BarColor(L["Text Color"], 5, function() return db().text.color end, function() return P.unitframe.units.player.swingbar.text.color end)
+	text.args.font = ACH:SharedMediaFont(L["Font"], nil, 6)
+	text.args.fontSize = ACH:Range(L["Font Size"], nil, 7, fontSize)
+	text.args.fontOutline = ACH:FontFlags(L["Font Outline"], nil, 8)
 end
 
 local function UnitFrameOptions()
@@ -392,6 +582,8 @@ local function UnitFrameOptions()
 	classIcon.args.size = ACH:Range(L["Size"], L["Size of the indicator icon."], 2, {min = 16, max = 40, step = 1})
 	classIcon.args.xOffset = ACH:Range(L["X-Offset"], nil, 3, {min = -100, max = 100, step = 1})
 	classIcon.args.yOffset = ACH:Range(L["Y-Offset"], nil, 4, {min = -80, max = 40, step = 1})
+
+	SwingBarOptions(page)
 
 	return page
 end
@@ -523,6 +715,14 @@ local function MiscOptions()
 	page.args.general = general
 	general.args.pvpAutoRelease = ACH:Toggle(L["PvP Autorelease"], L["Automatically release body when killed inside a battleground."], 1, nil, nil, nil, nil, function(_, value) E.db.enhanced.general.pvpAutoRelease = value M:AutoRelease() end)
 	general.args.moverTransparancy = ACH:Range(L["Mover Transparency"], L["Changes the transparency of all the movers."], 2, {min = 0, max = 1, step = 0.01, isPercent = true}, nil, nil, function(_, value) E.db.enhanced.general.moverTransparancy = value M:UpdateMoverTransparancy() end)
+
+	local PC = E:GetModule("Enhanced_ProfileConverter")
+	local converter = Section(L["Profile Converter"], 2, L["Changes an exported profile into the format of another ElvUI version. ElvUI can't import profiles from before !E1! by itself."])
+	page.args.profileConverter = converter
+	converter.args.format = ACH:Select(L["Convert to"], nil, 1, {E2 = L["Current (!E2!)"], E1 = L["Older (!E1!)"], OLD = L["Oldest (no prefix)"]}, nil, nil, function() return PC.format end, function(_, value) PC:SetFormat(value) end)
+	converter.args.reset = ACH:Execute(L["Clear"], nil, 2, function() PC:Convert() end)
+	converter.args.status = ACH:Description(function() return PC:GetStatus() end, 3, "medium")
+	converter.args.text = ACH:Input("", nil, 4, 20, "full", function() return PC:GetText() end, function(_, value) PC:Convert(value) end)
 
 	return page
 end

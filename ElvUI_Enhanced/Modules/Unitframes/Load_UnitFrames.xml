@@ -3,4 +3,6 @@
 	<Script file="TargetClass.lua"/>
 	<Script file="PortraitHDModelFix.lua"/>
 	<Script file="PortraitModels.lua"/>
+	<Script file="oUF_Swing.lua"/>
+	<Script file="SwingBar.lua"/>
 </Ui>

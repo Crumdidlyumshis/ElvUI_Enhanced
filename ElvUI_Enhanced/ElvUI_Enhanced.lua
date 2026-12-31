@@ -214,32 +214,51 @@ function addon:MoveTitle(title, old, tag)
 	title.format = format("%s[%s%s]", old and old.reactionColor and "[reactioncolor]" or "", tag, old and old.separator == "<" and ":brackets" or "")
 end
 
-function addon:PrintAddonMerged(mergedAddonName)
-	local _, _, _, enabled, _, reason = GetAddOnInfo(mergedAddonName)
-	if reason == "MISSING" then return end
+-- addons which are part of Enhanced now, and the setting that turns them on here
+local mergedAddons = {
+	{"ElvUI_MinimapButtons"},
+	{"ElvUI_FogofWar"},
+	{"ElvUI_ProfileConverter"},
+	{"ElvUI_EnhancedFriendsList", "friendsList"},
+	{"ElvUI_SwingBar", "swingBar"},
+	{"ElvUI_VisualProcs", "visualProcs"}
+}
 
-	local text = format(L["Addon |cffFFD100%s|r was merged into |cffFFD100ElvUI_Enhanced|r.\nPlease remove it to avoid conflicts."], mergedAddonName)
-	E:Print(text)
+-- the old addon is still enabled, it does the work until the next reload
+function addon:IsStandalone(name)
+	local _, _, _, enabled, _, reason = GetAddOnInfo(name)
 
-	if enabled then
-		if not E.PopupDialogs.ENHANCED_MERGED_ADDON then
-			E.PopupDialogs.ENHANCED_MERGED_ADDON = {
-				button2 = CANCEL,
-				OnAccept = function()
-					DisableAddOn(E.PopupDialogs.ENHANCED_MERGED_ADDON.mergedAddonName)
-					ReloadUI()
-				end,
-				whileDead = 1,
-				hideOnEscape = false
-			}
+	return enabled and reason ~= "MISSING"
+end
+
+-- turns the old ones off, not before login because their saved data has to be loaded once
+function addon:CheckMergedAddons()
+	local found = {}
+	for _, data in ipairs(mergedAddons) do
+		local name, setting = data[1], data[2]
+
+		if self:IsStandalone(name) then
+			found[#found + 1] = name
+			DisableAddOn(name)
+
+			if setting then
+				E.private.enhanced[setting] = true
+			end
 		end
-
-		local popup = E.PopupDialogs.ENHANCED_MERGED_ADDON
-		popup.text = text
-		popup.button1 = format("Disable %s", string.gsub(mergedAddonName, "^ElvUI_", ""))
-
-		E:StaticPopup_Show("ENHANCED_MERGED_ADDON")
 	end
+
+	if #found == 0 then return end
+
+	E.PopupDialogs.ENHANCED_MERGED_ADDON = {
+		text = format(L["These addons are part of |cffFFD100ElvUI_Enhanced|r now, the old ones were turned off:\n\n|cffFFD100%s|r\n\nReload to finish. Your settings are kept."], table.concat(found, "\n")),
+		button1 = ACCEPT,
+		button2 = CANCEL,
+		OnAccept = ReloadUI,
+		whileDead = 1,
+		hideOnEscape = false
+	}
+
+	E:StaticPopup_Show("ENHANCED_MERGED_ADDON")
 end
 
 function addon:Initialize()
@@ -261,8 +280,7 @@ function addon:Initialize()
 		end
 	end
 
-	self:PrintAddonMerged("ElvUI_MinimapButtons")
-	self:PrintAddonMerged("ElvUI_FogofWar")
+	self:CheckMergedAddons()
 end
 
 local function InitializeCallback()
