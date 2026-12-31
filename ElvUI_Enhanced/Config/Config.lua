@@ -337,6 +337,38 @@ local function QuestOptions()
 	return page
 end
 
+local function FriendToastsOptions(page)
+	if EE:NeedsRestart() or EE:IsStandalone("BNetToast") then return end -- the old addon still does it
+
+	local FT = GetModule("Enhanced_FriendToasts")
+	local function disabled() return not FT.Initialized end
+
+	local toasts = Section(L["Friend Alerts"], 5, L["Shows a small window when a friend or guild member comes online or goes offline. Left-click whispers, SHIFT + left-click invites and right-click opens the menu. Move it with /moveui, it is called BNet Frame."], function(info) return E.db.enhanced.friendToasts[info[#info]] end, function(info, value) E.db.enhanced.friendToasts[info[#info]] = value end)
+	page.args.friendToasts = toasts
+	toasts.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.friendToasts end, function(_, value) E.private.enhanced.friendToasts = value ReloadPrivate() end)
+	toasts.args.test = ACH:Execute(L["Test"], nil, 2, function() FT:Test() end, nil, nil, nil, nil, nil, disabled)
+
+	local show = InlineGroup(L["Show"], 3, nil, nil, disabled)
+	toasts.args.show = show
+	show.args.friends = ACH:Toggle(L["Friends"], nil, 1)
+	show.args.guild = ACH:Toggle(L["Guild Members"], L["Needs the guild member alert of the game's social options."], 2)
+	show.args.online = ACH:Toggle(L["Coming Online"], nil, 3)
+	show.args.offline = ACH:Toggle(L["Going Offline"], nil, 4)
+	show.args.combat = ACH:Toggle(L["In Combat"], L["The message is shown in the chat instead when this is off."], 5)
+
+	local look = InlineGroup(L["Look"], 4, nil, nil, disabled)
+	toasts.args.look = look
+	look.args.details = ACH:Toggle(L["Level and Zone"], nil, 1)
+	look.args.classIcon = ACH:Toggle(L["Class Icon"], nil, 2)
+	look.args.sound = ACH:Toggle(L["Sound"], nil, 3)
+	look.args.duration = ACH:Range(L["Duration"], nil, 4, {min = 1, max = 15, step = 0.5})
+
+	local chat = InlineGroup(L["Chat"], 5, nil, nil, disabled)
+	toasts.args.chat = chat
+	chat.args.hideChat = ACH:Toggle(L["Hide Chat Message"], L["Hides the message in the chat when it is shown as an alert."], 1)
+	chat.args.broadcast = ACH:Toggle(L["Broadcast"], L["Shows the message box above your friends list. What you type there is whispered to every friend who is online."], 2, nil, nil, nil, nil, function(_, value) E.db.enhanced.friendToasts.broadcast = value FT:UpdateBroadcast() end)
+end
+
 local function FriendsListOptions(page)
 	if EE:NeedsRestart() or EE:IsStandalone("ElvUI_EnhancedFriendsList") then return end -- the old addon still does it
 
@@ -433,6 +465,7 @@ local function SocialOptions()
 	general.args.declineduel = ACH:Toggle(L["Decline Duel"], L["Auto decline all duels"], 2, nil, nil, nil, function() return E.db.enhanced.general.declineduel end, function(_, value) E.db.enhanced.general.declineduel = value M:DeclineDuel() end)
 
 	FriendsListOptions(page)
+	FriendToastsOptions(page)
 
 	return page
 end
@@ -791,6 +824,7 @@ end
 -- options which are new since the last release, the Whats New button of ElvUI looks for the icon
 local whatsNew = {
 	{"social", "friendsList"},
+	{"social", "friendToasts"},
 	{"actionbars", "visualProcs"},
 	{"unitframes", "swingBar"},
 	{"nameplates", "scaling"},

@@ -1,0 +1,312 @@
+local E, L, V, P, G = unpack(ElvUI)
+local EE = E:GetModule("ElvUI_Enhanced")
+EE.FriendToastsFound = true
+if EE:IsStandalone("BNetToast") or EE:IsOff("friendToasts") then return end
+
+-- Based on BNetToast by Bonho and Bunny67
+local FT = E:NewModule("Enhanced_FriendToasts", "AceEvent-3.0", "AceHook-3.0")
+
+local _G = _G
+local format, gsub, match, trim = string.format, string.gsub, string.match, string.trim
+local ipairs, min, pairs, tinsert, tremove, wipe = ipairs, math.min, pairs, table.insert, table.remove, wipe
+
+local BNConnected = BNConnected
+local GetFriendInfo = GetFriendInfo
+local GetGuildRosterInfo = GetGuildRosterInfo
+local GetNumFriends = GetNumFriends
+local GetNumGuildMembers = GetNumGuildMembers
+local GuildRoster = GuildRoster
+local InCombatLockdown = InCombatLockdown
+local InviteUnit = InviteUnit
+local IsInGuild = IsInGuild
+local IsShiftKeyDown = IsShiftKeyDown
+local PlaySound = PlaySound
+local SendChatMessage = SendChatMessage
+
+local CLASS_ICON_TCOORDS = CLASS_ICON_TCOORDS
+local CLASS_ICONS = [[Interface\Glues\CharacterCreate\UI-CharacterCreate-Classes]]
+local TOAST_ICONS = [[Interface\FriendsFrame\UI-Toast-ToastIcons]]
+local MAX_LINE_WIDTH = BN_TOAST_MAX_LINE_WIDTH or 196
+
+local queue, classes, whispers = {}, {}, {}
+local shown -- the toast of ours which is visible
+
+local classFiles = {}
+for file, name in pairs(LOCALIZED_CLASS_NAMES_MALE) do classFiles[name] = file end
+for file, name in pairs(LOCALIZED_CLASS_NAMES_FEMALE) do classFiles[name] = file end
+
+local function GetPattern(text)
+	text = gsub(text, "%%%d?%$?s", "\001")
+	text = gsub(text, "[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0")
+
+	return "^"..gsub(text, "\001", "(.+)").."$"
+end
+
+local ONLINE = GetPattern(ERR_FRIEND_ONLINE_SS)
+local OFFLINE = GetPattern(ERR_FRIEND_OFFLINE_S)
+
+local function GetGuildInfo(name)
+	if not IsInGuild() then return end
+
+	for i = 1, GetNumGuildMembers(true) do
+		local member, _, _, level, _, zone, _, _, _, _, classFile = GetGuildRosterInfo(i)
+		if member == name then
+			return level, classFile, zone
+		end
+	end
+end
+
+function FT:GetInfo(name)
+	local friend, level, class, zone, connected = GetFriendInfo(name)
+	if friend and connected then
+		return level, classFiles[class], zone
+	end
+
+	level, class, zone = GetGuildInfo(name)
+	return level, class or classes[name], zone
+end
+
+-- the name and if it came online, nothing when there should not be a toast
+function FT:ParseMessage(message)
+	if not message then return end
+
+	local db = E.db.enhanced.friendToasts
+	local name, online = match(message, ONLINE), true
+	if not name then
+		name, online = match(message, OFFLINE), false
+	end
+
+	if not name or not db[online and "online" or "offline"] then return end
+	if not db.combat and InCombatLockdown() then return end
+	if not db[GetFriendInfo(name) and "friends" or "guild"] then return end
+
+	return name, online
+end
+
+function FT:UpdateText()
+	local name, online = shown.name, shown.online
+	local db = E.db.enhanced.friendToasts
+	local level, class, zone = shown.level, shown.class, shown.zone
+	if not shown.test then
+		level, class, zone = self:GetInfo(name)
+	end
+
+	local icon = _G.BNToastFrameIconTexture
+	local coords = db.classIcon and class and CLASS_ICON_TCOORDS[class]
+	if coords then
+		icon:SetTexture(CLASS_ICONS)
+		icon:SetTexCoord(coords[1] + 0.02, coords[2] - 0.02, coords[3] + 0.02, coords[4] - 0.02)
+	else
+		icon:SetTexture(TOAST_ICONS)
+		icon:SetTexCoord(0, 0.25, 0.5, 1)
+	end
+
+	local top, bottom = _G.BNToastFrameTopLine, _G.BNToastFrameBottomLine
+	local color = class and E:ClassColor(class) or FRIENDS_BNET_NAME_COLOR
+	local text = online and BN_TOAST_ONLINE or BN_TOAST_OFFLINE
+
+	top:SetText(name)
+	if db.details and online and level and level > 0 then
+		top:SetFormattedText("%s |cff00ff00%s|r", name, FRIENDS_LIST_ONLINE)
+		text = format("%s %d", LEVEL, level)
+		if zone and zone ~= "" then
+			text = format("%s - %s", text, zone)
+		end
+	end
+	top:SetTextColor(color.r, color.g, color.b)
+	top:Show()
+
+	bottom:SetWidth(0)
+	bottom:SetText(text)
+	bottom:SetTextColor(FRIENDS_GRAY_COLOR.r, FRIENDS_GRAY_COLOR.g, FRIENDS_GRAY_COLOR.b)
+	bottom:Show()
+
+	_G.BNToastFrame.tooltip = nil
+	if bottom:GetWidth() > MAX_LINE_WIDTH then
+		bottom:SetWidth(MAX_LINE_WIDTH)
+		_G.BNToastFrame.tooltip = text
+	end
+
+	_G.BNToastFrameDoubleLine:Hide()
+end
+
+function FT:ShowNext()
+	local frame = _G.BNToastFrame
+	if frame:IsShown() or not queue[1] then return end
+
+	shown = tremove(queue, 1)
+	self:UpdateText()
+
+	if not _G.BNETMover then
+		_G.BNToastFrame_UpdateAnchor(true)
+	end
+
+	local db = E.db.enhanced.friendToasts
+	frame:Show()
+	frame.animIn:Play()
+	_G.BNToastFrameGlowFrame.glow.animIn:Play()
+
+	if db.sound then
+		PlaySound(18019)
+	end
+
+	frame.waitAndAnimOut:Stop()
+	if frame:IsMouseOver() then
+		frame.waitAndAnimOut.animOut:SetStartDelay(1)
+	else -- shorter when many are waiting
+		frame.waitAndAnimOut.animOut:SetStartDelay(#queue > 2 and min(db.duration, 2) or db.duration)
+		frame.waitAndAnimOut:Play()
+	end
+end
+
+function FT:AddToast(toast)
+	for i, data in ipairs(queue) do
+		if data.name == toast.name then
+			tremove(queue, i)
+			break
+		end
+	end
+
+	tinsert(queue, toast)
+	self:ShowNext()
+end
+
+function FT:Test()
+	self:AddToast({name = E.myname, online = true, level = E.mylevel, class = E.myclass, zone = GetRealZoneText(), test = true})
+end
+
+function FT:CHAT_MSG_SYSTEM(_, message)
+	local name, online = self:ParseMessage(message)
+	if not name then return end
+
+	if not GetFriendInfo(name) and IsInGuild() and not GetGuildInfo(name) then
+		GuildRoster() -- not loaded yet, the toast is updated when it is
+	end
+
+	self:AddToast({name = name, online = online})
+end
+
+function FT:UpdateInfo(event)
+	if event == "FRIENDLIST_UPDATE" then -- the class is unknown once they are offline
+		for i = 1, GetNumFriends() do
+			local name, _, class, _, connected = GetFriendInfo(i)
+			if name and connected then
+				classes[name] = classFiles[class]
+			end
+		end
+	end
+
+	if shown and not shown.test and _G.BNToastFrame:IsShown() then
+		self:UpdateText()
+	end
+end
+
+local function ChatFilter(_, _, message)
+	return E.db.enhanced.friendToasts.hideChat and FT:ParseMessage(message) ~= nil
+end
+
+local function OnClick(self, button)
+	if not shown then
+		return _G.BNToastFrame_OnClick(self, button)
+	end
+
+	local name, online = shown.name, shown.online
+	_G.GameTooltip:Hide()
+	_G.BNToastFrame_Close()
+
+	if button == "RightButton" then
+		_G.FriendsFrame_ShowDropdown(name, online, nil, nil, nil, GetFriendInfo(name) and 1)
+	elseif online and IsShiftKeyDown() then
+		InviteUnit(name)
+	elseif online then
+		_G.ChatFrame_SendTell(name)
+	end
+end
+
+local function OnHide(self)
+	if self:IsShown() then return end -- only the whole UI was hidden
+
+	shown = nil
+
+	if queue[1] then
+		E:Delay(0.1, FT.ShowNext, FT)
+	end
+end
+
+-- one of Battle.net, it only changes the coords of the icon
+local function BlizzardToast()
+	shown = nil
+	_G.BNToastFrameIconTexture:SetTexture(TOAST_ICONS)
+end
+
+-- the box above the friends list, needs Battle.net without this
+local function SendNext()
+	local data = tremove(whispers, 1)
+	if not data then return end
+
+	SendChatMessage(data.message, "WHISPER", nil, data.name)
+
+	if whispers[1] then -- not all at once, servers mute for that
+		E:Delay(0.5, SendNext)
+	end
+end
+
+local function OnEnterPressed(self)
+	if BNConnected() or not E.db.enhanced.friendToasts.broadcast then
+		return _G.FriendsFrameBroadcastInput_OnEnterPressed(self)
+	end
+
+	local message = trim(self:GetText() or "")
+	local sending = whispers[1]
+	if message ~= "" and not sending then
+		for i = 1, GetNumFriends() do
+			local name, _, _, _, connected = GetFriendInfo(i)
+			if name and connected then
+				tinsert(whispers, {name = name, message = message})
+			end
+		end
+
+		SendNext()
+	end
+
+	_G.FriendsFrameBroadcastInput_UpdateDisplay(self, sending and message or "")
+end
+
+function FT:UpdateBroadcast()
+	if BNConnected() then return end
+
+	if E.db.enhanced.friendToasts.broadcast then
+		_G.FriendsFrameBroadcastInput:Show()
+	else
+		wipe(whispers)
+		_G.FriendsFrameBroadcastInput:Hide()
+	end
+end
+
+function FT:Initialize()
+	if not E.private.enhanced.friendToasts then return end
+
+	self:RegisterEvent("CHAT_MSG_SYSTEM")
+	self:RegisterEvent("FRIENDLIST_UPDATE", "UpdateInfo")
+	self:RegisterEvent("GUILD_ROSTER_UPDATE", "UpdateInfo")
+	ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", ChatFilter)
+
+	_G.BNToastFrameClickFrame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+	_G.BNToastFrameClickFrame:SetScript("OnClick", OnClick)
+	_G.BNToastFrame:HookScript("OnHide", OnHide)
+	self:SecureHook("BNToastFrame_Show", BlizzardToast)
+
+	_G.FriendsFrameBroadcastInput:SetScript("OnEnterPressed", OnEnterPressed)
+	self:SecureHook("FriendsFrame_CheckBattlenetStatus", "UpdateBroadcast")
+	self:UpdateBroadcast()
+
+	self:UpdateInfo("FRIENDLIST_UPDATE")
+
+	self.Initialized = true
+end
+
+local function InitializeCallback()
+	FT:Initialize()
+end
+
+E:RegisterModule(FT:GetName(), InitializeCallback)

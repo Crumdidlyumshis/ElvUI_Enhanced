@@ -224,7 +224,8 @@ local mergedAddons = {
 	{"ElvUI_ProfileConverter"},
 	{"ElvUI_EnhancedFriendsList", "friendsList"},
 	{"ElvUI_SwingBar", "swingBar"},
-	{"ElvUI_VisualProcs", "visualProcs"}
+	{"ElvUI_VisualProcs", "visualProcs"},
+	{"BNetToast", "friendToasts"}
 }
 
 -- the old addon is still enabled, it does the work until the next reload
@@ -260,7 +261,7 @@ end
 
 -- the game finds new files only after a restart, not after a reload
 function addon:NeedsRestart()
-	return not E:GetModule("Enhanced_ProfileConverter", true)
+	return not (E:GetModule("Enhanced_ProfileConverter", true) and self.FriendToastsFound)
 end
 
 -- turns the old ones off, not before login because their saved data has to be loaded once
