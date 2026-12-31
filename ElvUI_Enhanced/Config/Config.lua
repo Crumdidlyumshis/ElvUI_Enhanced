@@ -788,6 +788,29 @@ local function InformationOptions()
 	return page
 end
 
+-- options which are new since the last release, the Whats New button of ElvUI looks for the icon
+local whatsNew = {
+	{"social", "friendsList"},
+	{"actionbars", "visualProcs"},
+	{"unitframes", "swingBar"},
+	{"nameplates", "scaling"},
+	{"blizzard", "luaErrors"},
+	{"blizzard", "eventLog"},
+	{"blizzard", "frameStack"},
+	{"misc", "profileConverter"}
+}
+
+local function MarkNewOptions(options)
+	if not E.NewSign then return end
+
+	for _, path in ipairs(whatsNew) do
+		local option = options.args[path[1]].args[path[2]]
+		if option then
+			option.name = E.NewSign..option.name
+		end
+	end
+end
+
 function EE:GetOptions()
 	local title = format("|cff1784d1E|cff3399d1l|cff4daed1v|cff66c3d1U|cff80d8d1I|r |cffffffff%s|r", L["Enhanced"])
 
@@ -810,4 +833,6 @@ function EE:GetOptions()
 	options.args.blizzard = BlizzardOptions()
 	options.args.misc = MiscOptions()
 	options.args.information = InformationOptions()
+
+	MarkNewOptions(options)
 end
