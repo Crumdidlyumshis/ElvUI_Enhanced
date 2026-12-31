@@ -41,6 +41,7 @@ P.enhanced = {
 		combat = true,
 		details = true,
 		classIcon = true,
+		animation = "GLOW",
 		sound = true,
 		duration = 4,
 		hideChat = true,

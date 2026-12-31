@@ -394,3 +394,7 @@ L["Hide Chat Message"] = true
 L["Hides the message in the chat when it is shown as an alert."] = true
 L["Broadcast"] = true
 L["Shows the message box above your friends list. What you type there is whispered to every friend who is online."] = true
+L["Animation"] = true
+L["Plays when the alert appears, in the class color of the player."] = true
+L["Pulsing Glow"] = true
+L["Moving Border"] = true

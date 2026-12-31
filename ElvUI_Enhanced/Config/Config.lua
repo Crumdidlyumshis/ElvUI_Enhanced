@@ -361,7 +361,8 @@ local function FriendToastsOptions(page)
 	look.args.details = ACH:Toggle(L["Level and Zone"], nil, 1)
 	look.args.classIcon = ACH:Toggle(L["Class Icon"], nil, 2)
 	look.args.sound = ACH:Toggle(L["Sound"], nil, 3)
-	look.args.duration = ACH:Range(L["Duration"], nil, 4, {min = 1, max = 15, step = 0.5})
+	look.args.animation = ACH:Select(L["Animation"], L["Plays when the alert appears, in the class color of the player."], 4, {NONE = L["None"], GLOW = L["Pulsing Glow"], BORDER = L["Moving Border"]})
+	look.args.duration = ACH:Range(L["Duration"], nil, 5, {min = 1, max = 15, step = 0.5})
 
 	local chat = InlineGroup(L["Chat"], 5, nil, nil, disabled)
 	toasts.args.chat = chat

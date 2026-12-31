@@ -8,7 +8,10 @@ local FT = E:NewModule("Enhanced_FriendToasts", "AceEvent-3.0", "AceHook-3.0")
 
 local _G = _G
 local format, gsub, match, trim = string.format, string.gsub, string.match, string.trim
-local ipairs, min, pairs, tinsert, tremove, wipe = ipairs, math.min, pairs, table.insert, table.remove, wipe
+local cos, min, pi = math.cos, math.min, math.pi
+local ipairs, pairs, tinsert, tremove, wipe = ipairs, pairs, table.insert, table.remove, wipe
+
+local LCG = E.Libs.CustomGlow
 
 local BNConnected = BNConnected
 local GetFriendInfo = GetFriendInfo
@@ -27,9 +30,12 @@ local CLASS_ICON_TCOORDS = CLASS_ICON_TCOORDS
 local CLASS_ICONS = [[Interface\Glues\CharacterCreate\UI-CharacterCreate-Classes]]
 local TOAST_ICONS = [[Interface\FriendsFrame\UI-Toast-ToastIcons]]
 local MAX_LINE_WIDTH = BN_TOAST_MAX_LINE_WIDTH or 196
+local PULSES, PULSE_TIME = 3, 1
+local BORDER_KEY = "FriendToasts"
 
 local queue, classes, whispers = {}, {}, {}
 local shown -- the toast of ours which is visible
+local menuOpen -- its right-click menu
 
 local classFiles = {}
 for file, name in pairs(LOCALIZED_CLASS_NAMES_MALE) do classFiles[name] = file end
@@ -83,6 +89,47 @@ function FT:ParseMessage(message)
 	return name, online
 end
 
+local function PulseGlow(self, elapsed)
+	self.timer = self.timer + elapsed
+
+	local progress = self.timer / PULSE_TIME
+	if progress >= PULSES then
+		self:Hide()
+	else
+		self:SetAlpha((1 - cos(progress * 2 * pi)) / 2)
+	end
+end
+
+function FT:StopAnimation()
+	LCG.PixelGlow_Stop(_G.BNToastFrame, BORDER_KEY)
+
+	if self.Glow then
+		self.Glow:Hide()
+	end
+end
+
+function FT:StartAnimation()
+	self:StopAnimation()
+
+	local animation = E.db.enhanced.friendToasts.animation
+	local color = shown.color
+	if animation == "BORDER" then
+		LCG.PixelGlow_Start(_G.BNToastFrame, {color.r, color.g, color.b, 1}, 8, 0.25, nil, 2, 0, 0, false, BORDER_KEY)
+	elseif animation == "GLOW" then
+		local glow = self.Glow
+		if not glow then
+			glow = _G.BNToastFrame:CreateShadow(6, true)
+			glow:SetScript("OnUpdate", PulseGlow)
+			self.Glow = glow
+		end
+
+		glow.timer = 0
+		glow:SetAlpha(0)
+		glow:SetBackdropBorderColor(color.r, color.g, color.b, 1)
+		glow:Show()
+	end
+end
+
 function FT:UpdateText()
 	local name, online = shown.name, shown.online
 	local db = E.db.enhanced.friendToasts
@@ -104,6 +151,7 @@ function FT:UpdateText()
 	local top, bottom = _G.BNToastFrameTopLine, _G.BNToastFrameBottomLine
 	local color = class and E:ClassColor(class) or FRIENDS_BNET_NAME_COLOR
 	local text = online and BN_TOAST_ONLINE or BN_TOAST_OFFLINE
+	shown.color = color
 
 	top:SetText(name)
 	if db.details and online and level and level > 0 then
@@ -144,7 +192,7 @@ function FT:ShowNext()
 	local db = E.db.enhanced.friendToasts
 	frame:Show()
 	frame.animIn:Play()
-	_G.BNToastFrameGlowFrame.glow.animIn:Play()
+	self:StartAnimation()
 
 	if db.sound then
 		PlaySound(18019)
@@ -205,18 +253,43 @@ local function ChatFilter(_, _, message)
 	return E.db.enhanced.friendToasts.hideChat and FT:ParseMessage(message) ~= nil
 end
 
+-- the toast stays as long as its menu is open
+local function KeepWhileMenu()
+	if shown and menuOpen then
+		_G.AlertFrame_StopOutAnimation(_G.BNToastFrame)
+	end
+end
+
+local function OnMenuHide()
+	if not menuOpen then return end
+	menuOpen = nil
+
+	local frame = _G.BNToastFrame
+	if shown and frame:IsShown() and not frame:IsMouseOver() then
+		_G.AlertFrame_StopOutAnimation(frame) -- also sets the short delay
+		_G.AlertFrame_ResumeOutAnimation(frame)
+	end
+end
+
 local function OnClick(self, button)
 	if not shown then
 		return _G.BNToastFrame_OnClick(self, button)
 	end
 
 	local name, online = shown.name, shown.online
+	if button == "RightButton" then
+		_G.FriendsFrame_ShowDropdown(name, online, nil, nil, nil, GetFriendInfo(name) and 1)
+
+		menuOpen = _G.DropDownList1:IsShown()
+		KeepWhileMenu()
+		return
+	end
+
+	_G.CloseDropDownMenus()
 	_G.GameTooltip:Hide()
 	_G.BNToastFrame_Close()
 
-	if button == "RightButton" then
-		_G.FriendsFrame_ShowDropdown(name, online, nil, nil, nil, GetFriendInfo(name) and 1)
-	elseif online and IsShiftKeyDown() then
+	if online and IsShiftKeyDown() then
 		InviteUnit(name)
 	elseif online then
 		_G.ChatFrame_SendTell(name)
@@ -226,7 +299,8 @@ end
 local function OnHide(self)
 	if self:IsShown() then return end -- only the whole UI was hidden
 
-	shown = nil
+	shown, menuOpen = nil, nil
+	FT:StopAnimation()
 
 	if queue[1] then
 		E:Delay(0.1, FT.ShowNext, FT)
@@ -293,7 +367,10 @@ function FT:Initialize()
 
 	_G.BNToastFrameClickFrame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	_G.BNToastFrameClickFrame:SetScript("OnClick", OnClick)
+	_G.BNToastFrameClickFrame:HookScript("OnLeave", KeepWhileMenu)
+	_G.BNToastFrameCloseButton:HookScript("OnLeave", KeepWhileMenu)
 	_G.BNToastFrame:HookScript("OnHide", OnHide)
+	_G.DropDownList1:HookScript("OnHide", OnMenuHide)
 	self:SecureHook("BNToastFrame_Show", BlizzardToast)
 
 	_G.FriendsFrameBroadcastInput:SetScript("OnEnterPressed", OnEnterPressed)
