@@ -327,3 +327,4 @@ L["Current (!E2!)"] = true
 L["Older (!E1!)"] = true
 L["Oldest (no prefix)"] = true
 L["Clear"] = true
+L["ElvUI Enhanced was updated. Please close the game completely and start it again."] = true

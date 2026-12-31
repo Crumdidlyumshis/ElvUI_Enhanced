@@ -225,14 +225,28 @@ local mergedAddons = {
 }
 
 -- the old addon is still enabled, it does the work until the next reload
-function addon:IsStandalone(name)
-	local _, _, _, enabled, _, reason = GetAddOnInfo(name)
+local standalone = {}
+for _, data in ipairs(mergedAddons) do
+	local _, _, _, enabled, _, reason = GetAddOnInfo(data[1])
+	standalone[data[1]] = enabled and reason ~= "MISSING"
+end
 
-	return enabled and reason ~= "MISSING"
+function addon:IsStandalone(name)
+	return standalone[name]
+end
+
+-- the game finds new files only after a restart, not after a reload
+function addon:NeedsRestart()
+	return not E:GetModule("Enhanced_ProfileConverter", true)
 end
 
 -- turns the old ones off, not before login because their saved data has to be loaded once
 function addon:CheckMergedAddons()
+	if self:NeedsRestart() then
+		E:Print(L["ElvUI Enhanced was updated. Please close the game completely and start it again."])
+		return
+	end
+
 	local found = {}
 	for _, data in ipairs(mergedAddons) do
 		local name, setting = data[1], data[2]

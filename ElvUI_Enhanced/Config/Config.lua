@@ -320,7 +320,7 @@ local function QuestOptions()
 end
 
 local function FriendsListOptions(page)
-	if EE:IsStandalone("ElvUI_EnhancedFriendsList") then return end -- the old addon still does it
+	if EE:NeedsRestart() or EE:IsStandalone("ElvUI_EnhancedFriendsList") then return end -- the old addon still does it
 
 	local EFL = E:GetModule("EnhancedFriendsList")
 
@@ -420,7 +420,7 @@ local function SocialOptions()
 end
 
 local function VisualProcsOptions(page)
-	if EE:IsStandalone("ElvUI_VisualProcs") then return end -- the old addon still does it
+	if EE:NeedsRestart() or EE:IsStandalone("ElvUI_VisualProcs") then return end -- the old addon still does it
 
 	local VP = E:GetModule("VisualProcs")
 
@@ -462,7 +462,7 @@ local function ActionbarOptions()
 end
 
 local function SwingBarOptions(page)
-	if EE:IsStandalone("ElvUI_SwingBar") then return end -- the old addon still does it
+	if EE:NeedsRestart() or EE:IsStandalone("ElvUI_SwingBar") then return end -- the old addon still does it
 
 	local SB = E:GetModule("SwingBar")
 
@@ -715,6 +715,8 @@ local function MiscOptions()
 	page.args.general = general
 	general.args.pvpAutoRelease = ACH:Toggle(L["PvP Autorelease"], L["Automatically release body when killed inside a battleground."], 1, nil, nil, nil, nil, function(_, value) E.db.enhanced.general.pvpAutoRelease = value M:AutoRelease() end)
 	general.args.moverTransparancy = ACH:Range(L["Mover Transparency"], L["Changes the transparency of all the movers."], 2, {min = 0, max = 1, step = 0.01, isPercent = true}, nil, nil, function(_, value) E.db.enhanced.general.moverTransparancy = value M:UpdateMoverTransparancy() end)
+
+	if EE:NeedsRestart() then return page end
 
 	local PC = E:GetModule("Enhanced_ProfileConverter")
 	local converter = Section(L["Profile Converter"], 2, L["Changes an exported profile into the format of another ElvUI version. ElvUI can't import profiles from before !E1! by itself."])
