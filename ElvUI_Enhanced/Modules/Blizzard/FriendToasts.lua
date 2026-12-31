@@ -31,7 +31,7 @@ local CLASS_ICON_TCOORDS = CLASS_ICON_TCOORDS
 local CLASS_ICONS = [[Interface\Glues\CharacterCreate\UI-CharacterCreate-Classes]]
 local TOAST_ICONS = [[Interface\FriendsFrame\UI-Toast-ToastIcons]]
 local MAX_LINE_WIDTH = BN_TOAST_MAX_LINE_WIDTH or 196
-local PULSES, PULSE_TIME = 3, 1
+local PULSE_TIME = 1
 local SHINES, SHINE_TIME, SHINE_TAIL, SHINE_FRONT = 2, 1.2, 130, 50
 local BORDER_KEY = "FriendToasts"
 
@@ -91,15 +91,10 @@ function FT:ParseMessage(message)
 	return name, online
 end
 
+-- until the toast is gone, it fades out together with it
 local function PulseGlow(self, elapsed)
-	self.timer = self.timer + elapsed
-
-	local progress = self.timer / PULSE_TIME
-	if progress >= PULSES then
-		self:Hide()
-	else
-		self:SetAlpha((1 - cos(progress * 2 * pi)) / 2)
-	end
+	self.timer = (self.timer + elapsed * E.db.enhanced.friendToasts.animationSpeed) % PULSE_TIME
+	self:SetAlpha((1 - cos(self.timer / PULSE_TIME * 2 * pi)) / 2)
 end
 
 local function CreateGlow(toast)
@@ -142,7 +137,7 @@ end
 
 -- goes from the top left corner along both ways and meets in the bottom right one
 local function MoveShine(self, elapsed)
-	self.timer = self.timer + elapsed
+	self.timer = self.timer + elapsed * E.db.enhanced.friendToasts.animationSpeed
 
 	local progress = self.timer / SHINE_TIME
 	if progress >= SHINES then
@@ -211,15 +206,16 @@ end
 function FT:StartAnimation()
 	self:StopAnimation()
 
-	local toast, color = _G.BNToastFrame, shown.color
-	local animation = E.db.enhanced.friendToasts.animation
+	local db = E.db.enhanced.friendToasts
+	local toast, animation, speed = _G.BNToastFrame, db.animation, db.animationSpeed
+	local color = db.animationClassColor and shown.color or db.animationColor
 	if animation == "SHINE" or animation == "SHINEGLOW" then
 		self.Shine = self.Shine or CreateShine(toast)
 		StartShine(self.Shine, color)
 	elseif animation == "SPARKLES" then
-		LCG.AutoCastGlow_Start(toast, {color.r, color.g, color.b, 1}, 8, 0.2, 1.2, 0, 0, BORDER_KEY)
+		LCG.AutoCastGlow_Start(toast, {color.r, color.g, color.b, 1}, 8, 0.2 * speed, 1.2, 0, 0, BORDER_KEY)
 	elseif animation == "BORDER" then
-		LCG.PixelGlow_Start(toast, {color.r, color.g, color.b, 1}, 8, 0.25, nil, 2, 0, 0, false, BORDER_KEY)
+		LCG.PixelGlow_Start(toast, {color.r, color.g, color.b, 1}, 8, 0.25 * speed, nil, 2, 0, 0, false, BORDER_KEY)
 	end
 
 	if animation == "GLOW" or animation == "SHINEGLOW" then

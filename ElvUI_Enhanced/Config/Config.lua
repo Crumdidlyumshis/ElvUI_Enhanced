@@ -361,10 +361,21 @@ local function FriendToastsOptions(page)
 	look.args.details = ACH:Toggle(L["Level and Zone"], nil, 1)
 	look.args.classIcon = ACH:Toggle(L["Class Icon"], nil, 2)
 	look.args.sound = ACH:Toggle(L["Sound"], nil, 3)
-	look.args.animation = ACH:Select(L["Animation"], L["Plays when the alert appears, in the class color of the player."], 4, {NONE = L["None"], SHINE = L["Border Shine"], SHINEGLOW = L["Border Shine and Glow"], GLOW = L["Pulsing Glow"], BORDER = L["Moving Border"], SPARKLES = L["Sparkles"]}, nil, nil, nil, function(_, value) E.db.enhanced.friendToasts.animation = value FT:Preview() end)
-	look.args.duration = ACH:Range(L["Duration"], nil, 5, {min = 1, max = 15, step = 0.5})
+	look.args.duration = ACH:Range(L["Duration"], nil, 4, {min = 1, max = 15, step = 0.5})
 
-	local chat = InlineGroup(L["Chat"], 5, nil, nil, disabled)
+	local animation = InlineGroup(L["Animation"], 5, nil, function(info, value) E.db.enhanced.friendToasts[info[#info]] = value FT:Preview() end, disabled)
+	toasts.args.animations = animation
+	local function noAnimation() return disabled() or E.db.enhanced.friendToasts.animation == "NONE" end
+	animation.args.animation = ACH:Select(L["Effect"], L["Plays when the alert appears."], 1, {NONE = L["None"], SHINE = L["Border Shine"], SHINEGLOW = L["Border Shine and Glow"], GLOW = L["Pulsing Glow"], BORDER = L["Moving Border"], SPARKLES = L["Sparkles"]})
+	animation.args.animationSpeed = ACH:Range(L["Speed"], nil, 2, {min = 0.25, max = 3, step = 0.05, isPercent = true}, nil, nil, nil, noAnimation)
+	animation.args.animationClassColor = ACH:Toggle(L["Class Color"], L["Uses the class color of the player instead of the custom color."], 3, nil, nil, nil, nil, nil, noAnimation)
+	animation.args.animationColor = ACH:Color(L["Custom Color"], nil, 4, nil, nil, ColorGetter(function() return E.db.enhanced.friendToasts.animationColor end, function() return P.enhanced.friendToasts.animationColor end), function(_, r, g, b)
+		local color = E.db.enhanced.friendToasts.animationColor
+		color.r, color.g, color.b = r, g, b
+		FT:Preview()
+	end, function() return noAnimation() or E.db.enhanced.friendToasts.animationClassColor end)
+
+	local chat = InlineGroup(L["Chat"], 6, nil, nil, disabled)
 	toasts.args.chat = chat
 	chat.args.hideChat = ACH:Toggle(L["Hide Chat Message"], L["Hides the message in the chat when it is shown as an alert."], 1)
 	chat.args.broadcast = ACH:Toggle(L["Broadcast"], L["Shows the message box above your friends list. What you type there is whispered to every friend who is online."], 2, nil, nil, nil, nil, function(_, value) E.db.enhanced.friendToasts.broadcast = value FT:UpdateBroadcast() end)
