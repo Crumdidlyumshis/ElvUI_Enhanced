@@ -110,6 +110,13 @@ L["Where to show"] = "何处显示"
 L["Cache Unit Class"] = "缓存单位职业"
 L["Smooth Scaling"] = true
 L["Smoothly change the size of a nameplate when its scale changes."] = true
+L["Scaling"] = true
+L["Don't Scale Text"] = true
+L["Keep the size of the texts when the scale of a nameplate changes."] = true
+L["Don't Scale Castbar"] = true
+L["Keep the size of the castbar when the scale of a nameplate changes."] = true
+L["Don't Scale Auras"] = true
+L["Keep the size of the buffs and debuffs when the scale of a nameplate changes."] = true
 L["Cache Unit Guilds / NPC Titles"] = "缓存单位公会/NPC头衔"
 L["Guild"] = "公会"
 

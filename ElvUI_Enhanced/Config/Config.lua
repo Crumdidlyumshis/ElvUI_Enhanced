@@ -1162,15 +1162,41 @@ local function NamePlatesOptions()
 					E:GetModule("Enhanced_NamePlates"):UpdateAllSettings()
 				end
 			},
-			smoothScale = {
+			scaling = {
 				order = 2,
-				type = "toggle",
-				name = L["Smooth Scaling"],
-				desc = L["Smoothly change the size of a nameplate when its scale changes."],
+				type = "group",
+				guiInline = true,
+				name = L["Scaling"],
 				set = function(info, value)
 					E.db.enhanced.nameplates[info[#info]] = value
 					E:GetModule("Enhanced_NamePlates"):SmoothScale()
-				end
+				end,
+				args = {
+					smoothScale = {
+						order = 1,
+						type = "toggle",
+						name = L["Smooth Scaling"],
+						desc = L["Smoothly change the size of a nameplate when its scale changes."]
+					},
+					keepTextSize = {
+						order = 2,
+						type = "toggle",
+						name = L["Don't Scale Text"],
+						desc = L["Keep the size of the texts when the scale of a nameplate changes."]
+					},
+					keepCastBarSize = {
+						order = 3,
+						type = "toggle",
+						name = L["Don't Scale Castbar"],
+						desc = L["Keep the size of the castbar when the scale of a nameplate changes."]
+					},
+					keepAuraSize = {
+						order = 4,
+						type = "toggle",
+						name = L["Don't Scale Auras"],
+						desc = L["Keep the size of the buffs and debuffs when the scale of a nameplate changes."]
+					}
+				}
 			},
 			chatBubbles = {
 				order = 3,

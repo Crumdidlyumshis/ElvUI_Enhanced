@@ -100,6 +100,9 @@ P.enhanced = {
 	},
 	nameplates = {
 		smoothScale = true,
+		keepTextSize = false,
+		keepCastBarSize = false,
+		keepAuraSize = false,
 		classCache = false,
 		chatBubbles = false,
 		titleCache = false,

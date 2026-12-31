@@ -103,6 +103,13 @@ L["Interrupt Tracker"] = "Rastreador de Interrupciones"
 L["Cache Unit Class"] = "Guardar en Caché la Clase de las Unidades"
 L["Smooth Scaling"] = true
 L["Smoothly change the size of a nameplate when its scale changes."] = true
+L["Scaling"] = true
+L["Don't Scale Text"] = true
+L["Keep the size of the texts when the scale of a nameplate changes."] = true
+L["Don't Scale Castbar"] = true
+L["Keep the size of the castbar when the scale of a nameplate changes."] = true
+L["Don't Scale Auras"] = true
+L["Keep the size of the buffs and debuffs when the scale of a nameplate changes."] = true
 
 -- Minimap
 L["Above Minimap"] = "Encima del Minimapa"

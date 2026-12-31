@@ -131,6 +131,80 @@ end
 -- Smooth Scaling
 local SCALE_DURATION = 0.2
 local scalingPlates, shownPlates = {}, {}
+local plateTexts, textInfo = {}, {}
+local settingFont
+
+local function SetTextScale(text, info, scale)
+	if info.scale == scale then return end
+	info.scale = scale
+
+	if info.size then
+		settingFont = true
+		text:SetFont(info.font, info.size * scale, info.flags)
+		settingFont = nil
+	end
+end
+
+local function SetFontHook(text, font, size, flags)
+	if settingFont then return end
+
+	local info = textInfo[text]
+	local scale = info.scale
+	info.font, info.size, info.flags, info.scale = font, size, flags, 1
+	SetTextScale(text, info, scale)
+end
+
+local function CollectTexts(object, texts, skip)
+	for _, region in ipairs({object:GetRegions()}) do
+		if region:IsObjectType("FontString") then
+			if not textInfo[region] then
+				local font, size, flags = region:GetFont()
+				textInfo[region] = {font = font, size = size, flags = flags, scale = 1}
+				hooksecurefunc(region, "SetFont", SetFontHook)
+			end
+
+			texts[region] = not skip
+		end
+	end
+
+	for _, child in ipairs({object:GetChildren()}) do
+		CollectTexts(child, texts, skip or child.keepSize)
+	end
+end
+
+local function SetKeepSize(element, keep, scale)
+	if not element then return end
+
+	element.keepSize = keep or nil
+	element:SetScale(keep and scale or 1)
+end
+
+-- the parts which should not follow the scale of the nameplate get the opposite one
+local function UpdateKeptSizes(frame, collect)
+	local db = E.db.enhanced.nameplates
+	local scale = E.uiscale / frame:GetScale()
+
+	SetKeepSize(frame.CastBar, db.keepCastBarSize, scale)
+	SetKeepSize(frame.Auras, db.keepAuraSize, scale)
+	SetKeepSize(frame.Buffs, db.keepAuraSize, scale)
+	SetKeepSize(frame.Debuffs, db.keepAuraSize, scale)
+
+	local texts = plateTexts[frame]
+	if collect and db.keepTextSize and (texts or scale ~= 1 or scalingPlates[frame]) then
+		if not texts then
+			texts = {}
+			plateTexts[frame] = texts
+		end
+
+		CollectTexts(frame, texts)
+	end
+
+	if texts then
+		for text, keep in pairs(texts) do
+			SetTextScale(text, textInfo[text], keep and db.keepTextSize and scale or 1)
+		end
+	end
+end
 
 local scaleFrame = CreateFrame("Frame")
 scaleFrame:Hide()
@@ -143,8 +217,10 @@ scaleFrame:SetScript("OnUpdate", function(self, elapsed)
 		elseif info.elapsed >= SCALE_DURATION then
 			frame:SetScale(info.to)
 			scalingPlates[frame] = nil
+			UpdateKeptSizes(frame)
 		else
 			frame:SetScale(info.from + (info.to - info.from) * (info.elapsed / SCALE_DURATION))
+			UpdateKeptSizes(frame)
 		end
 	end
 
@@ -163,8 +239,9 @@ local function ScalePlateHook(self, frame, scale)
 	local from, info = frame:GetScale(), scalingPlates[frame]
 	ENP.hooks[NP].ScalePlate(self, frame, scale)
 
-	if frame == NP.TestFrame or GetTime() - (shownPlates[frame] or 0) < 0.1 then
+	if not E.db.enhanced.nameplates.smoothScale or frame == NP.TestFrame or GetTime() - (shownPlates[frame] or 0) < 0.1 then
 		scalingPlates[frame] = nil
+		UpdateKeptSizes(frame, true)
 		return
 	end
 
@@ -175,22 +252,45 @@ local function ScalePlateHook(self, frame, scale)
 
 	info.from, info.to, info.elapsed = from, frame:GetScale(), 0
 	frame:SetScale(from)
+	UpdateKeptSizes(frame, true)
 	scaleFrame:Show()
 end
 
-function ENP:SmoothScale()
-	if E.db.enhanced.nameplates.smoothScale then
-		if not self:IsHooked(NP, "ScalePlate") then
-			self:RawHook(NP, "ScalePlate", ScalePlateHook)
-		end
-	elseif self:IsHooked(NP, "ScalePlate") then
-		self:Unhook(NP, "ScalePlate")
+local function Construct_AuraIconHook(_, parent)
+	local frame = parent:GetParent()
+	if frame.currentScale then
+		UpdateKeptSizes(frame, true)
+	end
+end
 
+function ENP:SmoothScale()
+	local db = E.db.enhanced.nameplates
+	local hooked = self:IsHooked(NP, "ScalePlate")
+
+	if not db.smoothScale then
 		for frame, info in pairs(scalingPlates) do
 			if frame.currentScale then
 				frame:SetScale(info.to)
 			end
 			scalingPlates[frame] = nil
+		end
+	end
+
+	if db.smoothScale or db.keepTextSize or db.keepCastBarSize or db.keepAuraSize then
+		if not hooked then
+			self:RawHook(NP, "ScalePlate", ScalePlateHook)
+			self:SecureHook(NP, "Construct_AuraIcon", Construct_AuraIconHook)
+		end
+	elseif hooked then
+		self:Unhook(NP, "ScalePlate")
+		self:Unhook(NP, "Construct_AuraIcon")
+	else
+		return
+	end
+
+	for plate in pairs(NP.CreatedPlates) do
+		if plate.UnitFrame then
+			UpdateKeptSizes(plate.UnitFrame, true)
 		end
 	end
 end
