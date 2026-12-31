@@ -94,12 +94,18 @@ end
 -- until the toast is gone, it fades out together with it
 local function PulseGlow(self, elapsed)
 	self.timer = (self.timer + elapsed * E.db.enhanced.friendToasts.animationSpeed) % PULSE_TIME
-	self:SetAlpha((1 - cos(self.timer / PULSE_TIME * 2 * pi)) / 2)
+	self:SetAlpha(((1 - cos(self.timer / PULSE_TIME * 2 * pi)) / 2) ^ 0.7) -- bright a bit longer than dim
 end
 
 local function CreateGlow(toast)
-	local glow = toast:CreateShadow(6, true)
+	local glow = toast:CreateShadow(14, true)
 	glow:SetScript("OnUpdate", PulseGlow)
+
+	-- a second one on top of it, makes the part next to the border brighter
+	local inner = toast:CreateShadow(7, true)
+	inner:SetParent(glow)
+	inner:SetFrameLevel(glow:GetFrameLevel())
+	glow.inner = inner
 
 	return glow
 end
@@ -225,6 +231,7 @@ function FT:StartAnimation()
 		glow.timer = 0
 		glow:SetAlpha(0)
 		glow:SetBackdropBorderColor(color.r, color.g, color.b, 1)
+		glow.inner:SetBackdropBorderColor(color.r, color.g, color.b, 1)
 		glow:Show()
 	end
 end
