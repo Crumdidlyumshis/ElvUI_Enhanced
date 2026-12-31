@@ -1,12 +1,18 @@
 local E, L, V, P, G = unpack(ElvUI)
 local mod = E:GetModule("Enhanced_Blizzard")
 
+local max = math.max
+
 -- ElvUI sets the font and with it the size of the frame, so this has to come after it
 function mod:ErrorFrameSize()
 	local db = E.db.enhanced.blizzard.errorFrame
 	if not db.enable then return end
 
-	UIErrorsFrame:Size(db.width, db.height)
+	-- a bigger font needs a bigger frame, otherwise the messages overlap (same scaling as ElvUI)
+	local _, size = ErrorFont:GetFont()
+	local diff = max(((size or 16) - 16) / 16, 0)
+
+	UIErrorsFrame:Size(db.width * (diff + 1), db.height * (diff * 1.75 + 1))
 end
 
 function mod:ErrorFrameToggle()

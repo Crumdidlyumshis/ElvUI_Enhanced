@@ -25,7 +25,7 @@ P.enhanced = {
 		},
 		errorFrame = {
 			enable = false,
-			width = 300,
+			width = 512,
 			height = 60
 		},
 		takeAllMail = false
