@@ -1,5 +1,5 @@
 local E = unpack(ElvUI)
-if E:GetModule("ElvUI_Enhanced"):IsStandalone("ElvUI_SwingBar") then return end
+if E:GetModule("ElvUI_Enhanced"):IsStandalone("ElvUI_SwingBar") or E:GetModule("ElvUI_Enhanced"):IsOff("swingBar") then return end
 
 local _, ns = ...
 local oUF = oUF or ns.oUF or ElvUF

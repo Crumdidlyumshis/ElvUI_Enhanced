@@ -1,3 +1,5 @@
+if ElvUI[1]:GetModule("ElvUI_Enhanced"):IsOff("visualProcs") then return end -- added for Enhanced
+
 local MAJOR_VERSION = "LibBlizzardProcs-1.0"
 local MINOR_VERSION = 3
 

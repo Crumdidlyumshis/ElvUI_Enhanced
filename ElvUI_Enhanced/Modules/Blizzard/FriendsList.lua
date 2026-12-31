@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-if E:GetModule("ElvUI_Enhanced"):IsStandalone("ElvUI_EnhancedFriendsList") then return end
+if E:GetModule("ElvUI_Enhanced"):IsStandalone("ElvUI_EnhancedFriendsList") or E:GetModule("ElvUI_Enhanced"):IsOff("friendsList") then return end
 
 local EFL = E:NewModule("EnhancedFriendsList", "AceHook-3.0")
 local LSM = LibStub("LibSharedMedia-3.0", true)

@@ -24,6 +24,10 @@ end
 
 function TC:ToggleSettings()
 	if self.db.enable then
+		if not self.frame then
+			self:CreateIcon()
+		end
+
 		self.frame:Size(self.db.size, self.db.size)
 		self.frame:ClearAllPoints()
 		self.frame:Point("CENTER", ElvUF_Target, "TOP", self.db.xOffset, self.db.yOffset)
@@ -32,20 +36,27 @@ function TC:ToggleSettings()
 		self:TargetChanged()
 	else
 		self:UnregisterEvent("PLAYER_TARGET_CHANGED")
-		self.frame:Hide()
+
+		if self.frame then
+			self.frame:Hide()
+		end
 	end
 end
 
-function TC:Initialize()
-	self.db = E.db.enhanced.unitframe.units.target.classicon
-
+function TC:CreateIcon()
 	self.frame = CreateFrame("Frame", "TargetClass", E.UIParent)
 	self.frame:SetFrameLevel(12)
 	self.frame.Texture = self.frame:CreateTexture(nil, "ARTWORK")
 	self.frame.Texture:SetAllPoints()
 	self.frame.Texture:SetTexture([[Interface\WorldStateFrame\Icons-Classes]])
+end
 
-	self:ToggleSettings()
+function TC:Initialize()
+	self.db = E.db.enhanced.unitframe.units.target.classicon
+
+	if self.db.enable then
+		self:ToggleSettings()
+	end
 end
 
 local function InitializeCallback()

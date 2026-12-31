@@ -7,11 +7,11 @@
 ## RequiredDeps: ElvUI
 ## DefaultState: Enabled
 
+ElvUI_Enhanced.lua
 Developer\Load_Developer.xml
 Libraries\Load_Libraries.xml
 Locales\Load_Locales.xml
 Media\Load_Media.xml
-ElvUI_Enhanced.lua
 Settings\Load_Settings.xml
 Modules\Load_Modules.xml
 Config\Load_Config.xml

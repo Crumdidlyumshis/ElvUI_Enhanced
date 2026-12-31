@@ -1,3 +1,5 @@
+if ElvUI[1]:GetModule("ElvUI_Enhanced"):IsOff("visualProcs") then return end -- added for Enhanced
+
 LBP_Data = {}
 
 LBP_Data.ButtonSpells = {

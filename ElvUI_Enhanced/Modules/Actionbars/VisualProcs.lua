@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-if E:GetModule("ElvUI_Enhanced"):IsStandalone("ElvUI_VisualProcs") then return end
+if E:GetModule("ElvUI_Enhanced"):IsStandalone("ElvUI_VisualProcs") or E:GetModule("ElvUI_Enhanced"):IsOff("visualProcs") then return end
 
 local LBP = LibStub("LibBlizzardProcs-1.0", true)
 

@@ -1,7 +1,9 @@
 local E, L, V, P, G = unpack(ElvUI)
 local DT = E:GetModule("DataTexts")
 local EE = E:GetModule("ElvUI_Enhanced")
-local LRC = LibStub("LibRangeCheck-2.0")
+local LRC
+
+local _, ns = ...
 
 local join = string.join
 
@@ -36,6 +38,11 @@ local function OnUpdate(self, t)
 end
 
 local function OnEvent(self)
+	if not LRC then
+		ns.LoadRangeCheck()
+		LRC = LibStub("LibRangeCheck-2.0")
+	end
+
 	updateTargetRange = UnitName("target") ~= nil
 	int = 0
 	if updateTargetRange then

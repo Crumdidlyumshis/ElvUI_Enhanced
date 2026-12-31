@@ -1,4 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
+if E:GetModule("ElvUI_Enhanced"):IsOff("interruptTracker", "enable") then return end
+
 local IT = E:NewModule("Enhanced_InterruptTracker", "AceEvent-3.0")
 
 local ipairs = ipairs

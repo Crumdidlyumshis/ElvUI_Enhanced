@@ -1,4 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
+if E:GetModule("ElvUI_Enhanced"):IsOff("character", "enable") then return end
+
 local module = E:NewModule("Enhanced_CharacterFrame", "AceHook-3.0", "AceEvent-3.0")
 local S = E:GetModule("Skins")
 local LSM = E.Libs.LSM

@@ -1,4 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
+if E:GetModule("ElvUI_Enhanced"):IsOff("actionbar", "keyPressAnimation") then return end
+
 local KPA = E:NewModule("Enhanced_KeyPressAnimation")
 local LAB = E.Libs.LAB
 

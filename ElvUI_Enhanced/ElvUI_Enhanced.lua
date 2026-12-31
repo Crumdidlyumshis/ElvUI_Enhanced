@@ -72,11 +72,13 @@ function addon:DBConversions()
 
 	if E.private.enhanced.blizzard and E.private.enhanced.blizzard.deathRecap ~= nil then
 		E.private.enhanced.deathRecap = E.private.enhanced.blizzard.deathRecap
+		self.needsReload = E.private.enhanced.deathRecap
 		E.private.enhanced.blizzard.deathRecap = nil
 	end
 
 	if E.private.enhanced.character.model and E.private.enhanced.character.model.enable ~= nil then
 		E.private.enhanced.character.modelFrames = E.private.enhanced.character.model.enable
+		self.needsReload = self.needsReload or E.private.enhanced.character.modelFrames
 		E.private.enhanced.character.model.enable = nil
 	end
 
@@ -138,6 +140,7 @@ function addon:DBConversions()
 
 	if E.db.fogofwar then
 		E.db.enhanced.map.fogClear.enable = E.db.fogofwar.enable
+		self.needsReload = self.needsReload or E.db.fogofwar.enable
 
 		if E.db.fogofwar.color then
 			E.db.enhanced.map.fogClear.color.r = E.db.fogofwar.color.r
@@ -235,6 +238,26 @@ function addon:IsStandalone(name)
 	return standalone[name]
 end
 
+-- files of features that need a reload to be turned on stop loading when this is true
+local function IsOff(settings, ...)
+	if not settings then return end -- not known yet, better load it
+
+	local value = settings.enhanced -- only has what was changed at this point, the defaults are all off
+	for i = 1, select("#", ...) do
+		value = type(value) == "table" and value[select(i, ...)]
+	end
+
+	return not value
+end
+
+function addon:IsOff(...)
+	return IsOff(E.private, ...)
+end
+
+function addon:IsOffInProfile(...)
+	return IsOff(E.db, ...)
+end
+
 -- the game finds new files only after a restart, not after a reload
 function addon:NeedsRestart()
 	return not E:GetModule("Enhanced_ProfileConverter", true)
@@ -292,6 +315,10 @@ function addon:Initialize()
 		if GetAddOnMetadata("GearScore", "Version") == "3.1.20b - Release" then
 			gsPopupShow()
 		end
+	end
+
+	if self.needsReload then -- an old setting was carried over, its files were not loaded
+		E:StaticPopup_Show("PRIVATE_RL")
 	end
 
 	self:CheckMergedAddons()

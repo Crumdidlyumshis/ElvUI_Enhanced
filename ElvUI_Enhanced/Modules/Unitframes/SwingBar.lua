@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-if E:GetModule("ElvUI_Enhanced"):IsStandalone("ElvUI_SwingBar") then return end
+if E:GetModule("ElvUI_Enhanced"):IsStandalone("ElvUI_SwingBar") or E:GetModule("ElvUI_Enhanced"):IsOff("swingBar") then return end
 
 local SB = E:NewModule("SwingBar")
 local UF = E:GetModule("UnitFrames")

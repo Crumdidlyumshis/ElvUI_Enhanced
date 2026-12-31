@@ -1,4 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
+if E:GetModule("ElvUI_Enhanced"):IsOff("deathRecap") then return end
+
 local mod = E:GetModule("Enhanced_Blizzard")
 
 local _G = _G

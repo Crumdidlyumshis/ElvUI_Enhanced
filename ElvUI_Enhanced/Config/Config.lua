@@ -57,6 +57,17 @@ do -- the title on top, a label with big centered text
 	end, 1)
 end
 
+-- modules which are off are not loaded, their options do nothing until the reload
+local notLoaded = setmetatable({}, {__index = function(_, key)
+	if key ~= "Initialized" then
+		return E.noop
+	end
+end})
+
+local function GetModule(name)
+	return E:GetModule(name, true) or notLoaded
+end
+
 local function InlineGroup(name, order, get, set, disabled)
 	local group = ACH:Group(name, nil, order, nil, get, set, disabled)
 	group.inline = true
@@ -177,18 +188,18 @@ local function CombatOptions()
 	-- Interrupt Tracker
 	local function interruptDisabled() return not E.private.enhanced.interruptTracker.enable end
 	local function placeDisabled() return interruptDisabled() or E.private.enhanced.interruptTracker.everywhere end
-	local interrupt = Section(L["Interrupt Tracker"], 2, L["Shows the cooldowns of the interrupts used by enemy players."], function(info) return E.db.enhanced.interruptTracker[info[#info]] end, function(info, value) E.db.enhanced.interruptTracker[info[#info]] = value E:GetModule("Enhanced_InterruptTracker"):UpdateAllIconsTimers() end)
+	local interrupt = Section(L["Interrupt Tracker"], 2, L["Shows the cooldowns of the interrupts used by enemy players."], function(info) return E.db.enhanced.interruptTracker[info[#info]] end, function(info, value) E.db.enhanced.interruptTracker[info[#info]] = value GetModule("Enhanced_InterruptTracker"):UpdateAllIconsTimers() end)
 	page.args.interruptTracker = interrupt
 	interrupt.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.interruptTracker.enable end, function(_, value) E.private.enhanced.interruptTracker.enable = value ReloadPrivate() end)
 	interrupt.args.size = ACH:Range(L["Size"], nil, 2, {min = 10, max = 120, step = 1}, nil, nil, nil, interruptDisabled)
 
-	local places = InlineGroup(L["Where to show"], 3, function(info) return E.private.enhanced.interruptTracker[info[#info]] end, function(info, value) E.private.enhanced.interruptTracker[info[#info]] = value E:GetModule("Enhanced_InterruptTracker"):UpdateState() end, interruptDisabled)
+	local places = InlineGroup(L["Where to show"], 3, function(info) return E.private.enhanced.interruptTracker[info[#info]] end, function(info, value) E.private.enhanced.interruptTracker[info[#info]] = value GetModule("Enhanced_InterruptTracker"):UpdateState() end, interruptDisabled)
 	interrupt.args.enableGroup = places
 	places.args.everywhere = ACH:Toggle(L["Everywhere"], L["Show Everywhere"], 1)
 	places.args.arena = ACH:Toggle(ARENA, L["Show on Arena."], 2, nil, nil, nil, nil, nil, placeDisabled)
 	places.args.battleground = ACH:Toggle(BATTLEGROUND, L["Show on Battleground."], 3, nil, nil, nil, nil, nil, placeDisabled)
 
-	local text = InlineGroup(L["Text"], 4, function(info) return E.db.enhanced.interruptTracker.text[info[#info]] end, function(info, value) E.db.enhanced.interruptTracker.text[info[#info]] = value E:GetModule("Enhanced_InterruptTracker"):UpdateAllIconsTimers() end, interruptDisabled)
+	local text = InlineGroup(L["Text"], 4, function(info) return E.db.enhanced.interruptTracker.text[info[#info]] end, function(info, value) E.db.enhanced.interruptTracker.text[info[#info]] = value GetModule("Enhanced_InterruptTracker"):UpdateAllIconsTimers() end, interruptDisabled)
 	interrupt.args.textGroup = text
 	text.args.position = ACH:Select(L["Text Position"], nil, 1, ALL_POINTS)
 	text.args.xOffset = ACH:Range(L["X-Offset"], nil, 2, {min = -300, max = 300, step = 1})
@@ -222,7 +233,14 @@ local function MapOptions()
 	-- Fog of War
 	local fog = Section(L["Fog of War"], 1, L["Shows the areas of the world map which you have not discovered yet."])
 	page.args.fogClear = fog
-	fog.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.db.enhanced.map.fogClear.enable end, function(_, value) E.db.enhanced.map.fogClear.enable = value MFC:UpdateFog() end)
+	fog.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.db.enhanced.map.fogClear.enable end, function(_, value)
+		E.db.enhanced.map.fogClear.enable = value
+		MFC:UpdateFog()
+
+		if value and not MFC.Overlays then -- the map data is only loaded while this is on
+			E:StaticPopup_Show("CONFIG_RL")
+		end
+	end)
 	fog.args.overlay = ACH:Color(L["Overlay Color"], nil, 2, true, nil, ColorGetter(function() return E.db.enhanced.map.fogClear.color end, function() return P.enhanced.map.fogClear.color end, true), function(_, r, g, b, a)
 		local color = E.db.enhanced.map.fogClear.color
 		color.r, color.g, color.b, color.a = r, g, b, a
@@ -322,7 +340,7 @@ end
 local function FriendsListOptions(page)
 	if EE:NeedsRestart() or EE:IsStandalone("ElvUI_EnhancedFriendsList") then return end -- the old addon still does it
 
-	local EFL = E:GetModule("EnhancedFriendsList")
+	local EFL = GetModule("EnhancedFriendsList")
 
 	local function disabled() return not EFL.Initialized end
 	local function Update() if EFL.Initialized then EFL:Update() FriendsList_Update() FriendsFrameStatusDropDown_Update() end end
@@ -422,7 +440,7 @@ end
 local function VisualProcsOptions(page)
 	if EE:NeedsRestart() or EE:IsStandalone("ElvUI_VisualProcs") then return end -- the old addon still does it
 
-	local VP = E:GetModule("VisualProcs")
+	local VP = GetModule("VisualProcs")
 
 	local function disabled() return not (VP.Initialized and LibStub("LibBlizzardProcs-1.0").isClassSupported) end
 	local function overlayDisabled() return disabled() or not E.db.visualProcs.overlay.enable end
@@ -441,7 +459,7 @@ local function VisualProcsOptions(page)
 end
 
 local function ActionbarOptions()
-	local KPA = E:GetModule("Enhanced_KeyPressAnimation")
+	local KPA = GetModule("Enhanced_KeyPressAnimation")
 	local page = Page(L["ActionBars"], 6, "60a3bc", "INV_Misc_Gear_01")
 
 	local function disabled() return not E.private.enhanced.actionbar.keyPressAnimation end
@@ -464,7 +482,7 @@ end
 local function SwingBarOptions(page)
 	if EE:NeedsRestart() or EE:IsStandalone("ElvUI_SwingBar") then return end -- the old addon still does it
 
-	local SB = E:GetModule("SwingBar")
+	local SB = GetModule("SwingBar")
 
 	local function db() return E.db.unitframe.units.player.swingbar end
 	local function Update() if SB.Initialized then E:GetModule("UnitFrames"):CreateAndUpdateUF("player") end end
@@ -655,7 +673,7 @@ end
 
 local function BlizzardOptions()
 	local B = E:GetModule("Enhanced_Blizzard")
-	local CHAR = E:GetModule("Enhanced_CharacterFrame")
+	local CHAR = GetModule("Enhanced_CharacterFrame")
 	local page = Page(L["BlizzUI Improvements"], 10, "e58eff", "INV_Shirt_White_01")
 
 	-- Character Frame
