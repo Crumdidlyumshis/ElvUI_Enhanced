@@ -2,9 +2,16 @@ local E, L, V, P, G = unpack(ElvUI)
 
 V.enhanced = {
 	animatedAchievementBars = false,
+	auraReminder = false,
+	cooldownBar = false,
 	deathRecap = false,
+	fasterLoot = false,
 	friendsList = false,
 	friendToasts = false,
+	lootConfirm = false,
+	mouseoverAuras = false,
+	movableFrames = false,
+	questSounds = false,
 	selectQuestReward = false,
 	swingBar = false,
 	visualProcs = false,

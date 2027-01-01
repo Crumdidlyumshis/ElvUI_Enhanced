@@ -335,6 +335,19 @@ function MBG:UpdatePosition()
 	end
 end
 
+function MBG:UpdateVisibility()
+	local db = E.db.enhanced.minimap.buttonGrabber
+
+	self.frame:SetFrameStrata(db.strata)
+
+	UnregisterStateDriver(self.frame, "visibility")
+	if db.visibility ~= "" and db.visibility ~= "show" then
+		RegisterStateDriver(self.frame, "visibility", db.visibility)
+	else
+		self.frame:Show()
+	end
+end
+
 function MBG:UpdateAlpha()
 	self.maxAlpha = E.db.enhanced.minimap.buttonGrabber.alpha
 
@@ -434,7 +447,6 @@ function MBG:Initialize()
 	self.frame = CreateFrame("Frame", "ElvUI_MinimapButtonGrabber", UIParent)
 	self.frame:Size(db.buttonSize + (spacing * 2))
 	self.frame:Point("TOPRIGHT", ElvUI_MinimapHolder, "BOTTOMRIGHT", 0, 1)
-	self.frame:SetFrameStrata("LOW")
 	self.frame:SetClampedToScreen(true)
 	self.frame:CreateBackdrop()
 
@@ -453,6 +465,7 @@ function MBG:Initialize()
 	self:ToggleMouseover()
 	self:UpdateAlpha()
 	self:UpdatePosition()
+	self:UpdateVisibility()
 	self:GrabMinimapButtons()
 
 	self:ScheduleRepeatingTimer("GrabMinimapButtons", 3)

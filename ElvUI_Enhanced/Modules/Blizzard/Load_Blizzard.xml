@@ -12,6 +12,7 @@
 	<Script file="FrameStack.lua"/>
 	<Script file="FriendsList.lua"/>
 	<Script file="FriendToasts.lua"/>
+	<Script file="MovableFrames.lua"/>
 
 	<Script file="TimerTracker.lua"/>
 

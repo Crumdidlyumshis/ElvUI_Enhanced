@@ -2,7 +2,7 @@ local E, L, V, P, G = unpack(ElvUI)
 local BL = E:GetModule("Enhanced_Blizzard")
 
 local _G = _G
-local ipairs, select, unpack = ipairs, select, unpack
+local ipairs, pairs, select, unpack = ipairs, pairs, select, unpack
 local floor, max, min = math.floor, math.max, math.min
 local find, format, gsub = string.find, string.format, string.gsub
 local lower, match = string.lower, string.match
@@ -333,9 +333,22 @@ local function AddonList_StartUsage(addonList)
 	end
 end
 
+-- an addon does not load without the ones it needs
+local function AddonList_EnableDeps(...)
+	for i = 1, select("#", ...) do
+		local name = select(i, ...)
+		local _, _, _, enabled, _, reason = GetAddOnInfo(name)
+		if not enabled and reason ~= "MISSING" then
+			EnableAddOn(name)
+			AddonList_EnableDeps(GetAddOnDependencies(name))
+		end
+	end
+end
+
 local function AddonList_Enable(index, enabled)
 	if enabled then
 		EnableAddOn(index)
+		AddonList_EnableDeps(GetAddOnDependencies(index))
 	else
 		DisableAddOn(index)
 	end
@@ -402,6 +415,86 @@ local function AddonTooltip_Update(self)
 	end
 
 	GameTooltip:Show()
+end
+
+-- sets of addons, used by all characters
+local function AddonList_SaveProfile(name)
+	local profile = {}
+	for i = 1, GetNumAddOns() do
+		local addon, _, _, enabled = GetAddOnInfo(i)
+		profile[addon] = enabled and true or false
+	end
+
+	E.global.enhanced.addonProfiles[name] = profile
+end
+
+local function AddonList_LoadProfile(name)
+	local profile = E.global.enhanced.addonProfiles[name]
+	if not profile then return end
+
+	for i = 1, GetNumAddOns() do
+		local enabled = profile[GetAddOnInfo(i)]
+		if enabled then
+			EnableAddOn(i)
+		elseif enabled == false then -- addons which were installed later stay as they are
+			DisableAddOn(i)
+		end
+	end
+
+	AddonList_Update()
+end
+
+local function SaveNewProfile(popup)
+	local name = strtrim(popup.editBox:GetText())
+	if name ~= "" then
+		AddonList_SaveProfile(name)
+	end
+end
+
+local function AddonList_NewProfile()
+	E.PopupDialogs.ENHANCED_ADDON_PROFILE = E.PopupDialogs.ENHANCED_ADDON_PROFILE or {
+		text = L["Name of the new addon profile:"],
+		button1 = ACCEPT,
+		button2 = CANCEL,
+		hasEditBox = 1,
+		OnShow = function(self)
+			self.editBox:SetText("")
+			self.editBox:SetFocus()
+		end,
+		OnAccept = SaveNewProfile,
+		EditBoxOnEnterPressed = function(self)
+			SaveNewProfile(self:GetParent())
+			self:GetParent():Hide()
+		end,
+		EditBoxOnEscapePressed = function(self)
+			self:GetParent():Hide()
+		end,
+		timeout = 0,
+		whileDead = 1,
+		hideOnEscape = 1
+	}
+
+	E:StaticPopup_Show("ENHANCED_ADDON_PROFILE")
+end
+
+local function AddonList_ProfileMenu()
+	local names = {}
+	for name in pairs(E.global.enhanced.addonProfiles) do
+		names[#names + 1] = name
+	end
+	tsort(names)
+
+	local menu = {{text = L["Addon Profiles"], isTitle = true, notCheckable = true}}
+	for _, name in ipairs(names) do
+		menu[#menu + 1] = {text = name, hasArrow = true, notCheckable = true, menuList = {
+			{text = L["Load"], notCheckable = true, func = function() CloseDropDownMenus() AddonList_LoadProfile(name) end},
+			{text = L["Overwrite"], notCheckable = true, func = function() CloseDropDownMenus() AddonList_SaveProfile(name) end},
+			{text = DELETE, notCheckable = true, func = function() CloseDropDownMenus() E.global.enhanced.addonProfiles[name] = nil end}
+		}}
+	end
+	menu[#menu + 1] = {text = L["Save as New Profile"], notCheckable = true, func = AddonList_NewProfile}
+
+	EasyMenu(menu, E.EasyMenu, "cursor", nil, nil, "MENU")
 end
 
 local function CreateAddonList(startStatus)
@@ -545,6 +638,13 @@ local function CreateAddonList(startStatus)
 		DisableAllAddOns()
 		AddonList_Update()
 	end)
+
+	local profilesButton = CreateFrame("Button", "$parentProfilesButton", addonList, "UIPanelButtonTemplate")
+	profilesButton:Size(120, 22)
+	profilesButton:Point("LEFT", disableAllButton, "RIGHT", 1, 0)
+	profilesButton:SetText(L["Addon Profiles"])
+	S:HandleButton(profilesButton)
+	profilesButton:SetScript("OnClick", AddonList_ProfileMenu)
 
 	addonList:SetScript("OnShow", function(self)
 		if not self.before then -- it also shows again together with the whole interface

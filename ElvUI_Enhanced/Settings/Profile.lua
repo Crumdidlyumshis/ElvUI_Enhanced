@@ -18,6 +18,16 @@ P.enhanced = {
 			rotation = 90,
 		}
 	},
+	auraReminder = {
+		when = "ALWAYS",
+		hideResting = true,
+		classBuffs = true,
+		weapons = true,
+		custom = "",
+		size = 40,
+		spacing = 4,
+		sound = "None"
+	},
 	blizzard = {
 		dressUpFrame = {
 			enable = false,
@@ -32,6 +42,19 @@ P.enhanced = {
 	},
 	chat = {
 		dpsLinks = false,
+	},
+	cooldownBar = {
+		spells = true,
+		pet = true,
+		items = true,
+		minDuration = 3,
+		maxDuration = 600,
+		size = 32,
+		spacing = 4,
+		maxIcons = 12,
+		growth = "RIGHT",
+		tooltips = true,
+		ignored = {}
 	},
 	friendToasts = {
 		friends = true,
@@ -103,6 +126,8 @@ P.enhanced = {
 			buttonSpacing = 0,
 			buttonsPerRow = 1,
 			growFrom = "TOPLEFT",
+			strata = "LOW",
+			visibility = "show",
 			insideMinimap = {
 				enable = true,
 				position = "TOPLEFT",
@@ -110,6 +135,30 @@ P.enhanced = {
 				yOffset = 1
 			}
 		}
+	},
+	lootConfirm = {
+		confirmLoot = true,
+		confirmRolls = true,
+		autoGreed = false,
+		autoDisenchant = false
+	},
+	mouseoverAuras = {
+		buffs = true,
+		debuffs = true,
+		size = 24,
+		spacing = 2,
+		maxIcons = 8,
+		xOffset = 20,
+		yOffset = 20
+	},
+	movableFrames = {
+		save = true,
+		positions = {}
+	},
+	questSounds = {
+		complete = "Quest Complete",
+		objective = "Objective Complete",
+		progress = "None"
 	},
 	nameplates = {
 		smoothScale = true,
@@ -245,6 +294,8 @@ P.unitframe.units.player.swingbar = {
 P.enhanceFriendsList = {
 	-- General
 	showBackground = true,
+	statusBackground = false,
+	showHighlight = true,
 	showStatusIcon = true,
 	statusIcons = "Default",
 	nameFont = "PT Sans Narrow",

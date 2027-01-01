@@ -220,7 +220,17 @@ end
 function EFL:Update_Background(button)
 	if not E.db.enhanceFriendsList.showBackground then return end
 
-	if button.TYPE == "Online" then
+	if button.TYPE == "Online" and E.db.enhanceFriendsList.statusBackground then
+		local r, g, b = 0.3, 1, 0.3
+		if button.statusType == CHAT_FLAG_AFK then
+			r, g, b = 1, 1, 0
+		elseif button.statusType == CHAT_FLAG_DND then
+			r, g, b = 1, 0, 0
+		end
+
+		button.backgroundLeft:SetGradientAlpha("Horizontal", r,g,b,0.15, r,g,b,0)
+		button.backgroundRight:SetGradientAlpha("Horizontal", r,g,b,0, r,g,b,0.15)
+	elseif button.TYPE == "Online" then
 		button.backgroundLeft:SetGradientAlpha("Horizontal", 1,0.824,0,0.05, 1,0.824,0,0)
 		button.backgroundRight:SetGradientAlpha("Horizontal", 1,0.824,0,0, 1,0.824,0,0.05)
 	else
@@ -257,6 +267,9 @@ end
 
 -- Highlight
 function EFL:Update_Highlight(button)
+	button.highlightLeft:SetAlpha(E.db.enhanceFriendsList.showHighlight and 1 or 0)
+	button.highlightRight:SetAlpha(E.db.enhanceFriendsList.showHighlight and 1 or 0)
+
 	if button.TYPE == "Online" then
 		if button.statusType == "" then
 			button.highlightLeft:SetGradientAlpha("Horizontal", 0.243,0.570,1,0.35, 0.243,0.570,1,0)

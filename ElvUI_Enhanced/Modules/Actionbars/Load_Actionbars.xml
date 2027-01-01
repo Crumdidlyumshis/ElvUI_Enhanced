@@ -1,4 +1,5 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="KeyPressAnimation.lua"/>
 	<Script file="VisualProcs.lua"/>
+	<Script file="CooldownBar.lua"/>
 </Ui>
