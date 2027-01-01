@@ -99,7 +99,7 @@ end
 local function BreatheGlow(self, elapsed)
 	self.timer = (self.timer + elapsed * E.db.enhanced.friendToasts.animationSpeed) % BREATH_TIME
 
-	local alpha = (1 - cos(self.timer / BREATH_TIME * 2 * pi)) / 2
+	local alpha = self.solid and 1 or (1 - cos(self.timer / BREATH_TIME * 2 * pi)) / 2
 	self:SetBackdropBorderColor(self.r, self.g, self.b, alpha)
 	for _, layer in ipairs(self.layers) do
 		layer:SetBackdropBorderColor(self.r, self.g, self.b, alpha)
@@ -425,17 +425,18 @@ function FT:StartAnimation()
 		LCG.PixelGlow_Start(effects, {color.r, color.g, color.b, 1}, 8, 0.25 * speed, nil, 2, 0, 0, false, BORDER_KEY)
 	end
 
-	if animation == "GLOW" or animation == "SHINEGLOW" then
+	if animation == "GLOW" or animation == "SOLIDGLOW" or animation == "SHINEGLOW" then
 		self.Glow = self.Glow or CreateGlow(effects)
 
 		local glow = self.Glow
 		glow.timer = 0
+		glow.solid = animation == "SOLIDGLOW"
 		glow.r, glow.g, glow.b = color.r, color.g, color.b
 		BreatheGlow(glow, 0)
 		glow:Show()
 	end
 
-	if db.animationRainbow and (animation == "GLOW" or animation == "SHINEGLOW" or animation == "BORDER" or animation == "SPARKLES") then
+	if db.animationRainbow and (animation == "GLOW" or animation == "SOLIDGLOW" or animation == "SHINEGLOW" or animation == "BORDER" or animation == "SPARKLES") then
 		if not self.Rainbow then
 			self.Rainbow = CreateFrame("Frame", nil, effects)
 			self.Rainbow:SetScript("OnUpdate", UpdateRainbow)

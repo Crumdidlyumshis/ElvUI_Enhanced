@@ -404,3 +404,4 @@ L["Rainbow"] = true
 L["Uses all colors of the rainbow instead of one."] = true
 L["Solid Moving Border"] = true
 L["Swipe"] = true
+L["Solid Glow"] = true
