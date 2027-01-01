@@ -70,3 +70,13 @@ Author: mitch0
 GNU General Public License, version 3. The full text, the source, the credits and what was
 changed are in the folder of the textures.
 ```
+
+## Tracking
+
+**Path**: ElvUI_Enhanced/Media/Textures/Tracking/Blizzard.blp
+
+### License
+
+```
+Artwork of Blizzard Entertainment, from the 3.3.5a client.
+```

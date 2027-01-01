@@ -6,16 +6,14 @@ local TI = E:NewModule("Enhanced_TrackingIcons", "AceEvent-3.0")
 
 local Minimap = Minimap
 
-local DEFAULT = [[Interface\Minimap\ObjectIcons]]
 local FOLDER = [[Interface\AddOns\ElvUI_Enhanced\Media\Textures\Tracking\]]
+local DEFAULT = FOLDER.."Blizzard" -- a copy, patches replace the one of the game with a sheet of 4 rows
 
 -- every texture has the layout of the one from the game: 8 icons in a row, 2 rows
 function TI:GetTexture()
 	local db = E.db.enhanced.trackingIcons
 	if db.texture == "CUSTOM" then
 		return db.custom ~= "" and db.custom or DEFAULT
-	elseif db.texture == "Blizzard" then
-		return DEFAULT
 	end
 
 	return FOLDER..db.texture
