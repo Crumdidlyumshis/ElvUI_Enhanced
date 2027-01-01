@@ -377,7 +377,11 @@ function EventLog:CreateRow(index)
 	highlight:SetTexture(1, 1, 1, .1)
 	highlight:SetAllPoints()
 
-	row.selected = row:CreateTexture(nil, "BACKGROUND")
+	row.background = row:CreateTexture(nil, "BACKGROUND")
+	row.background:Point("TOPLEFT")
+	row.background:Point("BOTTOMRIGHT", 0, 1)
+
+	row.selected = row:CreateTexture(nil, "BORDER")
 	row.selected:SetTexture(1, .82, 0, .2)
 	row.selected:SetAllPoints()
 
@@ -412,8 +416,12 @@ function EventLog:CreateRow(index)
 	return row
 end
 
-function EventLog:UpdateRow(row, data)
+function EventLog:UpdateRow(row, data, index)
 	local db = self:DB()
+
+	-- every other row is a bit lighter, it belongs to the entry so it moves along with it
+	local shade = index % 2 == 0 and .07 or .06
+	row.background:SetTexture(shade, shade, shade)
 
 	row.text:ClearAllPoints()
 
@@ -471,7 +479,7 @@ function EventLog:Refresh()
 	for i = 1, max(visible, #rows) do
 		local data = i <= visible and list[offset + i]
 		if data then
-			self:UpdateRow(rows[i] or self:CreateRow(i), data)
+			self:UpdateRow(rows[i] or self:CreateRow(i), data, offset + i)
 		elseif rows[i] then
 			rows[i]:Hide()
 		end
@@ -612,7 +620,7 @@ function EventLog:Create()
 	frame.list = CreateFrame("Frame", nil, frame)
 	frame.list:Point("TOPLEFT", 8, -82)
 	frame.list:Point("BOTTOMRIGHT", -26, 20)
-	frame.list:SetTemplate()
+	frame.list:SetTemplate("Transparent")
 	frame.list:EnableMouseWheel(true)
 	frame.list:SetScript("OnMouseWheel", OnMouseWheel)
 
