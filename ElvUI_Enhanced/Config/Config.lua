@@ -106,11 +106,11 @@ local function RainbowText(text, plain)
 end
 
 local function ReloadPrivate()
-	E:StaticPopup_Show(E.global.enhanced.accountWide and "GLOBAL_RL" or "PRIVATE_RL")
+	E.ShowPopup = true
 end
 
 local function ReloadGlobal()
-	E:StaticPopup_Show("GLOBAL_RL")
+	E.ShowPopup = true
 end
 
 local function ItemOptions()
@@ -130,7 +130,7 @@ local function ItemOptions()
 		if value and not TAM.initialized then
 			TAM:Initialize()
 		elseif not value then
-			E:StaticPopup_Show("CONFIG_RL")
+			E.ShowPopup = true
 		end
 	end)
 
@@ -274,7 +274,7 @@ local function MapOptions()
 		MFC:UpdateFog()
 
 		if value and not MFC.Overlays then -- the map data is only loaded while this is on
-			E:StaticPopup_Show("CONFIG_RL")
+			E.ShowPopup = true
 		end
 	end)
 	fog.args.overlay = ACH:Color(L["Overlay Color"], nil, 2, true, nil, ColorGetter(function() return E.db.enhanced.map.fogClear.color end, function() return P.enhanced.map.fogClear.color end, true), function(_, r, g, b, a)
