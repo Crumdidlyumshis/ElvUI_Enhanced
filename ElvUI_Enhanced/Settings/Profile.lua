@@ -136,6 +136,21 @@ P.enhanced = {
 			}
 		}
 	},
+	levelUp = {
+		stats = true,
+		talents = true,
+		screenshot = false,
+		scale = 1,
+		duration = 5,
+		font = "Expressway",
+		fontOutline = "SHADOW",
+		classColor = false,
+		color = {r = 1, g = 0.82, b = 0}
+	},
+	trackingIcons = {
+		texture = "Flags",
+		custom = ""
+	},
 	lootConfirm = {
 		confirmLoot = true,
 		confirmRolls = true,

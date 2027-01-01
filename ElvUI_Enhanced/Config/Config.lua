@@ -345,6 +345,18 @@ local function MapOptions()
 	inside.args.xOffset = ACH:Range(L["X-Offset"], nil, 3, {min = -20, max = 20, step = 1})
 	inside.args.yOffset = ACH:Range(L["Y-Offset"], nil, 4, {min = -20, max = 20, step = 1})
 
+	-- Tracking Icons
+	if not EE:IsStandalone("MinimapBlips") then -- the old addon still does it
+		local TI = GetModule("Enhanced_TrackingIcons")
+		local function trackingDisabled() return not TI.Initialized end
+		local tracking = Section(L["Tracking Icons"], 4, L["Changes the icons of players, creatures, quests, herbs and ore on the minimap, so they are easier to tell apart."], function(info) return E.db.enhanced.trackingIcons[info[#info]] end, function(info, value) E.db.enhanced.trackingIcons[info[#info]] = value TI:UpdateSettings() end)
+		page.args.trackingIcons = tracking
+		tracking.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.trackingIcons end, function(_, value) E.private.enhanced.trackingIcons = value ReloadPrivate() end)
+		tracking.args.texture = ACH:Select(L["Texture"], nil, 2, {Blizzard = "Blizzard", Flags = L["Quest Flags"], Symbols = L["Big Symbols"], Dots = L["Bright Dots"], Shapes = L["Shapes"], Glow = L["Glowing"], CUSTOM = L["Custom"]}, nil, nil, nil, nil, trackingDisabled)
+		tracking.args.custom = ACH:Input(L["Custom Texture"], L["The path of a texture from another addon, for example: Interface\\AddOns\\MyAddon\\ObjectIcons. It needs the same layout as the one of the game."], 3, nil, "full", nil, nil, trackingDisabled, function() return E.db.enhanced.trackingIcons.texture ~= "CUSTOM" end)
+		tracking.args.preview = ACH:Description("", 4, nil, function() return TI:GetTexture(), 384, 96 end, nil, nil, nil, "full", trackingDisabled)
+	end
+
 	return page
 end
 
@@ -881,6 +893,29 @@ local function BlizzardOptions()
 	movable.args.save = ACH:Toggle(L["Remember Positions"], L["Otherwise the windows are back at their place after a reload."], 2, nil, nil, nil, function() return E.db.enhanced.movableFrames.save end, function(_, value) E.db.enhanced.movableFrames.save = value end, movableDisabled)
 	movable.args.reset = ACH:Execute(L["Reset Positions"], nil, 3, function() MF:Reset() end, nil, nil, nil, nil, nil, movableDisabled)
 
+	-- Level Up
+	if not EE:IsStandalone("NewLevelFrame") then -- the old addon still does it
+		local LU = GetModule("Enhanced_LevelUp")
+		local function levelDisabled() return not LU.Initialized end
+		local level = Section(L["Level Up"], 9, L["Shows a banner with your new level and what you got when you level up. Move it with /moveui."], function(info) return E.db.enhanced.levelUp[info[#info]] end, function(info, value) E.db.enhanced.levelUp[info[#info]] = value LU:UpdateSettings() end)
+		page.args.levelUp = level
+		level.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.levelUp end, function(_, value) E.private.enhanced.levelUp = value ReloadPrivate() end)
+		level.args.test = ACH:Execute(L["Test"], nil, 2, function() LU:Test() end, nil, nil, nil, nil, nil, levelDisabled)
+		level.args.talents = ACH:Toggle(L["Talent Points"], nil, 3, nil, nil, nil, nil, nil, levelDisabled)
+		level.args.stats = ACH:Toggle(L["Stats"], L["Health, mana and the other stats you got."], 4, nil, nil, nil, nil, nil, levelDisabled)
+		level.args.screenshot = ACH:Toggle(L["Take a Screenshot"], nil, 5, nil, nil, nil, nil, nil, levelDisabled)
+		level.args.scale = ACH:Range(L["Scale"], nil, 6, {min = 0.5, max = 2, step = 0.01, isPercent = true}, nil, nil, nil, levelDisabled)
+		level.args.duration = ACH:Range(L["Duration"], nil, 7, {min = 2, max = 15, step = 1}, nil, nil, nil, levelDisabled)
+		level.args.font = ACH:SharedMediaFont(L["Font"], nil, 8, nil, nil, nil, levelDisabled)
+		level.args.fontOutline = ACH:FontFlags(L["Font Outline"], nil, 9, nil, nil, nil, levelDisabled)
+		level.args.classColor = ACH:Toggle(L["Class Color"], nil, 10, nil, nil, nil, nil, nil, levelDisabled)
+		level.args.color = ACH:Color(L["COLOR"], nil, 11, nil, nil, ColorGetter(function() return E.db.enhanced.levelUp.color end, function() return P.enhanced.levelUp.color end), function(_, r, g, b)
+			local color = E.db.enhanced.levelUp.color
+			color.r, color.g, color.b = r, g, b
+			LU:UpdateSettings()
+		end, function() return levelDisabled() or E.db.enhanced.levelUp.classColor end)
+	end
+
 	return page
 end
 
@@ -941,7 +976,9 @@ local whatsNew = {
 	{"social", "friendsList", "showHighlight"},
 	{"actionbars", "cooldownBar"},
 	{"tooltip", "mouseoverAuras"},
-	{"blizzard", "movableFrames"}
+	{"blizzard", "movableFrames"},
+	{"blizzard", "levelUp"},
+	{"maps", "trackingIcons"}
 }
 
 local function MarkNewOptions(options)

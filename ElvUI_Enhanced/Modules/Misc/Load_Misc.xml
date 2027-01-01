@@ -16,5 +16,6 @@
 	<Script file="FasterLoot.lua"/>
 	<Script file="LootConfirm.lua"/>
 	<Script file="QuestSounds.lua"/>
+	<Script file="LevelUp.lua"/>
 	<Script file="AuraReminder.lua"/>
 </Ui>
