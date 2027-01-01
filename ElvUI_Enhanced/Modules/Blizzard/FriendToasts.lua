@@ -32,7 +32,7 @@ local CLASS_ICONS = [[Interface\Glues\CharacterCreate\UI-CharacterCreate-Classes
 local TOAST_ICONS = [[Interface\FriendsFrame\UI-Toast-ToastIcons]]
 local MAX_LINE_WIDTH = BN_TOAST_MAX_LINE_WIDTH or 196
 local BREATH_TIME = 2.4
-local RAINBOW_TIME, RAINBOW_PIECE, RAINBOW_SIZE = 4, 25, 2
+local RAINBOW_TIME, RAINBOW_PIECE, RAINBOW_SIZE = 4, 6, 2
 local SWIPE_TIME, SWIPE_TAIL, SWIPE_FRONT, SWIPE_ROWS, SWIPE_ALPHA = 0.6, 90, 45, 10, 0.5
 local FLASH_IN, FLASH_OUT, FLASH_ALPHA = 0.08, 0.45, 0.7
 local SHINES, SHINE_TIME, SHINE_TAIL, SHINE_FRONT = 2, 1.2, 130, 50
@@ -249,34 +249,28 @@ local function StartShine(shine, color)
 	shine:Show()
 end
 
--- one line around the whole border with all the colors, they move clockwise
+-- like the moving border but without gaps, short pieces next to each other which pass their color on clockwise
 local function MoveRainbow(self, elapsed)
 	self.timer = self.timer + elapsed * E.db.enhanced.friendToasts.animationSpeed
 
 	local move = self.timer / RAINBOW_TIME
 	for i = 1, self.count do
 		local piece = self.pieces[i]
-		local r1, g1, b1 = GetRainbow(piece.start - move)
-		local r2, g2, b2 = GetRainbow(piece.stop - move)
-		if piece.reverse then
-			piece:SetGradientAlpha(piece.direction, r2, g2, b2, 1, r1, g1, b1, 1)
-		else
-			piece:SetGradientAlpha(piece.direction, r1, g1, b1, 1, r2, g2, b2, 1)
-		end
+		piece:SetVertexColor(GetRainbow(piece.position - move))
 	end
 end
 
--- a gradient begins left or at the bottom, clockwise is the other way on the right and bottom side
 local rainbowSides = {
 	{point = "TOPLEFT", x = 1, y = 0},
-	{point = "TOPRIGHT", x = 0, y = -1, reverse = true},
-	{point = "BOTTOMRIGHT", x = -1, y = 0, reverse = true},
+	{point = "TOPRIGHT", x = 0, y = -1},
+	{point = "BOTTOMRIGHT", x = -1, y = 0},
 	{point = "BOTTOMLEFT", x = 0, y = 1}
 }
 
 local function StartRainbow(frame, toast)
 	local width, height = toast:GetWidth(), toast:GetHeight()
 	local around, position, index = 2 * (width + height), 0, 0
+	local pixel = E:Scale(1)
 
 	for _, side in ipairs(rainbowSides) do
 		local horizontal = side.x ~= 0
@@ -294,12 +288,12 @@ local function StartRainbow(frame, toast)
 				frame.pieces[index] = piece
 			end
 
-			piece.start, piece.stop = (position + i * size) / around, (position + (i + 1) * size) / around
-			piece.direction, piece.reverse = horizontal and "HORIZONTAL" or "VERTICAL", side.reverse
+			local long = i < count - 1 and size + pixel or size -- overlaps the next one, no gaps from rounding
+			piece.position = (position + (i + 0.5) * size) / around
 			piece:ClearAllPoints()
 			piece:SetPoint(side.point, side.x * i * size, side.y * i * size)
-			piece:SetWidth(horizontal and size or RAINBOW_SIZE)
-			piece:SetHeight(horizontal and RAINBOW_SIZE or size)
+			piece:SetWidth(horizontal and long or RAINBOW_SIZE)
+			piece:SetHeight(horizontal and RAINBOW_SIZE or long)
 		end
 
 		position = position + length
