@@ -845,15 +845,7 @@ end
 
 -- options which are new since the last release, the Whats New button of ElvUI looks for the icon
 local whatsNew = {
-	{"social", "friendsList"},
-	{"social", "friendToasts"},
-	{"actionbars", "visualProcs"},
-	{"unitframes", "swingBar"},
-	{"nameplates", "scaling"},
-	{"blizzard", "luaErrors"},
-	{"blizzard", "eventLog"},
-	{"blizzard", "frameStack"},
-	{"misc", "profileConverter"}
+	{"social", "friendToasts"}
 }
 
 local function MarkNewOptions(options)
