@@ -13,4 +13,9 @@
 	<Script file="AddonsCompatibility.lua"/>
 	<Script file="MerchantBuyStack.lua"/>
 	<Script file="InterruptTracker.lua"/>
+	<Script file="FasterLoot.lua"/>
+	<Script file="LootConfirm.lua"/>
+	<Script file="QuestSounds.lua"/>
+	<Script file="LevelUp.lua"/>
+	<Script file="AuraReminder.lua"/>
 </Ui>

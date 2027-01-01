@@ -1,8 +1,8 @@
 local E, L, V, P, G = unpack(ElvUI)
-local mod = E:GetModule("Enhanced_Blizzard")
+local BL = E:GetModule("Enhanced_Blizzard")
 local S = E:GetModule("Skins")
 
-function mod:UpdateDressUpFrame()
+function BL:UpdateDressUpFrame()
 	local mult = E.db.enhanced.blizzard.dressUpFrame.multiplier
 
 	if ElvCharacterDB.Enhanced_DressUpResize then
@@ -17,7 +17,7 @@ function mod:UpdateDressUpFrame()
 	S:SetUIPanelWindowInfo(DressUpFrame, "width")
 end
 
-function mod:DressUpFrame()
+function BL:DressUpFrame()
 	if not E.db.enhanced.blizzard.dressUpFrame.enable then return end
 
 	DressUpBackgroundTopLeft:SetAlpha(0)
@@ -43,7 +43,7 @@ function mod:DressUpFrame()
 			ElvCharacterDB.Enhanced_DressUpResize = true
 		end
 
-		mod:UpdateDressUpFrame()
+		BL:UpdateDressUpFrame()
 	end)
 
 	local _, classFileName = UnitClass("player")

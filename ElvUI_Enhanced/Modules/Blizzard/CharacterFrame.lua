@@ -1,7 +1,7 @@
 local E, L, V, P, G = unpack(ElvUI)
 if E:GetModule("ElvUI_Enhanced"):IsOff("character", "enable") then return end
 
-local module = E:NewModule("Enhanced_CharacterFrame", "AceHook-3.0", "AceEvent-3.0")
+local CF = E:NewModule("Enhanced_CharacterFrame", "AceHook-3.0", "AceEvent-3.0")
 local S = E:GetModule("Skins")
 local LSM = E.Libs.LSM
 local LC = E.Libs.Compat
@@ -122,7 +122,6 @@ local PARRY_CHANCE = PARRY_CHANCE
 local PET_BONUS_TOOLTIP_INTELLECT = PET_BONUS_TOOLTIP_INTELLECT
 local PET_BONUS_TOOLTIP_RESISTANCE = PET_BONUS_TOOLTIP_RESISTANCE
 local PET_BONUS_TOOLTIP_STAMINA = PET_BONUS_TOOLTIP_STAMINA
-local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 local RED_FONT_COLOR_CODE = RED_FONT_COLOR_CODE
 local RESILIENCE_CRIT_CHANCE_TO_CONSTANT_DAMAGE_REDUCTION_MULTIPLIER = RESILIENCE_CRIT_CHANCE_TO_CONSTANT_DAMAGE_REDUCTION_MULTIPLIER
 local RESILIENCE_CRIT_CHANCE_TO_DAMAGE_REDUCTION_MULTIPLIER = RESILIENCE_CRIT_CHANCE_TO_DAMAGE_REDUCTION_MULTIPLIER
@@ -185,23 +184,23 @@ local PAPERDOLL_SIDEBARS = {
 
 local PAPERDOLL_STATINFO = {
 	["ITEM_LEVEL"] = {
-		updateFunc = function(statFrame, unit) module:ItemLevel(statFrame, unit) end
+		updateFunc = function(statFrame, unit) CF:ItemLevel(statFrame, unit) end
 	},
 
 	["STRENGTH"] = {
-		updateFunc = function(statFrame, unit) module:SetStat(statFrame, unit, 1) end
+		updateFunc = function(statFrame, unit) CF:SetStat(statFrame, unit, 1) end
 	},
 	["AGILITY"] = {
-		updateFunc = function(statFrame, unit) module:SetStat(statFrame, unit, 2) end
+		updateFunc = function(statFrame, unit) CF:SetStat(statFrame, unit, 2) end
 	},
 	["STAMINA"] = {
-		updateFunc = function(statFrame, unit) module:SetStat(statFrame, unit, 3) end
+		updateFunc = function(statFrame, unit) CF:SetStat(statFrame, unit, 3) end
 	},
 	["INTELLECT"] = {
-		updateFunc = function(statFrame, unit) module:SetStat(statFrame, unit, 4) end
+		updateFunc = function(statFrame, unit) CF:SetStat(statFrame, unit, 4) end
 	},
 	["SPIRIT"] = {
-		updateFunc = function(statFrame, unit) module:SetStat(statFrame, unit, 5) end
+		updateFunc = function(statFrame, unit) CF:SetStat(statFrame, unit, 5) end
 	},
 
 	["MELEE_DAMAGE"] = {
@@ -209,7 +208,7 @@ local PAPERDOLL_STATINFO = {
 		updateFunc2 = function(statFrame) CharacterDamageFrame_OnEnter(statFrame) end
 	},
 	["MELEE_DPS"] = {
-		updateFunc = function(statFrame, unit) module:SetMeleeDPS(statFrame, unit) end
+		updateFunc = function(statFrame, unit) CF:SetMeleeDPS(statFrame, unit) end
 	},
 	["MELEE_AP"] = {
 		updateFunc = function(statFrame, unit) PaperDollFrame_SetAttackPower(statFrame, unit) end
@@ -221,7 +220,7 @@ local PAPERDOLL_STATINFO = {
 		updateFunc = function(statFrame, unit) if unit ~= "player" then statFrame:Hide() return end PaperDollFrame_SetRating(statFrame, CR_HIT_MELEE) end
 	},
 	["CRITCHANCE"] = {
-		updateFunc = function(statFrame, unit) module:SetMeleeCritChance(statFrame, unit) end
+		updateFunc = function(statFrame, unit) CF:SetMeleeCritChance(statFrame, unit) end
 	},
 	["EXPERTISE"] = {
 		updateFunc = function(statFrame, unit) if unit ~= "player" then statFrame:Hide() return end PaperDollFrame_SetExpertise(statFrame, unit) end
@@ -272,32 +271,32 @@ local PAPERDOLL_STATINFO = {
 		updateFunc = function(statFrame, unit) if unit ~= "player" then statFrame:Hide() return end PaperDollFrame_SetDefense(statFrame, unit) end
 	},
 	["DEFENSES3"] = {
-		updateFunc = function(statFrame, unit) module:SetDodge(statFrame, unit) end
+		updateFunc = function(statFrame, unit) CF:SetDodge(statFrame, unit) end
 	},
 	["DEFENSES4"] = {
-		updateFunc = function(statFrame, unit) module:SetParry(statFrame, unit) end
+		updateFunc = function(statFrame, unit) CF:SetParry(statFrame, unit) end
 	},
 	["DEFENSES5"] = {
-		updateFunc = function(statFrame, unit) module:SetBlock(statFrame, unit) end
+		updateFunc = function(statFrame, unit) CF:SetBlock(statFrame, unit) end
 	},
 	["DEFENSES6"] = {
-		updateFunc = function(statFrame, unit) module:SetResilience(statFrame, unit) end
+		updateFunc = function(statFrame, unit) CF:SetResilience(statFrame, unit) end
 	},
 
 	["ARCANE"] = {
-		updateFunc = function(statFrame, unit) module:SetResistance(statFrame, unit, 6) end
+		updateFunc = function(statFrame, unit) CF:SetResistance(statFrame, unit, 6) end
 	},
 	["FIRE"] = {
-		updateFunc = function(statFrame, unit) module:SetResistance(statFrame, unit, 2) end
+		updateFunc = function(statFrame, unit) CF:SetResistance(statFrame, unit, 2) end
 	},
 	["FROST"] = {
-		updateFunc = function(statFrame, unit) module:SetResistance(statFrame, unit, 4) end
+		updateFunc = function(statFrame, unit) CF:SetResistance(statFrame, unit, 4) end
 	},
 	["NATURE"] = {
-		updateFunc = function(statFrame, unit) module:SetResistance(statFrame, unit, 3) end
+		updateFunc = function(statFrame, unit) CF:SetResistance(statFrame, unit, 3) end
 	},
 	["SHADOW"] = {
-		updateFunc = function(statFrame, unit) module:SetResistance(statFrame, unit, 5) end
+		updateFunc = function(statFrame, unit) CF:SetResistance(statFrame, unit, 5) end
 	}
 }
 
@@ -425,9 +424,8 @@ do
 	end
 end
 
-function module:PaperDollFrame_SetLevel()
-	local classColor = RAID_CLASS_COLORS[E.myclass]
-	local classColorString = format("FF%02x%02x%02x", classColor.r*255, classColor.g*255, classColor.b*255)
+function CF:PaperDollFrame_SetLevel()
+	local classColorString = E:ClassColor(E.myclass).colorStr
 
 	if not E.myspecName or E.myspecName == NONE then
 		CharacterLevelText:SetFormattedText(_PLAYER_LEVEL_NO_SPEC, E.mylevel, classColorString, E.myLocalizedClass)
@@ -446,7 +444,7 @@ function module:PaperDollFrame_SetLevel()
 	end
 end
 
-function module:PaperDollSidebarTab(button)
+function CF:PaperDollSidebarTab(button)
 	button:Size(33, 35)
 	button:SetTemplate("Default")
 
@@ -465,7 +463,7 @@ function module:PaperDollSidebarTab(button)
 	button.Highlight:SetInside()
 
 	button:SetScript("OnClick", function(self)
-		module:PaperDollFrame_SetSidebar(self, self:GetID())
+		CF:PaperDollFrame_SetSidebar(self, self:GetID())
 		PlaySound("igMainMenuOption")
 	end)
 
@@ -479,7 +477,7 @@ function module:PaperDollSidebarTab(button)
 	end)
 end
 
-function module:CharacterFrame_Collapse(sizeOnly)
+function CF:CharacterFrame_Collapse(sizeOnly)
 	if self.skinEnabled then
 		CharacterFrame.backdrop:Width(341)
 
@@ -507,7 +505,7 @@ function module:CharacterFrame_Collapse(sizeOnly)
 	PaperDollSidebarTabs:Hide()
 end
 
-function module:CharacterFrame_Expand(sizeOnly)
+function CF:CharacterFrame_Expand(sizeOnly)
 	if self.skinEnabled then
 		CharacterFrame.backdrop:Width(341 + CHARACTERFRAME_EXPANDED_WIDTH)
 
@@ -541,7 +539,7 @@ end
 
 local StatCategoryFrames = {}
 
-function module:SetLabelAndText(statFrame, label, text, isPercentage)
+function CF:SetLabelAndText(statFrame, label, text, isPercentage)
 	statFrame.Label:SetFormattedText(STAT_FORMAT, label)
 	if isPercentage then
 		statFrame.Value:SetFormattedText("%.2F%%", text)
@@ -550,7 +548,7 @@ function module:SetLabelAndText(statFrame, label, text, isPercentage)
 	end
 end
 
-function module:ItemLevel(statFrame, unit)
+function CF:ItemLevel(statFrame, unit)
 	if not self.Initialized then return end
 
 	local totalLevelFont = LSM:Fetch('font', E.db.general.itemLevel.totalLevelFont)
@@ -595,7 +593,7 @@ function module:ItemLevel(statFrame, unit)
 	statFrame.Label:FontTemplate(totalLevelFont, totalLevelFontSize, totalLevelFontOutline)
 end
 
-function module:SetStat(statFrame, unit, statIndex)
+function CF:SetStat(statFrame, unit, statIndex)
 	local stat, effectiveStat, posBuff, negBuff = UnitStat(unit, statIndex)
 	local statName = _G["SPELL_STAT"..statIndex.."_NAME"]
 	statFrame.Label:SetFormattedText(STAT_FORMAT, statName)
@@ -713,7 +711,7 @@ function module:SetStat(statFrame, unit, statIndex)
 	statFrame:Show()
 end
 
-function module:SetResistance(statFrame, unit, resistanceIndex)
+function CF:SetResistance(statFrame, unit, resistanceIndex)
 	local base, resistance, positive, negative = UnitResistance(unit, resistanceIndex)
 	local petBonus = ComputePetBonus("PET_BONUS_RES", resistance)
 	local resistanceNameShort = _G["SPELL_SCHOOL"..resistanceIndex.."_CAP"]
@@ -760,46 +758,46 @@ function module:SetResistance(statFrame, unit, resistanceIndex)
 	end
 end
 
-function module:SetDodge(statFrame, unit)
+function CF:SetDodge(statFrame, unit)
 	if unit ~= "player" then
 		statFrame:Hide()
 		return
 	end
 
 	local chance = GetDodgeChance()
-	module:SetLabelAndText(statFrame, STAT_DODGE, chance, 1)
+	CF:SetLabelAndText(statFrame, STAT_DODGE, chance, 1)
 	statFrame.tooltip = HIGHLIGHT_FONT_COLOR_CODE..format(PAPERDOLLFRAME_TOOLTIP_FORMAT, DODGE_CHANCE).." "..format("%.02f", chance).."%"..FONT_COLOR_CODE_CLOSE
 	statFrame.tooltip2 = format(CR_DODGE_TOOLTIP, GetCombatRating(CR_DODGE), GetCombatRatingBonus(CR_DODGE))
 	statFrame:Show()
 end
 
-function module:SetBlock(statFrame, unit)
+function CF:SetBlock(statFrame, unit)
 	if unit ~= "player" then
 		statFrame:Hide()
 		return
 	end
 
 	local chance = GetBlockChance()
-	module:SetLabelAndText(statFrame, STAT_BLOCK, chance, 1)
+	CF:SetLabelAndText(statFrame, STAT_BLOCK, chance, 1)
 	statFrame.tooltip = HIGHLIGHT_FONT_COLOR_CODE..format(PAPERDOLLFRAME_TOOLTIP_FORMAT, BLOCK_CHANCE).." "..format("%.02f", chance).."%"..FONT_COLOR_CODE_CLOSE
 	statFrame.tooltip2 = format(CR_BLOCK_TOOLTIP, GetCombatRating(CR_BLOCK), GetCombatRatingBonus(CR_BLOCK), GetShieldBlock())
 	statFrame:Show()
 end
 
-function module:SetParry(statFrame, unit)
+function CF:SetParry(statFrame, unit)
 	if unit ~= "player" then
 		statFrame:Hide()
 		return
 	end
 
 	local chance = GetParryChance()
-	module:SetLabelAndText(statFrame, STAT_PARRY, chance, 1)
+	CF:SetLabelAndText(statFrame, STAT_PARRY, chance, 1)
 	statFrame.tooltip = HIGHLIGHT_FONT_COLOR_CODE..format(PAPERDOLLFRAME_TOOLTIP_FORMAT, PARRY_CHANCE).." "..format("%.02f", chance).."%"..FONT_COLOR_CODE_CLOSE
 	statFrame.tooltip2 = format(CR_PARRY_TOOLTIP, GetCombatRating(CR_PARRY), GetCombatRatingBonus(CR_PARRY))
 	statFrame:Show()
 end
 
-function module:SetResilience(statFrame, unit)
+function CF:SetResilience(statFrame, unit)
 	if unit ~= "player" then
 		statFrame:Hide()
 		return
@@ -824,13 +822,13 @@ function module:SetResilience(statFrame, unit)
 	local maxRatingBonus = GetMaxCombatRatingBonus(lowestRating)
 	local lowestRatingBonus = GetCombatRatingBonus(lowestRating)
 
-	module:SetLabelAndText(statFrame, STAT_RESILIENCE, minResilience)
+	CF:SetLabelAndText(statFrame, STAT_RESILIENCE, minResilience)
 	statFrame.tooltip = HIGHLIGHT_FONT_COLOR_CODE..format(PAPERDOLLFRAME_TOOLTIP_FORMAT, STAT_RESILIENCE).." "..minResilience..FONT_COLOR_CODE_CLOSE
 	statFrame.tooltip2 = format(RESILIENCE_TOOLTIP, lowestRatingBonus, min(lowestRatingBonus * RESILIENCE_CRIT_CHANCE_TO_DAMAGE_REDUCTION_MULTIPLIER, maxRatingBonus), lowestRatingBonus * RESILIENCE_CRIT_CHANCE_TO_CONSTANT_DAMAGE_REDUCTION_MULTIPLIER)
 	statFrame:Show()
 end
 
-function module:SetMeleeDPS(statFrame, unit)
+function CF:SetMeleeDPS(statFrame, unit)
 	statFrame.Label:SetFormattedText(STAT_FORMAT, L["Damage Per Second"])
 	local speed, offhandSpeed = UnitAttackSpeed(unit)
 	local minDamage, maxDamage, minOffHandDamage, maxOffHandDamage, physicalBonusPos, physicalBonusNeg, percent = UnitDamage(unit)
@@ -897,7 +895,7 @@ function module:SetMeleeDPS(statFrame, unit)
 	statFrame:Show()
 end
 
-function module:SetMeleeCritChance(statFrame, unit)
+function CF:SetMeleeCritChance(statFrame, unit)
 	if unit ~= "player" then
 		statFrame:Hide()
 		return
@@ -920,7 +918,7 @@ local function PaperDollFrame_CollapseStatCategory(categoryFrame)
 			index = index + 1
 		end
 		categoryFrame:Height(18)
-		module:PaperDollFrame_UpdateStatScrollChildHeight()
+		CF:PaperDollFrame_UpdateStatScrollChildHeight()
 	end
 end
 
@@ -928,13 +926,13 @@ local function PaperDollFrame_ExpandStatCategory(categoryFrame)
 	if categoryFrame.collapsed then
 		categoryFrame.collapsed = false
 		categoryFrame.Toolbar:SetAlpha(1)
-		module:PaperDollFrame_UpdateStatCategory(categoryFrame)
-		module:PaperDollFrame_UpdateStatScrollChildHeight()
+		CF:PaperDollFrame_UpdateStatCategory(categoryFrame)
+		CF:PaperDollFrame_UpdateStatScrollChildHeight()
 	end
 end
 
 local function PaperDollFrame_QueuedUpdate(self)
-	module:PaperDollFrame_UpdateStats()
+	CF:PaperDollFrame_UpdateStats()
 	self:SetScript("OnUpdate", nil)
 end
 
@@ -943,7 +941,7 @@ local function PetPaperDollFrame_QueuedUpdate(self)
 	self:SetScript("OnUpdate", nil)
 end
 
-function module:PaperDollFrame_UpdateStatCategory(categoryFrame)
+function CF:PaperDollFrame_UpdateStatCategory(categoryFrame)
 	if not categoryFrame.Category then categoryFrame:Hide() return end
 
 	local category = categoryFrame.Category
@@ -1067,7 +1065,7 @@ function module:PaperDollFrame_UpdateStatCategory(categoryFrame)
 	categoryFrame:Height(totalHeight)
 end
 
-function module:PaperDollFrame_UpdateStats()
+function CF:PaperDollFrame_UpdateStats()
 	local index = 1
 	while CharacterStatsPane.Categories[index] do
 		self:PaperDollFrame_UpdateStatCategory(CharacterStatsPane.Categories[index])
@@ -1076,7 +1074,7 @@ function module:PaperDollFrame_UpdateStats()
 	self:PaperDollFrame_UpdateStatScrollChildHeight()
 end
 
-function module:PaperDollFrame_UpdateStatScrollChildHeight()
+function CF:PaperDollFrame_UpdateStatScrollChildHeight()
 	local index = 1
 	local totalHeight = 0
 	while CharacterStatsPane.Categories[index] do
@@ -1096,7 +1094,7 @@ local function FindCategoryById(id)
 	end
 end
 
-function module:PaperDoll_InitStatCategories(defaultOrder, orderData, collapsedData, unit)
+function CF:PaperDoll_InitStatCategories(defaultOrder, orderData, collapsedData, unit)
 	local order = defaultOrder
 
 	local orderString = orderData
@@ -1203,7 +1201,7 @@ local function PaperDoll_SaveStatCategoryOrder()
 	end
 end
 
-function module:PaperDoll_UpdateCategoryPositions()
+function CF:PaperDoll_UpdateCategoryPositions()
 	local prevFrame
 
 	for index = 1, #StatCategoryFrames do
@@ -1260,13 +1258,13 @@ local function StatCategory_OnDragUpdate(self)
 	if myIndex ~= insertIndex then
 		tremove(StatCategoryFrames, myIndex)
 		tinsert(StatCategoryFrames, insertIndex, self)
-		module:PaperDoll_UpdateCategoryPositions()
+		CF:PaperDoll_UpdateCategoryPositions()
 	end
 end
 
 local function PaperDollStatCategory_OnDragStart(self)
 	MOVING_STAT_CATEGORY = self
-	module:PaperDoll_UpdateCategoryPositions()
+	CF:PaperDoll_UpdateCategoryPositions()
 	GameTooltip:Hide()
 	self:SetScript("OnUpdate", StatCategory_OnDragUpdate)
 
@@ -1283,7 +1281,7 @@ end
 
 local function PaperDollStatCategory_OnDragStop(self)
 	MOVING_STAT_CATEGORY = nil
-	module:PaperDoll_UpdateCategoryPositions()
+	CF:PaperDoll_UpdateCategoryPositions()
 	self:SetScript("OnUpdate", nil)
 
 	for i, frame in next, StatCategoryFrames do
@@ -1298,7 +1296,7 @@ local function PaperDollStatCategory_OnDragStop(self)
 	PaperDoll_SaveStatCategoryOrder()
 end
 
-function module:PaperDollFrame_UpdateSidebarTabs()
+function CF:PaperDollFrame_UpdateSidebarTabs()
 	for i = 1, #PAPERDOLL_SIDEBARS do
 		local tab = _G["PaperDollSidebarTab"..i]
 		if _G[PAPERDOLL_SIDEBARS[i].frame]:IsShown() then
@@ -1311,7 +1309,7 @@ function module:PaperDollFrame_UpdateSidebarTabs()
 	end
 end
 
-function module:PaperDollFrame_SetSidebar(button, index)
+function CF:PaperDollFrame_SetSidebar(button, index)
 	if not _G[PAPERDOLL_SIDEBARS[index].frame]:IsShown() then
 		for i = 1, #PAPERDOLL_SIDEBARS do
 			if _G[PAPERDOLL_SIDEBARS[i].frame]:IsShown() then
@@ -1342,7 +1340,7 @@ function module:PaperDollFrame_SetSidebar(button, index)
 	end
 end
 
-function module:PaperDollTitlesPane_UpdateScrollFrame()
+function CF:PaperDollTitlesPane_UpdateScrollFrame()
 	local buttons = PaperDollTitlesPane.buttons
 	local playerTitles = PaperDollTitlesPane.titles
 	local numButtons = #buttons
@@ -1388,7 +1386,7 @@ end
 
 local function PlayerTitleSort(a, b) return a.name < b.name end
 
-function module:PaperDollTitlesPane_Update()
+function CF:PaperDollTitlesPane_Update()
 	local playerTitles = {}
 	local currentTitle = GetCurrentTitle()
 	local titleCount = 1
@@ -1427,7 +1425,7 @@ function module:PaperDollTitlesPane_Update()
 	self:PaperDollTitlesPane_UpdateScrollFrame()
 end
 
-function module:PaperDollEquipmentManagerPane_Update()
+function CF:PaperDollEquipmentManagerPane_Update()
 	local _, setID = GetEquipmentSetInfoByName(PaperDollEquipmentManagerPane.selectedSetName or "")
 	if setID then
 		PaperDollEquipmentManagerPaneSaveSet:Enable()
@@ -1503,7 +1501,7 @@ function module:PaperDollEquipmentManagerPane_Update()
 	end
 end
 
-function module:PetPaperDollCompanionPane_Update()
+function CF:PetPaperDollCompanionPane_Update()
 	local scrollFrame = PetPaperDollCompanionPane
 	local offset = HybridScrollFrame_GetOffset(scrollFrame)
 	local buttons = scrollFrame.buttons
@@ -1582,8 +1580,8 @@ function module:PetPaperDollCompanionPane_Update()
 	end
 end
 
-function module:UpdateCharacterModelFrame()
-	if not module.Initialized then return end
+function CF:UpdateCharacterModelFrame()
+	if not CF.Initialized then return end
 
 	if E.db.enhanced.character.characterBackground then
 		if not CharacterModelFrame.backdrop then
@@ -1661,8 +1659,8 @@ function module:UpdateCharacterModelFrame()
 	end
 end
 
-function module:UpdateInspectModelFrame()
-	if not module.Initialized or not InspectModelFrame or not InspectFrame.unit then return end
+function CF:UpdateInspectModelFrame()
+	if not CF.Initialized or not InspectModelFrame or not InspectFrame.unit then return end
 
 	if E.db.enhanced.character.inspectBackground then
 		if not InspectModelFrame.backdrop then
@@ -1741,8 +1739,8 @@ function module:UpdateInspectModelFrame()
 	end
 end
 
-function module:UpdatePetModelFrame()
-	if not module.Initialized then return end
+function CF:UpdatePetModelFrame()
+	if not CF.Initialized then return end
 
 	if E.db.enhanced.character.petBackground then
 		if not PetModelFrame.backdrop then
@@ -1784,8 +1782,8 @@ function module:UpdatePetModelFrame()
 	end
 end
 
-function module:UpdateCompanionModelFrame()
-	if not module.Initialized then return end
+function CF:UpdateCompanionModelFrame()
+	if not CF.Initialized then return end
 
 	if E.db.enhanced.character.companionBackground then
 		if not CompanionModelFrame.backdrop then
@@ -1875,7 +1873,7 @@ local function CreateSmoothScrollAnimation(scrollBar, hybridScroll)
 	end
 end
 
-function module:Initialize()
+function CF:Initialize()
 	if not E.private.enhanced.character.enable or not E.private.skins.blizzard.enable or not E.private.skins.blizzard.character or E:IsHDPatch() then return end
 
 	self.skinEnabled = (E.private.skins.blizzard.enable and E.private.skins.blizzard.character) and true or false
@@ -1921,11 +1919,11 @@ function module:Initialize()
 	expandButton:SetScript("OnClick", function(self)
 		if CharacterFrame.Expanded then
 			E.private.enhanced.character.collapsed = true
-			module:CharacterFrame_Collapse()
+			CF:CharacterFrame_Collapse()
 			PlaySound("igCharacterInfoClose")
 		else
 			E.private.enhanced.character.collapsed = false
-			module:CharacterFrame_Expand()
+			CF:CharacterFrame_Expand()
 			PlaySound("igCharacterInfoOpen")
 		end
 		if GameTooltip:GetOwner() == self then
@@ -1997,7 +1995,7 @@ do -- CharacterFrame
 	CreateSmoothScrollAnimation(titlePane.scrollBar, true)
 
 	titlePane:SetScript("OnShow", function(self)
-		module:PaperDollTitlesPane_Update()
+		CF:PaperDollTitlesPane_Update()
 	end)
 
 	titlePane.scrollBar.Show = function(self)
@@ -2201,7 +2199,7 @@ do -- CharacterFrame
 	equipmentManagerPane:RegisterEvent("BAG_UPDATE")
 
 	equipmentManagerPane:SetScript("OnShow", function(self)
-		module:PaperDollEquipmentManagerPane_Update()
+		CF:PaperDollEquipmentManagerPane_Update()
 		PaperDollFrameItemPopoutButton_ShowAll()
 	end)
 
@@ -2219,14 +2217,14 @@ do -- CharacterFrame
 			if completed then
 				if self:IsShown() then
 					self.selectedSetName = setName
-					module:PaperDollEquipmentManagerPane_Update()
+					CF:PaperDollEquipmentManagerPane_Update()
 				end
 			end
 		end
 
 		if self:IsShown() then
 			if event == "EQUIPMENT_SETS_CHANGED" then
-				module:PaperDollEquipmentManagerPane_Update()
+				CF:PaperDollEquipmentManagerPane_Update()
 			elseif event == "PLAYER_EQUIPMENT_CHANGED" or event == "BAG_UPDATE" then
 				self.queuedUpdate = true
 			end
@@ -2252,7 +2250,7 @@ do -- CharacterFrame
 			end
 		end
 		if self.queuedUpdate then
-			module:PaperDollEquipmentManagerPane_Update()
+			CF:PaperDollEquipmentManagerPane_Update()
 			self.queuedUpdate = false
 		end
 	end)
@@ -2284,7 +2282,7 @@ do -- CharacterFrame
 			return
 		elseif event == "KNOWN_TITLES_UPDATE" or (event == "UNIT_NAME_UPDATE" and unit == "player") then
 			if PaperDollTitlesPane:IsShown() then
-				module:PaperDollTitlesPane_Update()
+				CF:PaperDollTitlesPane_Update()
 			end
 		end
 
@@ -2292,7 +2290,7 @@ do -- CharacterFrame
 
 		if unit == "player" then
 			if event == "UNIT_LEVEL" then
-				module:PaperDollFrame_SetLevel()
+				CF:PaperDollFrame_SetLevel()
 			elseif event == "UNIT_DAMAGE" or event == "PLAYER_DAMAGE_DONE_MODS" or event == "UNIT_ATTACK_SPEED" or event == "UNIT_RANGEDDAMAGE" or event == "UNIT_ATTACK" or event == "UNIT_STATS" or event == "UNIT_RANGED_ATTACK_POWER" or event == "UNIT_RESISTANCES" then
 				self:SetScript("OnUpdate", PaperDollFrame_QueuedUpdate)
 			end
@@ -2301,18 +2299,18 @@ do -- CharacterFrame
 		if event == "COMBAT_RATING_UPDATE" then
 			self:SetScript("OnUpdate", PaperDollFrame_QueuedUpdate)
 		elseif event == "PLAYER_TALENT_UPDATE" then
-			module:PaperDollFrame_SetLevel()
+			CF:PaperDollFrame_SetLevel()
 		elseif event == "ACTIVE_TALENT_GROUP_CHANGED" then
 			if GetActiveTalentGroup() == 1 then
-				module:PaperDoll_InitStatCategories(PAPERDOLL_STATCATEGORY_DEFAULTORDER, E.private.enhanced.character.player.orderName, E.private.enhanced.character.player.collapsedName, "player")
+				CF:PaperDoll_InitStatCategories(PAPERDOLL_STATCATEGORY_DEFAULTORDER, E.private.enhanced.character.player.orderName, E.private.enhanced.character.player.collapsedName, "player")
 			else
-				module:PaperDoll_InitStatCategories(PAPERDOLL_STATCATEGORY_DEFAULTORDER, E.private.enhanced.character.player.orderName2, E.private.enhanced.character.player.collapsedName2, "player")
+				CF:PaperDoll_InitStatCategories(PAPERDOLL_STATCATEGORY_DEFAULTORDER, E.private.enhanced.character.player.orderName2, E.private.enhanced.character.player.collapsedName2, "player")
 			end
 		end
 	end)
 
 	PaperDollFrame:SetScript("OnShow", function()
-		module:PaperDollFrame_SetLevel()
+		CF:PaperDollFrame_SetLevel()
 
 		if UnitHasRelicSlot("player") then
 			CharacterAmmoSlot:Hide()
@@ -2321,19 +2319,19 @@ do -- CharacterFrame
 		end
 
 		if PaperDollFrame.currentSideBarID == 2 then
-			module:PaperDollTitlesPane_Update()
+			CF:PaperDollTitlesPane_Update()
 		end
 
 		if GetActiveTalentGroup() == 1 then
-			module:PaperDoll_InitStatCategories(PAPERDOLL_STATCATEGORY_DEFAULTORDER, E.private.enhanced.character.player.orderName, E.private.enhanced.character.player.collapsedName, "player")
+			CF:PaperDoll_InitStatCategories(PAPERDOLL_STATCATEGORY_DEFAULTORDER, E.private.enhanced.character.player.orderName, E.private.enhanced.character.player.collapsedName, "player")
 		else
-			module:PaperDoll_InitStatCategories(PAPERDOLL_STATCATEGORY_DEFAULTORDER, E.private.enhanced.character.player.orderName2, E.private.enhanced.character.player.collapsedName2, "player")
+			CF:PaperDoll_InitStatCategories(PAPERDOLL_STATCATEGORY_DEFAULTORDER, E.private.enhanced.character.player.orderName2, E.private.enhanced.character.player.collapsedName2, "player")
 		end
 
 		if E.private.enhanced.character.collapsed then
-			module:CharacterFrame_Collapse()
+			CF:CharacterFrame_Collapse()
 		else
-			module:CharacterFrame_Expand()
+			CF:CharacterFrame_Expand()
 		end
 
 		CharacterFrameExpandButton:Show()
@@ -2342,7 +2340,7 @@ do -- CharacterFrame
 	end)
 
 	PaperDollFrame:SetScript("OnHide", function(self)
-		module:CharacterFrame_Collapse()
+		CF:CharacterFrame_Collapse()
 		CharacterFrameExpandButton:Hide()
 		if MOVING_STAT_CATEGORY then
 			PaperDollStatCategory_OnDragStop(MOVING_STAT_CATEGORY)
@@ -2391,7 +2389,7 @@ do -- PetFrame
 			end
 
 			if PetPaperDollFrameCompanionFrame:IsVisible() then
-				module:PetPaperDollCompanionPane_Update()
+				CF:PetPaperDollCompanionPane_Update()
 			end
 		elseif event == "COMPANION_LEARNED" then
 			if not CharacterFrame:IsVisible() then
@@ -2403,19 +2401,19 @@ do -- PetFrame
 
 			if self:IsVisible() then
 				PetPaperDollFrame_UpdateTabs()
-				module:PetPaperDollCompanionPane_Update()
+				CF:PetPaperDollCompanionPane_Update()
 			end
 		elseif event == "COMPANION_UNLEARNED" then
 			if self:IsVisible() then
 				PetPaperDollFrame_UpdateTabs()
-				module:PetPaperDollCompanionPane_Update()
+				CF:PetPaperDollCompanionPane_Update()
 			end
 		elseif event == "SPELL_UPDATE_COOLDOWN" then
 			if PetPaperDollFrameCompanionFrame:IsVisible() then
 				PetPaperDollFrame_UpdateCompanionCooldowns()
 			end
 		elseif ((event == "UNIT_ENTERED_VEHICLE" or event == "UNIT_EXITED_VEHICLE") and unit == "player") then
-			module:PetPaperDollCompanionPane_Update()
+			CF:PetPaperDollCompanionPane_Update()
 		elseif event == "PET_SPELL_POWER_UPDATE" then
 			if self:IsVisible() then
 				self:SetScript("OnUpdate", PetPaperDollFrame_QueuedUpdate)
@@ -2429,24 +2427,24 @@ do -- PetFrame
 
 	PetPaperDollFramePetFrame:HookScript("OnShow", function()
 		if E.private.enhanced.character.collapsed then
-			module:CharacterFrame_Collapse()
+			CF:CharacterFrame_Collapse()
 		else
-			module:CharacterFrame_Expand()
+			CF:CharacterFrame_Expand()
 		end
 
 		CharacterFrameExpandButton:Show()
 		CharacterFrameExpandButton.collapseTooltip = L["Hide Pet Information"]
 		CharacterFrameExpandButton.expandTooltip = L["Show Pet Information"]
 
-		module:PaperDoll_InitStatCategories(PETPAPERDOLL_STATCATEGORY_DEFAULTORDER, E.private.enhanced.character.pet.orderName, E.private.enhanced.character.pet.collapsedName, "pet")
+		CF:PaperDoll_InitStatCategories(PETPAPERDOLL_STATCATEGORY_DEFAULTORDER, E.private.enhanced.character.pet.orderName, E.private.enhanced.character.pet.collapsedName, "pet")
 
-		module:PaperDollFrame_UpdateStats()
+		CF:PaperDollFrame_UpdateStats()
 	end)
 
 	PetPaperDollFramePetFrame:HookScript("OnHide", function()
 		if PaperDollFrame:IsShown() then return end
 
-		module:CharacterFrame_Collapse()
+		CF:CharacterFrame_Collapse()
 		CharacterFrameExpandButton:Hide()
 	end)
 end
@@ -2512,14 +2510,14 @@ do -- CompanionFrame
 
 	PetPaperDollFrameCompanionFrame:HookScript("OnShow", function(self)
 		if not CharacterFrame.Expanded then
-			module:CharacterFrame_Expand(true)
+			CF:CharacterFrame_Expand(true)
 		end
-		module:PetPaperDollCompanionPane_Update()
+		CF:PetPaperDollCompanionPane_Update()
 	end)
 
 	PetPaperDollFrameCompanionFrame:HookScript("OnHide", function(self)
 		if PaperDollFrame:IsShown() or PetPaperDollFramePetFrame:IsShown() then return end
-		module:CharacterFrame_Collapse(true)
+		CF:CharacterFrame_Collapse(true)
 	end)
 end
 
@@ -2530,7 +2528,7 @@ end
 		or (id == 3 and GetNumCompanions("MOUNT") > 0)
 		then
 			PetPaperDollCompanionPane:Show()
-			module:PetPaperDollCompanionPane_Update()
+			CF:PetPaperDollCompanionPane_Update()
 		end
 	end)
 
@@ -2542,14 +2540,14 @@ end
 
 	self:RegisterEvent("ADDON_LOADED", function(event, addon)
 		if addon == "Blizzard_InspectUI" then
-			module:UnregisterEvent(event)
-			module:SecureHook("InspectFrame_UpdateTalentTab", "UpdateInspectModelFrame")
+			CF:UnregisterEvent(event)
+			CF:SecureHook("InspectFrame_UpdateTalentTab", "UpdateInspectModelFrame")
 		end
 	end)
 end
 
 local function InitializeCallback()
-	module:Initialize()
+	CF:Initialize()
 end
 
-E:RegisterModule(module:GetName(), InitializeCallback)
+E:RegisterModule(CF:GetName(), InitializeCallback)

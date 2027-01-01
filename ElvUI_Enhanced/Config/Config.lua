@@ -106,11 +106,11 @@ local function RainbowText(text, plain)
 end
 
 local function ReloadPrivate()
-	E:StaticPopup_Show(E.global.enhanced.accountWide and "GLOBAL_RL" or "PRIVATE_RL")
+	E.ShowPopup = true
 end
 
 local function ReloadGlobal()
-	E:StaticPopup_Show("GLOBAL_RL")
+	E.ShowPopup = true
 end
 
 local function ItemOptions()
@@ -130,9 +130,20 @@ local function ItemOptions()
 		if value and not TAM.initialized then
 			TAM:Initialize()
 		elseif not value then
-			E:StaticPopup_Show("CONFIG_RL")
+			E.ShowPopup = true
 		end
 	end)
+
+	-- Loot
+	local function lootDisabled() return not E.private.enhanced.lootConfirm end
+	local loot = Section(L["Loot"], 3, L["Picks up loot faster and answers the questions about loot for you."], function(info) return E.db.enhanced.lootConfirm[info[#info]] end, function(info, value) E.db.enhanced.lootConfirm[info[#info]] = value end)
+	page.args.loot = loot
+	loot.args.fasterLoot = ACH:Toggle(L["Faster Loot"], L["Takes all items at once when auto loot is used."], 1, nil, nil, "full", function() return E.private.enhanced.fasterLoot end, function(_, value) E.private.enhanced.fasterLoot = value ReloadPrivate() end)
+	loot.args.lootConfirm = ACH:Toggle(L["Loot Confirmation"], L["Turns on the options below."], 2, nil, nil, "full", function() return E.private.enhanced.lootConfirm end, function(_, value) E.private.enhanced.lootConfirm = value ReloadPrivate() end)
+	loot.args.confirmLoot = ACH:Toggle(L["Confirm Loot"], L["Takes items which bind when picked up without asking."], 3, nil, nil, nil, nil, nil, lootDisabled)
+	loot.args.confirmRolls = ACH:Toggle(L["Confirm Rolls"], L["Rolls for items which bind when picked up without asking."], 4, nil, nil, nil, nil, nil, lootDisabled)
+	loot.args.autoGreed = ACH:Toggle(L["Auto Greed"], L["Automatically rolls greed on green items."], 5, nil, nil, nil, nil, nil, lootDisabled)
+	loot.args.autoDisenchant = ACH:Toggle(L["Auto Disenchant"], L["Automatically rolls disenchant on green items, greed is only used when nobody can disenchant."], 6, nil, nil, nil, nil, nil, lootDisabled)
 
 	local function disabled() return not E.db.enhanced.equipment.enable end
 	local function SetPosition(which)
@@ -231,6 +242,21 @@ local function CombatOptions()
 	page.args.deathRecap = death
 	death.args.deathRecap = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.deathRecap end, function(_, value) E.private.enhanced.deathRecap = value ReloadPrivate() end)
 
+	-- Aura Reminder
+	local AR = GetModule("Enhanced_AuraReminder")
+	local function reminderDisabled() return not AR.Initialized end
+	local reminder = Section(L["Aura Reminder"], 5, L["Shows an icon when a buff of your class or the enchant of your weapon is missing. Move it with /moveui."], function(info) return E.db.enhanced.auraReminder[info[#info]] end, function(info, value) E.db.enhanced.auraReminder[info[#info]] = value AR:UpdateSettings() end)
+	page.args.auraReminder = reminder
+	reminder.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.auraReminder end, function(_, value) E.private.enhanced.auraReminder = value ReloadPrivate() end)
+	reminder.args.when = ACH:Select(L["Show"], nil, 2, {ALWAYS = L["Always"], COMBAT = L["In Combat"], INSTANCE = L["In Instances"]}, nil, nil, nil, nil, reminderDisabled)
+	reminder.args.hideResting = ACH:Toggle(L["Hide While Resting"], nil, 3, nil, nil, nil, nil, nil, reminderDisabled)
+	reminder.args.classBuffs = ACH:Toggle(L["Class Buffs"], L["Armors, aspects, seals, shouts and other buffs every player of your class should have."], 4, nil, nil, nil, nil, nil, reminderDisabled)
+	reminder.args.weapons = ACH:Toggle(L["Weapon Enchants"], L["Poisons of rogues and weapon enchants of shamans."], 5, nil, nil, nil, nil, nil, reminderDisabled)
+	reminder.args.size = ACH:Range(L["Icon Size"], nil, 6, {min = 16, max = 80, step = 1}, nil, nil, nil, reminderDisabled)
+	reminder.args.spacing = ACH:Range(L["Spacing"], nil, 7, {min = 0, max = 20, step = 1}, nil, nil, nil, reminderDisabled)
+	reminder.args.sound = ACH:SharedMediaSound(L["Sound"], nil, 8, nil, nil, nil, reminderDisabled)
+	reminder.args.custom = ACH:Input(L["More Buffs"], L["Names of other buffs you want to be reminded of, separated by commas."], 9, nil, "full", nil, nil, reminderDisabled)
+
 	return page
 end
 
@@ -248,7 +274,7 @@ local function MapOptions()
 		MFC:UpdateFog()
 
 		if value and not MFC.Overlays then -- the map data is only loaded while this is on
-			E:StaticPopup_Show("CONFIG_RL")
+			E.ShowPopup = true
 		end
 	end)
 	fog.args.overlay = ACH:Color(L["Overlay Color"], nil, 2, true, nil, ColorGetter(function() return E.db.enhanced.map.fogClear.color end, function() return P.enhanced.map.fogClear.color end, true), function(_, r, g, b, a)
@@ -309,12 +335,27 @@ local function MapOptions()
 	layout.args.mouseover = ACH:Toggle(L["Mouse Over"], L["The frame is not shown unless you mouse over the frame."], 7, nil, nil, nil, nil, function(_, value) E.db.enhanced.minimap.buttonGrabber.mouseover = value MBG:ToggleMouseover() end)
 	layout.args.alpha = ACH:Range(L["Alpha"], nil, 8, {min = 0, max = 1, step = 0.01, isPercent = true}, nil, nil, function(_, value) E.db.enhanced.minimap.buttonGrabber.alpha = value MBG:UpdateAlpha() end)
 
+	layout.args.strata = ACH:Select(L["Frame Strata"], nil, 9, {BACKGROUND = "BACKGROUND", LOW = "LOW", MEDIUM = "MEDIUM", HIGH = "HIGH"}, nil, nil, nil, function(_, value) E.db.enhanced.minimap.buttonGrabber.strata = value MBG:UpdateVisibility() end)
+	layout.args.visibility = ACH:Input(L["Visibility State"], L["Works like a macro, for example: [combat] hide; show"], 10, nil, "full", nil, function(_, value) E.db.enhanced.minimap.buttonGrabber.visibility = value MBG:UpdateVisibility() end)
+
 	local inside = InlineGroup(L["Inside Minimap"], 3, function(info) return E.db.enhanced.minimap.buttonGrabber.insideMinimap[info[#info]] end, function(info, value) E.db.enhanced.minimap.buttonGrabber.insideMinimap[info[#info]] = value MBG:UpdatePosition() end, function() return grabberDisabled() or not E.db.enhanced.minimap.buttonGrabber.insideMinimap.enable end)
 	buttons.args.insideMinimapGroup = inside
 	inside.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, nil, nil, nil, grabberDisabled)
 	inside.args.position = ACH:Select(L["Position"], nil, 2, ALL_POINTS)
 	inside.args.xOffset = ACH:Range(L["X-Offset"], nil, 3, {min = -20, max = 20, step = 1})
 	inside.args.yOffset = ACH:Range(L["Y-Offset"], nil, 4, {min = -20, max = 20, step = 1})
+
+	-- Tracking Icons
+	if not EE:IsStandalone("MinimapBlips") then -- the old addon still does it
+		local TI = GetModule("Enhanced_TrackingIcons")
+		local function trackingDisabled() return not TI.Initialized end
+		local tracking = Section(L["Tracking Icons"], 4, L["Changes the icons of players, creatures, quests, herbs and ore on the minimap, so they are easier to tell apart."], function(info) return E.db.enhanced.trackingIcons[info[#info]] end, function(info, value) E.db.enhanced.trackingIcons[info[#info]] = value TI:UpdateSettings() end)
+		page.args.trackingIcons = tracking
+		tracking.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.trackingIcons end, function(_, value) E.private.enhanced.trackingIcons = value ReloadPrivate() end)
+		tracking.args.texture = ACH:Select(L["Texture"], nil, 2, {Blizzard = "Blizzard", Flags = L["Quest Flags"], Symbols = L["Big Symbols"], Dots = L["Bright Dots"], Shapes = L["Shapes"], Glow = L["Glowing"], CUSTOM = L["Custom"]}, nil, nil, nil, nil, trackingDisabled)
+		tracking.args.custom = ACH:Input(L["Custom Texture"], L["The path of a texture from another addon, for example: Interface\\AddOns\\MyAddon\\ObjectIcons. It needs the same layout as the one of the game."], 3, nil, "full", nil, nil, trackingDisabled, function() return E.db.enhanced.trackingIcons.texture ~= "CUSTOM" end)
+		tracking.args.preview = ACH:Description("", 4, nil, function() return TI:GetTexture(), 384, 96 end, nil, nil, nil, "full", trackingDisabled)
+	end
 
 	return page
 end
@@ -328,6 +369,16 @@ local function QuestOptions()
 	page.args.general = general
 	general.args.showQuestLevel = ACH:Toggle(L["Show Quest Level"], L["Display quest levels at Quest Log."], 1, nil, nil, nil, function() return E.db.enhanced.general.showQuestLevel end, function(_, value) E.db.enhanced.general.showQuestLevel = value M:QuestLevelToggle() end)
 	general.args.selectQuestReward = ACH:Toggle(L["Select Quest Reward"], L["Automatically select the quest reward with the highest vendor sell value."], 2, nil, nil, nil, function() return E.private.enhanced.selectQuestReward end, function(_, value) E.private.enhanced.selectQuestReward = value M:ToggleQuestReward() end)
+
+	-- Quest Sounds
+	local QS = GetModule("Enhanced_QuestSounds")
+	local function soundsDisabled() return not QS.Initialized end
+	local sounds = Section(L["Quest Sounds"], 3, L["Plays a sound when you make progress in a quest."], function(info) return E.db.enhanced.questSounds[info[#info]] end, function(info, value) E.db.enhanced.questSounds[info[#info]] = value end)
+	page.args.questSounds = sounds
+	sounds.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.questSounds end, function(_, value) E.private.enhanced.questSounds = value ReloadPrivate() end)
+	sounds.args.complete = ACH:SharedMediaSound(L["Quest Complete"], nil, 2, nil, nil, nil, soundsDisabled)
+	sounds.args.objective = ACH:SharedMediaSound(L["Objective Complete"], nil, 3, nil, nil, nil, soundsDisabled)
+	sounds.args.progress = ACH:SharedMediaSound(L["Progress"], nil, 4, nil, nil, nil, soundsDisabled)
 
 	local states = {NONE = L["None"], COLLAPSED = L["Collapsed"], HIDDEN = L["Hidden"]}
 	local tracker = Section(L["Quest Tracker"], 2, L["WATCHFRAME_DESC"], function(info) return E.db.enhanced.watchframe[info[#info]] end)
@@ -408,6 +459,8 @@ local function FriendsListOptions(page)
 	page.args.friendsList = general
 	general.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.friendsList end, function(_, value) E.private.enhanced.friendsList = value ReloadPrivate() end)
 	general.args.showBackground = ACH:Toggle(L["Show Background"], nil, 2, nil, nil, nil, nil, nil, disabled)
+	general.args.statusBackground = ACH:Toggle(L["Status Background"], L["Colors the background by online, away and busy."], 2.1, nil, nil, nil, nil, nil, function() return disabled() or not E.db.enhanceFriendsList.showBackground end)
+	general.args.showHighlight = ACH:Toggle(L["Show Highlight"], nil, 2.2, nil, nil, nil, nil, nil, disabled)
 	general.args.showStatusIcon = ACH:Toggle(L["Show Status Icon"], nil, 3, nil, nil, nil, nil, nil, disabled)
 	general.args.statusIcons = ACH:Select(L["Status Icons Textures"], nil, 4, {Default = L["Default"], Square = "Square", D3 = "Diablo 3"}, nil, nil, nil, nil, function() return disabled() or not E.db.enhanceFriendsList.showStatusIcon end)
 
@@ -416,7 +469,7 @@ local function FriendsListOptions(page)
 		general.args[key.."FontGroup"] = font
 		font.args[key.."Font"] = ACH:SharedMediaFont(L["Font"], nil, 1)
 		font.args[key.."FontSize"] = ACH:Range(L["Font Size"], nil, 2, {min = 6, max = 22, step = 1})
-		font.args[key.."FontOutline"] = ACH:Select(L["Font Outline"], L["Set the font outline."], 3, {NONE = NONE, OUTLINE = "OUTLINE", MONOCHROMEOUTLINE = "MONOCHROMEOUTLINE", THICKOUTLINE = "THICKOUTLINE"})
+		font.args[key.."FontOutline"] = ACH:FontFlags(L["Font Outline"], L["Set the font outline."], 3)
 	end
 
 	local function StateOptions(which, order, name, desc)
@@ -535,6 +588,24 @@ local function ActionbarOptions()
 	animation.args.rotation = ACH:Range(L["Rotation"], nil, 4, {min = 0, max = 360, step = 1}, nil, nil, nil, disabled)
 
 	VisualProcsOptions(page)
+
+	-- Cooldown Bar
+	local CB = GetModule("Enhanced_CooldownBar")
+	local function barDisabled() return not CB.Initialized end
+	local bar = Section(L["Cooldown Bar"], 5, L["Shows everything that is on cooldown in one bar, the next one that is ready comes first. Move it with /moveui."], function(info) return E.db.enhanced.cooldownBar[info[#info]] end, function(info, value) E.db.enhanced.cooldownBar[info[#info]] = value CB:UpdateSettings() end)
+	page.args.cooldownBar = bar
+	bar.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.cooldownBar end, function(_, value) E.private.enhanced.cooldownBar = value ReloadPrivate() end)
+	bar.args.spells = ACH:Toggle(L["Spells"], nil, 2, nil, nil, nil, nil, nil, barDisabled)
+	bar.args.pet = ACH:Toggle(L["Pet"], nil, 3, nil, nil, nil, nil, nil, barDisabled)
+	bar.args.items = ACH:Toggle(L["Items"], nil, 4, nil, nil, nil, nil, nil, barDisabled)
+	bar.args.minDuration = ACH:Range(L["Shortest Cooldown"], L["Shorter cooldowns are not shown, in seconds."], 5, {min = 2, max = 60, step = 1}, nil, nil, nil, barDisabled)
+	bar.args.maxDuration = ACH:Range(L["Longest Cooldown"], L["Longer cooldowns are not shown, in seconds."], 6, {min = 10, max = 3600, step = 10}, nil, nil, nil, barDisabled)
+	bar.args.size = ACH:Range(L["Icon Size"], nil, 7, {min = 16, max = 60, step = 1}, nil, nil, nil, barDisabled)
+	bar.args.spacing = ACH:Range(L["Spacing"], nil, 8, {min = 0, max = 20, step = 1}, nil, nil, nil, barDisabled)
+	bar.args.maxIcons = ACH:Range(L["Max Icons"], nil, 9, {min = 1, max = 30, step = 1}, nil, nil, nil, barDisabled)
+	bar.args.growth = ACH:Select(L["Grow direction"], nil, 10, {RIGHT = L["Right"], LEFT = L["Left"], UP = L["Up"], DOWN = L["Down"]}, nil, nil, nil, nil, barDisabled)
+	bar.args.tooltips = ACH:Toggle(L["Tooltips and Clicks"], L["Left-click tells your group, right-click hides it from the bar."], 11, nil, nil, nil, nil, nil, barDisabled)
+	bar.args.reset = ACH:Execute(L["Show Hidden Again"], nil, 12, function() CB:ResetIgnored() end, nil, nil, nil, nil, nil, barDisabled)
 
 	return page
 end
@@ -661,6 +732,32 @@ local function UnitFrameOptions()
 	classIcon.args.xOffset = ACH:Range(L["X-Offset"], nil, 3, {min = -100, max = 100, step = 1})
 	classIcon.args.yOffset = ACH:Range(L["Y-Offset"], nil, 4, {min = -80, max = 40, step = 1})
 
+	-- Dragon Overlay
+	local DO = GetModule("Enhanced_DragonOverlay")
+	local function dragonDisabled() return not DO.Initialized end
+	local dragon = Section(L["Dragon Overlay"], 5, L["Puts a dragon around the unit frames of elite, rare and boss enemies. It fits itself to the height of the frame."], function(info) return E.db.enhanced.dragonOverlay[info[#info]] end, function(info, value) E.db.enhanced.dragonOverlay[info[#info]] = value DO:UpdateSettings() end)
+	page.args.dragonOverlay = dragon
+	dragon.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.dragonOverlay end, function(_, value) E.private.enhanced.dragonOverlay = value ReloadPrivate() end)
+	dragon.args.design = ACH:Select(L["Design"], L["Only Classic and Modern have a dragon without wings."], 2, {Classic = L["Classic"], Modern = L["Modern"], Blurry = L["Blurry"], Round = L["Round"], Tiny = L["Tiny"], Wing = L["Wing"]}, nil, nil, nil, nil, dragonDisabled)
+	dragon.args.side = ACH:Select(L["Side"], L["The dragon of your own frame is on the other side."], 3, {LEFT = L["Left"], RIGHT = L["Right"]}, nil, nil, nil, nil, dragonDisabled)
+	dragon.args.layer = ACH:Select(L["Layer"], nil, 4, {ABOVE = L["Above Text"], BELOW = L["Below Text"], BEHIND = L["Behind Frame"]}, nil, nil, nil, nil, dragonDisabled)
+	dragon.args.scale = ACH:Range(L["Scale"], nil, 5, {min = 0.5, max = 2, step = 0.01, isPercent = true}, nil, nil, nil, dragonDisabled)
+	dragon.args.xOffset = ACH:Range(L["X-Offset"], nil, 6, {min = -100, max = 100, step = 1}, nil, nil, nil, dragonDisabled)
+	dragon.args.yOffset = ACH:Range(L["Y-Offset"], nil, 7, {min = -100, max = 100, step = 1}, nil, nil, nil, dragonDisabled)
+	dragon.args.units = ACH:MultiSelect(L["Unit Frames"], nil, 8, {target = L["Target"], focus = L["Focus"], boss = L["Boss"], player = L["Player"]}, nil, nil, function(_, key) return E.db.enhanced.dragonOverlay.units[key] end, function(_, key, value) E.db.enhanced.dragonOverlay.units[key] = value DO:UpdateSettings() end, dragonDisabled)
+
+	for index, data in ipairs({{"elite", L["Elite"]}, {"rareelite", L["Rare Elite"]}, {"rare", L["Rare"]}, {"worldboss", L["Boss"]}, {"player", L["Player"]}}) do
+		local key, name = unpack(data)
+		local group = InlineGroup(name, 10 + index, nil, nil, dragonDisabled)
+		dragon.args[key] = group
+		group.args.style = ACH:Select(L["Style"], nil, 1, {NONE = L["None"], DRAGON = L["Dragon"], WINGED = L["Winged Dragon"]}, nil, nil, function() return E.db.enhanced.dragonOverlay[key].style end, function(_, value) E.db.enhanced.dragonOverlay[key].style = value DO:UpdateSettings() end)
+		group.args.color = ACH:Color(L["COLOR"], nil, 2, nil, nil, ColorGetter(function() return E.db.enhanced.dragonOverlay[key].color end, function() return P.enhanced.dragonOverlay[key].color end), function(_, r, g, b)
+			local color = E.db.enhanced.dragonOverlay[key].color
+			color.r, color.g, color.b = r, g, b
+			DO:UpdateSettings()
+		end)
+	end
+
 	SwingBarOptions(page)
 
 	return page
@@ -711,6 +808,20 @@ local function TooltipOptions()
 	icon.args.tooltipIconSpells = ACH:Toggle(SPELLS, L["Show/Hides an Icon for Spells on the Tooltip."], 2, nil, nil, nil, nil, function(_, value) E.db.enhanced.tooltip.tooltipIcon.tooltipIconSpells = value TI:ToggleSpellsState() end, iconDisabled)
 	icon.args.tooltipIconItems = ACH:Toggle(ITEMS, L["Show/Hides an Icon for Items on the Tooltip."], 3, nil, nil, nil, nil, function(_, value) E.db.enhanced.tooltip.tooltipIcon.tooltipIconItems = value TI:ToggleItemsState() end, iconDisabled)
 	icon.args.tooltipIconAchievements = ACH:Toggle(ACHIEVEMENTS, L["Show/Hides an Icon for Achievements on the Tooltip."], 4, nil, nil, nil, nil, function(_, value) E.db.enhanced.tooltip.tooltipIcon.tooltipIconAchievements = value TI:ToggleAchievementsState() end, iconDisabled)
+
+	-- Mouseover Auras
+	local MA = GetModule("Enhanced_MouseoverAuras")
+	local function aurasDisabled() return not MA.Initialized end
+	local auras = Section(L["Mouseover Auras"], 3, L["Shows your own buffs and debuffs of the unit below your mouse next to the cursor."], function(info) return E.db.enhanced.mouseoverAuras[info[#info]] end, function(info, value) E.db.enhanced.mouseoverAuras[info[#info]] = value end)
+	page.args.mouseoverAuras = auras
+	auras.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.mouseoverAuras end, function(_, value) E.private.enhanced.mouseoverAuras = value ReloadPrivate() end)
+	auras.args.buffs = ACH:Toggle(L["Buffs"], nil, 2, nil, nil, nil, nil, nil, aurasDisabled)
+	auras.args.debuffs = ACH:Toggle(L["Debuffs"], nil, 3, nil, nil, nil, nil, nil, aurasDisabled)
+	auras.args.size = ACH:Range(L["Icon Size"], nil, 4, {min = 12, max = 60, step = 1}, nil, nil, nil, aurasDisabled)
+	auras.args.spacing = ACH:Range(L["Spacing"], nil, 5, {min = 0, max = 20, step = 1}, nil, nil, nil, aurasDisabled)
+	auras.args.maxIcons = ACH:Range(L["Max Icons"], nil, 6, {min = 1, max = 20, step = 1}, nil, nil, nil, aurasDisabled)
+	auras.args.xOffset = ACH:Range(L["X-Offset"], nil, 7, {min = -100, max = 100, step = 1}, nil, nil, nil, aurasDisabled)
+	auras.args.yOffset = ACH:Range(L["Y-Offset"], nil, 8, {min = -100, max = 100, step = 1}, nil, nil, nil, aurasDisabled)
 
 	-- Progress Info
 	local function progressDisabled() return not E.db.enhanced.tooltip.progressInfo.enable end
@@ -799,6 +910,38 @@ local function BlizzardOptions()
 	frameStack.args.frameStack = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.global.enhanced.frameStack end, function(_, value) E.global.enhanced.frameStack = value ReloadGlobal() end)
 	frameStack.args.open = ACH:Execute(L["Open"], nil, 2, function() FrameStackTooltip_Toggle() end, nil, nil, nil, nil, nil, function() return not B.FrameStack end)
 
+	-- Movable Frames
+	local MF = GetModule("Enhanced_MovableFrames")
+	local function movableDisabled() return not MF.Initialized end
+	local movable = Section(L["Movable Windows"], 8, L["Lets you drag the windows of the game with the left mouse button. The world map is moved by ElvUI."])
+	page.args.movableFrames = movable
+	movable.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.movableFrames end, function(_, value) E.private.enhanced.movableFrames = value ReloadPrivate() end)
+	movable.args.save = ACH:Toggle(L["Remember Positions"], L["Otherwise the windows are back at their place after a reload."], 2, nil, nil, nil, function() return E.db.enhanced.movableFrames.save end, function(_, value) E.db.enhanced.movableFrames.save = value end, movableDisabled)
+	movable.args.reset = ACH:Execute(L["Reset Positions"], nil, 3, function() MF:Reset() end, nil, nil, nil, nil, nil, movableDisabled)
+
+	-- Level Up
+	if not EE:IsStandalone("NewLevelFrame") then -- the old addon still does it
+		local LU = GetModule("Enhanced_LevelUp")
+		local function levelDisabled() return not LU.Initialized end
+		local level = Section(L["Level Up"], 9, L["Shows a banner with your new level and what you got when you level up. Move it with /moveui."], function(info) return E.db.enhanced.levelUp[info[#info]] end, function(info, value) E.db.enhanced.levelUp[info[#info]] = value LU:UpdateSettings() end)
+		page.args.levelUp = level
+		level.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.levelUp end, function(_, value) E.private.enhanced.levelUp = value ReloadPrivate() end)
+		level.args.test = ACH:Execute(L["Test"], nil, 2, function() LU:Test() end, nil, nil, nil, nil, nil, levelDisabled)
+		level.args.talents = ACH:Toggle(L["Talent Points"], nil, 3, nil, nil, nil, nil, nil, levelDisabled)
+		level.args.stats = ACH:Toggle(L["Stats"], L["Health, mana and the other stats you got."], 4, nil, nil, nil, nil, nil, levelDisabled)
+		level.args.screenshot = ACH:Toggle(L["Take a Screenshot"], nil, 5, nil, nil, nil, nil, nil, levelDisabled)
+		level.args.scale = ACH:Range(L["Scale"], nil, 6, {min = 0.5, max = 2, step = 0.01, isPercent = true}, nil, nil, nil, levelDisabled)
+		level.args.duration = ACH:Range(L["Duration"], nil, 7, {min = 2, max = 15, step = 1}, nil, nil, nil, levelDisabled)
+		level.args.font = ACH:SharedMediaFont(L["Font"], nil, 8, nil, nil, nil, levelDisabled)
+		level.args.fontOutline = ACH:FontFlags(L["Font Outline"], nil, 9, nil, nil, nil, levelDisabled)
+		level.args.classColor = ACH:Toggle(L["Class Color"], nil, 10, nil, nil, nil, nil, nil, levelDisabled)
+		level.args.color = ACH:Color(L["COLOR"], nil, 11, nil, nil, ColorGetter(function() return E.db.enhanced.levelUp.color end, function() return P.enhanced.levelUp.color end), function(_, r, g, b)
+			local color = E.db.enhanced.levelUp.color
+			color.r, color.g, color.b = r, g, b
+			LU:UpdateSettings()
+		end, function() return levelDisabled() or E.db.enhanced.levelUp.classColor end)
+	end
+
 	return page
 end
 
@@ -850,8 +993,19 @@ end
 
 -- options which are new since the last release, the Whats New button of ElvUI looks for the icon
 local whatsNew = {
-	{"accountWide"},
-	{"combat", "timerTracker"}
+	{"items", "loot"},
+	{"combat", "auraReminder"},
+	{"maps", "minimapButtons", "layout", "strata"},
+	{"maps", "minimapButtons", "layout", "visibility"},
+	{"quests", "questSounds"},
+	{"social", "friendsList", "statusBackground"},
+	{"social", "friendsList", "showHighlight"},
+	{"actionbars", "cooldownBar"},
+	{"tooltip", "mouseoverAuras"},
+	{"blizzard", "movableFrames"},
+	{"blizzard", "levelUp"},
+	{"maps", "trackingIcons"},
+	{"unitframes", "dragonOverlay"}
 }
 
 local function MarkNewOptions(options)
