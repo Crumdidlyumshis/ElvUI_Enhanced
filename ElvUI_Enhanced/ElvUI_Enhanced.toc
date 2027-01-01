@@ -1,6 +1,6 @@
 ## Interface: 30300
 ## Author: Bunny, Apollyon, Loaal, Pinya, brotalnia, AcidWeb, Crum
-## Version: 1.08
+## Version: 1.09
 ## Title: |cff1784d1E|cff3399d1l|cff4daed1v|cff66c3d1U|cff80d8d1I|r |cffffffffEnhanced|r
 ## Notes: Plugin-Enhancements for |cff1784d1E|r|cffe5e3e3lvUI|r.
 ## SavedVariables: EnhancedDB, EnhancedFriendsListDB

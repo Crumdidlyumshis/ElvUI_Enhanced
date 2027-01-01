@@ -850,7 +850,7 @@ end
 
 -- options which are new since the last release, the Whats New button of ElvUI looks for the icon
 local whatsNew = {
-	{"social", "friendToasts"},
+	{"accountWide"},
 	{"combat", "timerTracker"}
 }
 
@@ -858,7 +858,11 @@ local function MarkNewOptions(options)
 	if not E.NewSign then return end
 
 	for _, path in ipairs(whatsNew) do
-		local option = options.args[path[1]].args[path[2]]
+		local option = options
+		for _, key in ipairs(path) do
+			option = option and option.args and option.args[key]
+		end
+
 		if option then
 			option.name = E.NewSign..option.name
 		end
