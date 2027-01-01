@@ -95,7 +95,7 @@ function FT:ParseMessage(message)
 	return name, online
 end
 
--- until the toast is gone, fades with the color because the alpha of the frame belongs to the toast
+-- until the toast is gone
 local function BreatheGlow(self, elapsed)
 	self.timer = (self.timer + elapsed * E.db.enhanced.friendToasts.animationSpeed) % BREATH_TIME
 
@@ -122,8 +122,8 @@ local function UpdateRainbow(self, elapsed)
 		glow.r, glow.g, glow.b = GetRainbow(hue)
 	end
 
-	local toast = _G.BNToastFrame
-	local lines = toast["_PixelGlow"..BORDER_KEY] or toast["_AutoCastGlow"..BORDER_KEY]
+	local effects = FT.Effects
+	local lines = effects["_PixelGlow"..BORDER_KEY] or effects["_AutoCastGlow"..BORDER_KEY]
 	if lines then
 		local count = lines.info.N
 		for i, texture in ipairs(lines.textures) do
@@ -133,14 +133,30 @@ local function UpdateRainbow(self, elapsed)
 	end
 end
 
-local function CreateGlow(toast)
-	local glow = toast:CreateShadow(8, true)
+-- an animation also changes the alpha of all children and can leave them invisible, so the effects are not children of the toast
+local function UpdateEffects(self)
+	self:SetAlpha(_G.BNToastFrame:GetAlpha())
+end
+
+local function CreateEffects(toast)
+	local effects = CreateFrame("Frame", nil, E.UIParent)
+	effects:SetFrameStrata(toast:GetFrameStrata())
+	effects:SetFrameLevel(toast:GetFrameLevel())
+	effects:SetAllPoints(toast)
+	effects:SetScript("OnUpdate", UpdateEffects)
+	effects:Hide()
+
+	return effects
+end
+
+local function CreateGlow(effects)
+	local glow = effects:CreateShadow(8, true)
 	glow:SetScript("OnUpdate", BreatheGlow)
 
 	-- more on top of it, they make it brighter towards the border
 	glow.layers = {}
 	for i, size in ipairs({7, 5, 4}) do
-		local layer = toast:CreateShadow(size, true)
+		local layer = effects:CreateShadow(size, true)
 		layer:SetParent(glow)
 		layer:SetFrameLevel(glow:GetFrameLevel())
 		glow.layers[i] = layer
@@ -149,10 +165,10 @@ local function CreateGlow(toast)
 	return glow
 end
 
-local function CreateOverlay(toast, onUpdate)
-	local frame = CreateFrame("Frame", nil, toast)
+local function CreateOverlay(effects, onUpdate)
+	local frame = CreateFrame("Frame", nil, effects)
 	frame:SetAllPoints()
-	frame:SetFrameLevel(toast:GetFrameLevel() + 8)
+	frame:SetFrameLevel(effects:GetFrameLevel() + 8)
 	frame:SetScript("OnUpdate", onUpdate)
 
 	return frame
@@ -205,8 +221,8 @@ local function MoveShine(self, elapsed)
 	UpdatePiece(self.bottom, start, SHINE_LENGTH, height, width, r, g, b, 1)
 end
 
-local function CreateShine(toast)
-	local shine = CreateOverlay(toast, MoveShine)
+local function CreateShine(effects)
+	local shine = CreateOverlay(effects, MoveShine)
 
 	for name, point in pairs({top = "TOPLEFT", left = "TOPLEFT", right = "TOPRIGHT", bottom = "BOTTOMLEFT"}) do
 		local piece = shine:CreateTexture(nil, "OVERLAY")
@@ -257,8 +273,8 @@ local rainbowSides = {
 	{point = "BOTTOMLEFT", x = 0, y = 1}
 }
 
-local function StartRainbow(frame, toast)
-	local width, height = toast:GetWidth(), toast:GetHeight()
+local function StartRainbow(frame, effects)
+	local width, height = effects:GetWidth(), effects:GetHeight()
 	local around, position, index = 2 * (width + height), 0, 0
 	local pixel = E:Scale(1)
 
@@ -345,8 +361,8 @@ local function CreateSwipe(frame)
 	frame.flash:SetAllPoints()
 end
 
-local function StartSwipe(frame, toast, color)
-	local pixel, height = E:Scale(1), toast:GetHeight()
+local function StartSwipe(frame, effects, color)
+	local pixel, height = E:Scale(1), effects:GetHeight()
 	local size = ceil(height / SWIPE_ROWS / pixel) * pixel -- full pixels, there would be lines between the rows
 	for i, row in ipairs(frame.rows) do
 		local offset = (i - 1) * size
@@ -366,8 +382,9 @@ local function StartSwipe(frame, toast, color)
 end
 
 function FT:StopAnimation()
-	LCG.PixelGlow_Stop(_G.BNToastFrame, BORDER_KEY)
-	LCG.AutoCastGlow_Stop(_G.BNToastFrame, BORDER_KEY)
+	LCG.PixelGlow_Stop(self.Effects, BORDER_KEY)
+	LCG.AutoCastGlow_Stop(self.Effects, BORDER_KEY)
+	self.Effects:Hide()
 
 	if self.Glow then self.Glow:Hide() end
 	if self.Shine then self.Shine:Hide() end
@@ -380,31 +397,36 @@ function FT:StartAnimation()
 	self:StopAnimation()
 
 	local db = E.db.enhanced.friendToasts
-	local toast, animation, speed = _G.BNToastFrame, db.animation, db.animationSpeed
+	local effects, animation, speed = self.Effects, db.animation, db.animationSpeed
+	if animation == "NONE" then return end
+
+	UpdateEffects(effects)
+	effects:Show()
+
 	local color = db.animationClassColor and shown.color or db.animationColor
 	if animation == "SHINE" or animation == "SHINEGLOW" then
-		self.Shine = self.Shine or CreateShine(toast)
+		self.Shine = self.Shine or CreateShine(effects)
 		StartShine(self.Shine, color)
 	elseif animation == "RAINBOW" then
 		if not self.RainbowBorder then
-			self.RainbowBorder = CreateOverlay(toast, MoveRainbow)
+			self.RainbowBorder = CreateOverlay(effects, MoveRainbow)
 			self.RainbowBorder.pieces = {}
 		end
-		StartRainbow(self.RainbowBorder, toast)
+		StartRainbow(self.RainbowBorder, effects)
 	elseif animation == "SWIPE" then
 		if not self.Swipe then
-			self.Swipe = CreateOverlay(toast, MoveSwipe)
+			self.Swipe = CreateOverlay(effects, MoveSwipe)
 			CreateSwipe(self.Swipe)
 		end
-		StartSwipe(self.Swipe, toast, color)
+		StartSwipe(self.Swipe, effects, color)
 	elseif animation == "SPARKLES" then
-		LCG.AutoCastGlow_Start(toast, {color.r, color.g, color.b, 1}, 8, 0.2 * speed, 1.2, 0, 0, BORDER_KEY)
+		LCG.AutoCastGlow_Start(effects, {color.r, color.g, color.b, 1}, 8, 0.2 * speed, 1.2, 0, 0, BORDER_KEY)
 	elseif animation == "BORDER" then
-		LCG.PixelGlow_Start(toast, {color.r, color.g, color.b, 1}, 8, 0.25 * speed, nil, 2, 0, 0, false, BORDER_KEY)
+		LCG.PixelGlow_Start(effects, {color.r, color.g, color.b, 1}, 8, 0.25 * speed, nil, 2, 0, 0, false, BORDER_KEY)
 	end
 
 	if animation == "GLOW" or animation == "SHINEGLOW" then
-		self.Glow = self.Glow or CreateGlow(toast)
+		self.Glow = self.Glow or CreateGlow(effects)
 
 		local glow = self.Glow
 		glow.timer = 0
@@ -415,7 +437,7 @@ function FT:StartAnimation()
 
 	if db.animationRainbow and (animation == "GLOW" or animation == "SHINEGLOW" or animation == "BORDER" or animation == "SPARKLES") then
 		if not self.Rainbow then
-			self.Rainbow = CreateFrame("Frame", nil, toast)
+			self.Rainbow = CreateFrame("Frame", nil, effects)
 			self.Rainbow:SetScript("OnUpdate", UpdateRainbow)
 		end
 
@@ -680,6 +702,7 @@ function FT:Initialize()
 	self:SecureHook("FriendsFrame_CheckBattlenetStatus", "UpdateBroadcast")
 	self:UpdateBroadcast()
 
+	self.Effects = CreateEffects(_G.BNToastFrame)
 	self:UpdateInfo("FRIENDLIST_UPDATE")
 
 	self.Initialized = true
