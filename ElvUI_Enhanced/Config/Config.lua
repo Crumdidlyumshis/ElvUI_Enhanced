@@ -366,8 +366,9 @@ local function FriendToastsOptions(page)
 	local animation = InlineGroup(L["Animation"], 5, nil, function(info, value) E.db.enhanced.friendToasts[info[#info]] = value FT:Preview() end, disabled)
 	toasts.args.animations = animation
 	local function noAnimation() return disabled() or E.db.enhanced.friendToasts.animation == "NONE" end
-	local function noColor() return noAnimation() or E.db.enhanced.friendToasts.animationRainbow end
-	animation.args.animation = ACH:Select(L["Effect"], L["Plays when the alert appears."], 1, {NONE = L["None"], SHINE = L["Border Shine"], SHINEGLOW = L["Border Shine and Glow"], GLOW = L["Breathing Glow"], BORDER = L["Moving Border"], SPARKLES = L["Sparkles"]})
+	local function onlyRainbow() return noAnimation() or E.db.enhanced.friendToasts.animation == "RAINBOW" end
+	local function noColor() return onlyRainbow() or E.db.enhanced.friendToasts.animationRainbow end
+	animation.args.animation = ACH:Select(L["Effect"], L["Plays when the alert appears."], 1, {NONE = L["None"], SHINE = L["Border Shine"], SHINEGLOW = L["Border Shine and Glow"], GLOW = L["Breathing Glow"], BORDER = L["Moving Border"], RAINBOW = L["Solid Moving Border (Rainbow)"], SWIPE = L["Swipe"], SPARKLES = L["Sparkles"]})
 	animation.args.animationSpeed = ACH:Range(L["Speed"], nil, 2, {min = 0.25, max = 3, step = 0.05, isPercent = true}, nil, nil, nil, noAnimation)
 	animation.args.animationClassColor = ACH:Toggle(L["Class Color"], L["Uses the class color of the player instead of the custom color."], 3, nil, nil, nil, nil, nil, noColor)
 	animation.args.animationColor = ACH:Color(L["Custom Color"], nil, 4, nil, nil, ColorGetter(function() return E.db.enhanced.friendToasts.animationColor end, function() return P.enhanced.friendToasts.animationColor end), function(_, r, g, b)
@@ -375,7 +376,7 @@ local function FriendToastsOptions(page)
 		color.r, color.g, color.b = r, g, b
 		FT:Preview()
 	end, function() return noColor() or E.db.enhanced.friendToasts.animationClassColor end)
-	animation.args.animationRainbow = ACH:Toggle(L["Rainbow"], L["Uses all colors of the rainbow instead of one."], 5, nil, nil, nil, nil, nil, noAnimation)
+	animation.args.animationRainbow = ACH:Toggle(L["Rainbow"], L["Uses all colors of the rainbow instead of one."], 5, nil, nil, nil, nil, nil, onlyRainbow)
 
 	local chat = InlineGroup(L["Chat"], 6, nil, nil, disabled)
 	toasts.args.chat = chat

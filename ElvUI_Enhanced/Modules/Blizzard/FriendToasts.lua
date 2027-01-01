@@ -8,7 +8,7 @@ local FT = E:NewModule("Enhanced_FriendToasts", "AceEvent-3.0", "AceHook-3.0")
 
 local _G = _G
 local format, gsub, match, trim = string.format, string.gsub, string.match, string.trim
-local abs, exp, max, min, pi, sin = math.abs, math.exp, math.max, math.min, math.pi, math.sin
+local abs, ceil, cos, max, min, pi = math.abs, math.ceil, math.cos, math.max, math.min, math.pi
 local ipairs, pairs, tinsert, tremove, wipe = ipairs, pairs, table.insert, table.remove, wipe
 
 local LCG = E.Libs.CustomGlow
@@ -31,8 +31,10 @@ local CLASS_ICON_TCOORDS = CLASS_ICON_TCOORDS
 local CLASS_ICONS = [[Interface\Glues\CharacterCreate\UI-CharacterCreate-Classes]]
 local TOAST_ICONS = [[Interface\FriendsFrame\UI-Toast-ToastIcons]]
 local MAX_LINE_WIDTH = BN_TOAST_MAX_LINE_WIDTH or 196
-local BREATH_TIME, BREATH_LOW = 2.2, 0.2
-local RAINBOW_TIME = 4
+local BREATH_TIME = 2.4
+local RAINBOW_TIME, RAINBOW_PIECE, RAINBOW_SIZE = 4, 25, 2
+local SWIPE_TIME, SWIPE_TAIL, SWIPE_FRONT, SWIPE_ROWS, SWIPE_ALPHA = 0.6, 90, 45, 10, 0.5
+local FLASH_IN, FLASH_OUT, FLASH_ALPHA = 0.08, 0.45, 0.7
 local SHINES, SHINE_TIME, SHINE_TAIL, SHINE_FRONT = 2, 1.2, 130, 50
 local BORDER_KEY = "FriendToasts"
 
@@ -92,14 +94,13 @@ function FT:ParseMessage(message)
 	return name, online
 end
 
--- until the toast is gone, it fades out together with it
+-- until the toast is gone, fades with the color because the alpha of the frame belongs to the toast
 local function BreatheGlow(self, elapsed)
-	self.timer = self.timer + elapsed * E.db.enhanced.friendToasts.animationSpeed
+	self.timer = (self.timer + elapsed * E.db.enhanced.friendToasts.animationSpeed) % BREATH_TIME
 
-	-- like breathing: in, out and a short rest, starts dark but never gets fully dark after that
-	local breath = (exp(sin((self.timer / BREATH_TIME * 2 - 0.5) * pi)) - exp(-1)) / (exp(1) - exp(-1))
-	local low = self.timer < BREATH_TIME / 2 and 0 or BREATH_LOW
-	self:SetAlpha(low + (1 - low) * breath)
+	local alpha = (1 - cos(self.timer / BREATH_TIME * 2 * pi)) / 2
+	self:SetBackdropBorderColor(self.r, self.g, self.b, alpha)
+	self.inner:SetBackdropBorderColor(self.r, self.g, self.b, alpha)
 end
 
 local function GetRainbow(hue)
@@ -115,9 +116,7 @@ local function UpdateRainbow(self, elapsed)
 	local hue = self.timer / RAINBOW_TIME
 	local glow = FT.Glow
 	if glow and glow:IsShown() then
-		local r, g, b = GetRainbow(hue)
-		glow:SetBackdropBorderColor(r, g, b, 1)
-		glow.inner:SetBackdropBorderColor(r, g, b, 1)
+		glow.r, glow.g, glow.b = GetRainbow(hue)
 	end
 
 	local toast = _G.BNToastFrame
@@ -144,6 +143,15 @@ local function CreateGlow(toast)
 	return glow
 end
 
+local function CreateOverlay(toast, onUpdate)
+	local frame = CreateFrame("Frame", nil, toast)
+	frame:SetAllPoints()
+	frame:SetFrameLevel(toast:GetFrameLevel() + 8)
+	frame:SetScript("OnUpdate", onUpdate)
+
+	return frame
+end
+
 -- the part of a gradient from start to stop which is on this side
 local function UpdatePiece(piece, start, stop, first, length, c1, c2)
 	local from, to = max(start, first), min(stop, first + length)
@@ -162,7 +170,7 @@ local function UpdatePiece(piece, start, stop, first, length, c1, c2)
 		piece:SetHeight(to - from)
 		piece:SetGradientAlpha("VERTICAL", r2, g2, b2, a2, r1, g1, b1, a1)
 	else
-		piece:SetPoint(piece.point, from - first, 0)
+		piece:SetPoint(piece.point, from - first, piece.offset or 0)
 		piece:SetWidth(to - from)
 		piece:SetGradientAlpha("HORIZONTAL", r1, g1, b1, a1, r2, g2, b2, a2)
 	end
@@ -201,10 +209,7 @@ local function MoveShine(self, elapsed)
 end
 
 local function CreateShine(toast)
-	local shine = CreateFrame("Frame", nil, toast)
-	shine:SetAllPoints()
-	shine:SetFrameLevel(toast:GetFrameLevel() + 8)
-	shine:SetScript("OnUpdate", MoveShine)
+	local shine = CreateOverlay(toast, MoveShine)
 
 	for name, point in pairs({top = "TOPLEFT", left = "TOPLEFT", right = "TOPRIGHT", bottom = "BOTTOMLEFT"}) do
 		for _, part in ipairs({"Tail", "Front"}) do
@@ -244,6 +249,159 @@ local function StartShine(shine, color)
 	shine:Show()
 end
 
+-- one line around the whole border with all the colors, they move clockwise
+local function MoveRainbow(self, elapsed)
+	self.timer = self.timer + elapsed * E.db.enhanced.friendToasts.animationSpeed
+
+	local move = self.timer / RAINBOW_TIME
+	for i = 1, self.count do
+		local piece = self.pieces[i]
+		local r1, g1, b1 = GetRainbow(piece.start - move)
+		local r2, g2, b2 = GetRainbow(piece.stop - move)
+		if piece.reverse then
+			piece:SetGradientAlpha(piece.direction, r2, g2, b2, 1, r1, g1, b1, 1)
+		else
+			piece:SetGradientAlpha(piece.direction, r1, g1, b1, 1, r2, g2, b2, 1)
+		end
+	end
+end
+
+-- a gradient begins left or at the bottom, clockwise is the other way on the right and bottom side
+local rainbowSides = {
+	{point = "TOPLEFT", x = 1, y = 0},
+	{point = "TOPRIGHT", x = 0, y = -1, reverse = true},
+	{point = "BOTTOMRIGHT", x = -1, y = 0, reverse = true},
+	{point = "BOTTOMLEFT", x = 0, y = 1}
+}
+
+local function StartRainbow(frame, toast)
+	local width, height = toast:GetWidth(), toast:GetHeight()
+	local around, position, index = 2 * (width + height), 0, 0
+
+	for _, side in ipairs(rainbowSides) do
+		local horizontal = side.x ~= 0
+		local length = horizontal and width or height
+		local count = ceil(length / RAINBOW_PIECE)
+		local size = length / count
+
+		for i = 0, count - 1 do
+			index = index + 1
+
+			local piece = frame.pieces[index]
+			if not piece then
+				piece = frame:CreateTexture(nil, "OVERLAY")
+				piece:SetTexture(E.media.blankTex)
+				frame.pieces[index] = piece
+			end
+
+			piece.start, piece.stop = (position + i * size) / around, (position + (i + 1) * size) / around
+			piece.direction, piece.reverse = horizontal and "HORIZONTAL" or "VERTICAL", side.reverse
+			piece:ClearAllPoints()
+			piece:SetPoint(side.point, side.x * i * size, side.y * i * size)
+			piece:SetWidth(horizontal and size or RAINBOW_SIZE)
+			piece:SetHeight(horizontal and RAINBOW_SIZE or size)
+		end
+
+		position = position + length
+	end
+
+	frame.count, frame.timer = index, 0
+	MoveRainbow(frame, 0)
+	frame:Show()
+end
+
+-- a soft band from the top left to the bottom right corner, then a flash that fades out
+local function MoveSwipe(self, elapsed)
+	self.timer = self.timer + elapsed * E.db.enhanced.friendToasts.animationSpeed
+
+	local width = self:GetWidth()
+	local progress = self.timer / SWIPE_TIME
+	if progress < 1 then
+		local path = width + self:GetHeight()
+		local middle = progress * (path + SWIPE_TAIL + SWIPE_FRONT) - SWIPE_FRONT
+		if self.rainbow then
+			local tail, center, front = self.tail, self.center, self.front
+			tail[1], tail[2], tail[3] = GetRainbow((middle - SWIPE_TAIL) / path)
+			center[1], center[2], center[3] = GetRainbow(middle / path)
+			front[1], front[2], front[3] = GetRainbow((middle + SWIPE_FRONT) / path)
+		end
+
+		for _, row in ipairs(self.rows) do -- lower ones are later, this makes it diagonal
+			local x = middle + row.Tail.offset
+			UpdatePiece(row.Tail, x - SWIPE_TAIL, x, 0, width, self.tail, self.center)
+			UpdatePiece(row.Front, x, x + SWIPE_FRONT, 0, width, self.center, self.front)
+		end
+
+		return
+	end
+
+	if not self.flash:IsShown() then
+		for _, row in ipairs(self.rows) do
+			row.Tail:Hide()
+			row.Front:Hide()
+		end
+		self.flash:Show()
+	end
+
+	local flash = self.timer - SWIPE_TIME
+	if flash < FLASH_IN then
+		self.flash:SetAlpha(FLASH_ALPHA * flash / FLASH_IN)
+	elseif flash < FLASH_IN + FLASH_OUT then
+		self.flash:SetAlpha(FLASH_ALPHA * (1 - (flash - FLASH_IN) / FLASH_OUT) ^ 2)
+	else
+		self:Hide()
+	end
+end
+
+local function CreateSwipe(frame)
+	frame.rows = {}
+	for i = 1, SWIPE_ROWS do
+		local row = {}
+		for _, part in ipairs({"Tail", "Front"}) do
+			local piece = frame:CreateTexture(nil, "OVERLAY")
+			piece:SetTexture(E.media.blankTex)
+			piece:SetBlendMode("ADD")
+			piece.point = "TOPLEFT"
+			row[part] = piece
+		end
+		frame.rows[i] = row
+	end
+
+	frame.flash = frame:CreateTexture(nil, "OVERLAY")
+	frame.flash:SetTexture(E.media.blankTex)
+	frame.flash:SetBlendMode("ADD")
+	frame.flash:SetAllPoints()
+end
+
+local function StartSwipe(frame, toast, color)
+	local pixel, height = E:Scale(1), toast:GetHeight()
+	local size = ceil(height / SWIPE_ROWS / pixel) * pixel -- full pixels, there would be lines between the rows
+	for i, row in ipairs(frame.rows) do
+		local offset = (i - 1) * size
+		for _, piece in pairs(row) do
+			piece.offset = -offset
+			piece:SetHeight(max(min(size, height - offset), 0.001))
+			piece:SetAlpha(offset < height and 1 or 0)
+		end
+	end
+
+	local r, g, b = color.r, color.g, color.b
+	frame.tail = {r, g, b, 0}
+	frame.front = {r, g, b, 0}
+	frame.center = {(r + 1) / 2, (g + 1) / 2, (b + 1) / 2, SWIPE_ALPHA}
+	frame.rainbow = E.db.enhanced.friendToasts.animationRainbow
+
+	if frame.rainbow then
+		r, g, b = 1, 1, 1
+	end
+	frame.flash:SetVertexColor((r + 1) / 2, (g + 1) / 2, (b + 1) / 2)
+	frame.flash:Hide()
+
+	frame.timer = 0
+	MoveSwipe(frame, 0)
+	frame:Show()
+end
+
 function FT:StopAnimation()
 	LCG.PixelGlow_Stop(_G.BNToastFrame, BORDER_KEY)
 	LCG.AutoCastGlow_Stop(_G.BNToastFrame, BORDER_KEY)
@@ -251,6 +409,8 @@ function FT:StopAnimation()
 	if self.Glow then self.Glow:Hide() end
 	if self.Shine then self.Shine:Hide() end
 	if self.Rainbow then self.Rainbow:Hide() end
+	if self.RainbowBorder then self.RainbowBorder:Hide() end
+	if self.Swipe then self.Swipe:Hide() end
 end
 
 function FT:StartAnimation()
@@ -262,6 +422,18 @@ function FT:StartAnimation()
 	if animation == "SHINE" or animation == "SHINEGLOW" then
 		self.Shine = self.Shine or CreateShine(toast)
 		StartShine(self.Shine, color)
+	elseif animation == "RAINBOW" then
+		if not self.RainbowBorder then
+			self.RainbowBorder = CreateOverlay(toast, MoveRainbow)
+			self.RainbowBorder.pieces = {}
+		end
+		StartRainbow(self.RainbowBorder, toast)
+	elseif animation == "SWIPE" then
+		if not self.Swipe then
+			self.Swipe = CreateOverlay(toast, MoveSwipe)
+			CreateSwipe(self.Swipe)
+		end
+		StartSwipe(self.Swipe, toast, color)
 	elseif animation == "SPARKLES" then
 		LCG.AutoCastGlow_Start(toast, {color.r, color.g, color.b, 1}, 8, 0.2 * speed, 1.2, 0, 0, BORDER_KEY)
 	elseif animation == "BORDER" then
@@ -273,13 +445,12 @@ function FT:StartAnimation()
 
 		local glow = self.Glow
 		glow.timer = 0
-		glow:SetAlpha(0)
-		glow:SetBackdropBorderColor(color.r, color.g, color.b, 1)
-		glow.inner:SetBackdropBorderColor(color.r, color.g, color.b, 1)
+		glow.r, glow.g, glow.b = color.r, color.g, color.b
+		BreatheGlow(glow, 0)
 		glow:Show()
 	end
 
-	if db.animationRainbow and animation ~= "NONE" and animation ~= "SHINE" then
+	if db.animationRainbow and (animation == "GLOW" or animation == "SHINEGLOW" or animation == "BORDER" or animation == "SPARKLES") then
 		if not self.Rainbow then
 			self.Rainbow = CreateFrame("Frame", nil, toast)
 			self.Rainbow:SetScript("OnUpdate", UpdateRainbow)

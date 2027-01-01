@@ -402,3 +402,5 @@ L["Plays when the alert appears."] = true
 L["Uses the class color of the player instead of the custom color."] = true
 L["Rainbow"] = true
 L["Uses all colors of the rainbow instead of one."] = true
+L["Solid Moving Border (Rainbow)"] = true
+L["Swipe"] = true
