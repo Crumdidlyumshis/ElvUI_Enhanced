@@ -53,9 +53,18 @@ local addonFrames = {
 	Blizzard_ItemSocketingUI = "ItemSocketingFrame",
 	Blizzard_MacroUI = "MacroFrame",
 	Blizzard_TalentUI = "PlayerTalentFrame",
+	Blizzard_TokenUI = "CharacterFrame", -- adds the currency page
 	Blizzard_TradeSkillUI = "TradeSkillFrame",
 	Blizzard_TrainerUI = "ClassTrainerFrame"
 }
+
+-- pages which cover their window and take the mouse instead of it
+local pages = {
+	CharacterFrame = {"PaperDollFrame", "PetPaperDollFrame", "PetPaperDollFrameCompanionFrame", "PetPaperDollFramePetFrame", "ReputationFrame", "SkillFrame", "TokenFrame"},
+	InspectFrame = {"InspectPVPFrame", "InspectTalentFrame"},
+	PVPParentFrame = {"PVPBattlegroundFrame", "PVPFrame"}
+}
+local movablePages = {}
 
 local positions = {} -- until the next reload, or the ones of the profile when they are saved
 
@@ -108,9 +117,22 @@ local function OnDragStop(frame)
 	PlaceFrame(frame)
 end
 
+function MF:AddPages(frame)
+	for _, name in ipairs(pages[frame:GetName()]) do
+		local page = _G[name]
+		if page and not movablePages[page] then
+			movablePages[page] = true
+
+			page:RegisterForDrag("LeftButton")
+			page:HookScript("OnDragStart", function() OnDragStart(frame) end)
+			page:HookScript("OnDragStop", function() OnDragStop(frame) end)
+		end
+	end
+end
+
 function MF:MakeMovable(name)
 	local frame = _G[name]
-	if not frame or self:IsHooked(frame, "SetPoint") then return end
+	if not frame then return end
 
 	if IsLocked(frame) then -- again after the fight
 		self:RegisterEvent("PLAYER_REGEN_ENABLED")
@@ -119,9 +141,17 @@ function MF:MakeMovable(name)
 		return
 	end
 
+	if pages[name] then
+		self:AddPages(frame)
+	end
+
+	if self:IsHooked(frame, "SetPoint") then return end
+
 	frame:SetMovable(true)
 	frame:SetClampedToScreen(true)
-	frame:EnableMouse(true)
+	if not pages[name] then -- the pages do it, the window is larger than what is seen of it
+		frame:EnableMouse(true)
+	end
 	frame:RegisterForDrag("LeftButton")
 	frame:HookScript("OnDragStart", OnDragStart)
 	frame:HookScript("OnDragStop", OnDragStop)
