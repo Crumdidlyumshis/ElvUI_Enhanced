@@ -32,7 +32,7 @@ local CLASS_ICONS = [[Interface\Glues\CharacterCreate\UI-CharacterCreate-Classes
 local TOAST_ICONS = [[Interface\FriendsFrame\UI-Toast-ToastIcons]]
 local MAX_LINE_WIDTH = BN_TOAST_MAX_LINE_WIDTH or 196
 local BREATH_TIME = 2.4
-local RAINBOW_TIME, RAINBOW_PIECE, RAINBOW_SIZE = 4, 6, 2
+local RAINBOW_TIME, RAINBOW_PIECE = 4, 6
 local SHINES, SHINE_TIME, SHINE_LENGTH = 2, 1.2, 190
 local SWIPE_TIME, SWIPE_LENGTH, SWIPE_ROWS, SWIPE_ALPHA = 1, 220, 10, 0.65
 local FLASH_START, FLASH_TIME, FLASH_ALPHA = 0.85, 0.8, 0.6
@@ -165,6 +165,11 @@ local function CreateGlow(effects)
 	return glow
 end
 
+-- same as the border of SetTemplate
+local function GetBorderSize()
+	return E:Scale(E.twoPixelsPlease and 2 or 1)
+end
+
 local function CreateOverlay(effects, onUpdate)
 	local frame = CreateFrame("Frame", nil, effects)
 	frame:SetAllPoints()
@@ -237,7 +242,7 @@ local function CreateShine(effects)
 end
 
 local function StartShine(shine, color)
-	local size = E:Scale(E.twoPixelsPlease and 2 or 1) -- same as the border of SetTemplate
+	local size = GetBorderSize()
 	for _, name in ipairs({"top", "left", "right", "bottom"}) do
 		local piece = shine[name]
 		if piece.vertical then
@@ -276,7 +281,7 @@ local rainbowSides = {
 local function StartRainbow(frame, effects)
 	local width, height = effects:GetWidth(), effects:GetHeight()
 	local around, position, index = 2 * (width + height), 0, 0
-	local pixel = E:Scale(1)
+	local pixel, border = E:Scale(1), GetBorderSize()
 
 	for _, side in ipairs(rainbowSides) do
 		local horizontal = side.x ~= 0
@@ -298,8 +303,8 @@ local function StartRainbow(frame, effects)
 			piece.position = (position + (i + 0.5) * size) / around
 			piece:ClearAllPoints()
 			piece:SetPoint(side.point, side.x * i * size, side.y * i * size)
-			piece:SetWidth(horizontal and long or RAINBOW_SIZE)
-			piece:SetHeight(horizontal and RAINBOW_SIZE or long)
+			piece:SetWidth(horizontal and long or border)
+			piece:SetHeight(horizontal and border or long)
 		end
 
 		position = position + length
@@ -422,7 +427,7 @@ function FT:StartAnimation()
 	elseif animation == "SPARKLES" then
 		LCG.AutoCastGlow_Start(effects, {color.r, color.g, color.b, 1}, 8, 0.2 * speed, 1.2, 0, 0, BORDER_KEY)
 	elseif animation == "BORDER" then
-		LCG.PixelGlow_Start(effects, {color.r, color.g, color.b, 1}, 8, 0.25 * speed, nil, 2, 0, 0, false, BORDER_KEY)
+		LCG.PixelGlow_Start(effects, {color.r, color.g, color.b, 1}, 8, 0.25 * speed, nil, GetBorderSize(), 0, 0, false, BORDER_KEY)
 	end
 
 	if animation == "GLOW" or animation == "SOLIDGLOW" or animation == "SHINEGLOW" then
