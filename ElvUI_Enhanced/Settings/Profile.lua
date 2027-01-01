@@ -152,6 +152,7 @@ P.enhanced = {
 	},
 	timerTracker = {
 		enable = false,
+		countdown = true,
 		dbm = true,
 		dbmTimerType = 3
 	},

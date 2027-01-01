@@ -6,8 +6,12 @@ local tonumber = tonumber
 local unpack = unpack
 local floor, fmod = math.floor, math.fmod
 
+local GetPartyLeaderIndex = GetPartyLeaderIndex
+local GetRaidRosterInfo = GetRaidRosterInfo
+local GetNumRaidMembers = GetNumRaidMembers
 local GetTime = GetTime
 local UnitFactionGroup = UnitFactionGroup
+local UnitName = UnitName
 
 local timerTypes = {
 	["30-120"] = {1, 30, 120},
@@ -93,6 +97,9 @@ local TIMER_MINUTES_DISPLAY = "%d:%02d"
 local TIMER_TYPE_PVP = 1
 local TIMER_TYPE_CHALLENGE_MODE = 2
 local TIMER_TYPE_PLAYER_COUNTDOWN = 3
+
+local COUNTDOWN_PREFIX = "ELVUI_COUNTDOWN" -- sent by the Countdown button of Raid Control
+local COUNTDOWN_MAX = 60
 
 local TIMER_DATA = {
 	[1] = {mediumMarker = 11, largeMarker = 6, updateInterval = 10},
@@ -308,10 +315,15 @@ function TT:CreateTimer(timerType, timeSeconds, totalTime)
 			timer.endTime = GetTime() + timeSeconds
 		end
 	else
-		for _, frame in ipairs(self.timerList) do
-			if frame.isFree then
-				timer = frame
-				break
+		if isTimerRunning then -- start the running one again
+			timer.StartNumbers:Stop()
+			timer.StartGlowNumbers:Stop()
+		else
+			for _, frame in ipairs(self.timerList) do
+				if frame.isFree then
+					timer = frame
+					break
+				end
 			end
 		end
 
@@ -470,6 +482,34 @@ function TT:ReleaseTimers()
 	end
 end
 
+-- only the leader and the assistants are allowed to start it
+function TT:CanStartCountdown(sender)
+	if sender == E.myname then return true end
+
+	local numRaid = GetNumRaidMembers()
+	if numRaid > 0 then
+		for i = 1, numRaid do
+			local name, rank = GetRaidRosterInfo(i)
+			if name == sender then
+				return rank > 0
+			end
+		end
+	else
+		local leader = GetPartyLeaderIndex()
+		return leader > 0 and UnitName("party"..leader) == sender
+	end
+end
+
+function TT:CHAT_MSG_ADDON(_, prefix, message, _, sender)
+	if prefix ~= COUNTDOWN_PREFIX then return end
+
+	local duration = tonumber(message)
+	if duration and duration >= 1 and duration <= COUNTDOWN_MAX and self:CanStartCountdown(sender) then
+		duration = floor(duration) + 0.1
+		self:CreateTimer(TIMER_TYPE_PLAYER_COUNTDOWN, duration, duration)
+	end
+end
+
 function TT:OnEvent(event, msg)
 	if event == "CHAT_MSG_BG_SYSTEM_NEUTRAL" then
 		if msg and chatMessage[msg] then
@@ -505,8 +545,15 @@ function TT:ToggleState()
 		self:RegisterEvent("CHAT_MSG_BG_SYSTEM_NEUTRAL", "OnEvent")
 		self:RegisterEvent("PLAYER_ENTERING_WORLD", "OnEvent")
 
+		if E.db.enhanced.timerTracker.countdown then
+			self:RegisterEvent("CHAT_MSG_ADDON")
+		else
+			self:UnregisterEvent("CHAT_MSG_ADDON")
+		end
+
 		self:HookDBM()
 	else
+		self:UnregisterEvent("CHAT_MSG_ADDON")
 		self:UnregisterEvent("CHAT_MSG_BG_SYSTEM_NEUTRAL")
 		self:UnregisterEvent("PLAYER_ENTERING_WORLD")
 

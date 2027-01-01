@@ -106,7 +106,11 @@ local function RainbowText(text, plain)
 end
 
 local function ReloadPrivate()
-	E:StaticPopup_Show("PRIVATE_RL")
+	E:StaticPopup_Show(E.global.enhanced.accountWide and "GLOBAL_RL" or "PRIVATE_RL")
+end
+
+local function ReloadGlobal()
+	E:StaticPopup_Show("GLOBAL_RL")
 end
 
 local function ItemOptions()
@@ -218,6 +222,7 @@ local function CombatOptions()
 	local timer = Section(L["Timer Tracker"], 3, L["Shows big numbers in the middle of the screen before a battleground, an arena or a pull starts."], function(info) return E.db.enhanced.timerTracker[info[#info]] end)
 	page.args.timerTracker = timer
 	timer.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", nil, function(_, value) E.db.enhanced.timerTracker.enable = value E:GetModule("Enhanced_TimerTracker"):ToggleState() end)
+	timer.args.countdown = ACH:Toggle(L["Raid Control Countdown"], L["Shows the numbers when you or your group leader presses Countdown in the Raid Control panel of ElvUI."], 1.5, nil, nil, nil, nil, function(_, value) E.db.enhanced.timerTracker.countdown = value E:GetModule("Enhanced_TimerTracker"):ToggleState() end, timerDisabled)
 	timer.args.dbm = ACH:Toggle(L["Hook DBM"], nil, 2, nil, nil, nil, nil, function(_, value) E.db.enhanced.timerTracker.dbm = value E:GetModule("Enhanced_TimerTracker"):HookDBM() end, timerDisabled)
 	timer.args.dbmTimerType = ACH:Select(L["DBM Timer Type"], nil, 3, {L["PvP"], L["Challenge Mode"], L["Player Countdown"]}, nil, nil, nil, function(_, value) E.db.enhanced.timerTracker.dbmTimerType = value end, function() return timerDisabled() or not E.db.enhanced.timerTracker.dbm end)
 
@@ -780,18 +785,18 @@ local function BlizzardOptions()
 	-- Lua Errors
 	local luaErrors = Section(L["Lua Errors"], 5, L["The window with the lua errors like retail: a reload button, arrows to switch between the errors, and long errors are not cut off."])
 	page.args.luaErrors = luaErrors
-	luaErrors.args.luaErrors = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.luaErrors end, function(_, value) E.private.enhanced.luaErrors = value ReloadPrivate() end)
+	luaErrors.args.luaErrors = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.global.enhanced.luaErrors end, function(_, value) E.global.enhanced.luaErrors = value ReloadGlobal() end)
 
 	-- Event Log
 	local eventLog = Section(L["Event Log"], 6, L["Replaces the window of /etrace with the event log of retail: search, filters, pause, marks and a window you can resize."])
 	page.args.eventLog = eventLog
-	eventLog.args.eventLog = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.eventLog end, function(_, value) E.private.enhanced.eventLog = value ReloadPrivate() end)
+	eventLog.args.eventLog = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.global.enhanced.eventLog end, function(_, value) E.global.enhanced.eventLog = value ReloadGlobal() end)
 	eventLog.args.open = ACH:Execute(L["Open"], nil, 2, function() local log = B.EventLog if log then log:Show() end end, nil, nil, nil, nil, nil, function() return not B.EventLog end)
 
 	-- Frame Stack
 	local frameStack = Section(L["Frame Stack"], 7, L["Upgrades /fstack like retail: ALT picks the next frame, SHIFT shows its textures and CTRL opens a window with everything about it. That window also opens with /tinspect."])
 	page.args.frameStack = frameStack
-	frameStack.args.frameStack = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.frameStack end, function(_, value) E.private.enhanced.frameStack = value ReloadPrivate() end)
+	frameStack.args.frameStack = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.global.enhanced.frameStack end, function(_, value) E.global.enhanced.frameStack = value ReloadGlobal() end)
 	frameStack.args.open = ACH:Execute(L["Open"], nil, 2, function() FrameStackTooltip_Toggle() end, nil, nil, nil, nil, nil, function() return not B.FrameStack end)
 
 	return page
@@ -845,14 +850,19 @@ end
 
 -- options which are new since the last release, the Whats New button of ElvUI looks for the icon
 local whatsNew = {
-	{"social", "friendToasts"}
+	{"accountWide"},
+	{"combat", "timerTracker"}
 }
 
 local function MarkNewOptions(options)
 	if not E.NewSign then return end
 
 	for _, path in ipairs(whatsNew) do
-		local option = options.args[path[1]].args[path[2]]
+		local option = options
+		for _, key in ipairs(path) do
+			option = option and option.args and option.args[key]
+		end
+
 		if option then
 			option.name = E.NewSign..option.name
 		end
@@ -868,6 +878,9 @@ function EE:GetOptions()
 	options.args.title = ACH:Description(title, 1, nil, nil, nil, nil, nil, "full")
 	options.args.title.dialogControl = "Enhanced_Title"
 	options.args.version = ACH:Header(format("%s %s", L["Version"], EE.version or ""), 2)
+	options.args.accountWide = ACH:Toggle(L["Save settings account-wide"], L["When unchecked, the features you turn on here are only saved for this character. Colors, sizes and other options are saved in your ElvUI profile."], 3, nil, function(_, value)
+		return value and L["All characters will use the features which are turned on for this character. Continue?"] or L["Each character will use its own features again. Continue?"]
+	end, "full", function() return E.global.enhanced.accountWide end, function(_, value) EE:SetAccountWide(value) ReloadGlobal() end)
 
 	options.args.items = ItemOptions()
 	options.args.combat = CombatOptions()
