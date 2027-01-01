@@ -6,6 +6,7 @@ V.enhanced = {
 	eventLog = false,
 	frameStack = false,
 	friendsList = false,
+	friendToasts = false,
 	luaErrors = false,
 	selectQuestReward = false,
 	swingBar = false,

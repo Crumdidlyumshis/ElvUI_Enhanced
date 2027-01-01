@@ -100,6 +100,11 @@ local function ColorGetter(getColors, getDefaults, hasAlpha)
 	end
 end
 
+-- icon and colors of the rainbow chat logo
+local function RainbowText(text, plain)
+	return format("%s %s", E:TextureString(E.Media.ChatLogos.Rainbow, ":16:16"), plain and text or E:TextGradient(text, E:HexsToRGBs(nil, "FD3E44", "FE9849", "FFDE4B", "6DFD65", "54C4FC", "A35DFA", "C679FB", "FE81C1")))
+end
+
 local function ReloadPrivate()
 	E:StaticPopup_Show("PRIVATE_RL")
 end
@@ -337,6 +342,55 @@ local function QuestOptions()
 	return page
 end
 
+local function FriendToastsOptions(page)
+	if EE:NeedsRestart() or EE:IsStandalone("BNetToast") then return end -- the old addon still does it
+
+	local FT = GetModule("Enhanced_FriendToasts")
+	local function disabled() return not FT.Initialized end
+
+	local toasts = Section(L["Friend Alerts"], 5, L["Shows a small window when a friend or guild member comes online or goes offline. Left-click whispers, SHIFT + left-click invites and right-click opens the menu. Move it with /moveui, it is called BNet Frame."], function(info) return E.db.enhanced.friendToasts[info[#info]] end, function(info, value) E.db.enhanced.friendToasts[info[#info]] = value end)
+	page.args.friendToasts = toasts
+	toasts.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.friendToasts end, function(_, value) E.private.enhanced.friendToasts = value ReloadPrivate() end)
+	toasts.args.test = ACH:Execute(L["Test"], nil, 2, function() FT:Test() end, nil, nil, nil, nil, nil, disabled)
+
+	local show = InlineGroup(L["Show"], 3, nil, nil, disabled)
+	toasts.args.show = show
+	show.args.friends = ACH:Toggle(L["Friends"], nil, 1)
+	show.args.guild = ACH:Toggle(L["Guild Members"], L["Needs the guild member alert of the game's social options."], 2)
+	show.args.online = ACH:Toggle(L["Coming Online"], nil, 3)
+	show.args.offline = ACH:Toggle(L["Going Offline"], nil, 4)
+	show.args.combat = ACH:Toggle(L["In Combat"], L["The message is shown in the chat instead when this is off."], 5)
+
+	local look = InlineGroup(L["Look"], 4, nil, nil, disabled)
+	toasts.args.look = look
+	look.args.details = ACH:Toggle(L["Level and Zone"], nil, 1)
+	look.args.classIcon = ACH:Toggle(L["Class Icon"], nil, 2)
+	look.args.sound = ACH:Toggle(L["Sound"], nil, 3)
+	look.args.duration = ACH:Range(L["Duration"], nil, 4, {min = 1, max = 15, step = 0.5})
+
+	local animation = InlineGroup(L["Animation"], 5, nil, function(info, value) E.db.enhanced.friendToasts[info[#info]] = value FT:Preview() end, disabled)
+	toasts.args.animations = animation
+	local function noAnimation() return disabled() or E.db.enhanced.friendToasts.animation == "NONE" end
+	local function onlyRainbow() return noAnimation() or E.db.enhanced.friendToasts.animation == "RAINBOW" end
+	local function noSpeed() return noAnimation() or E.db.enhanced.friendToasts.animation == "SOLIDGLOW" and not E.db.enhanced.friendToasts.animationRainbow end
+	local function noColor() return onlyRainbow() or E.db.enhanced.friendToasts.animationRainbow end
+	animation.args.animation = ACH:Select(L["Effect"], L["Plays when the alert appears."], 1, {NONE = L["None"], SHINE = L["Border Shine"], SHINEGLOW = L["Border Shine and Glow"], GLOW = L["Breathing Glow"], SOLIDGLOW = L["Solid Glow"], BORDER = L["Moving Border"], RAINBOW = L["Solid Moving Border"], SWIPE = L["Swipe"], SPARKLES = L["Sparkles"]})
+	animation.args.animationSpeed = ACH:Range(L["Speed"], nil, 2, {min = 0.25, max = 3, step = 0.05, isPercent = true}, nil, nil, nil, noSpeed)
+	animation.args.animationClassColor = ACH:Toggle(L["Class Color"], L["Uses the class color of the player instead of the custom color."], 3, nil, nil, nil, nil, nil, noColor)
+	animation.args.animationColor = ACH:Color(L["Custom Color"], nil, 4, nil, nil, ColorGetter(function() return E.db.enhanced.friendToasts.animationColor end, function() return P.enhanced.friendToasts.animationColor end), function(_, r, g, b)
+		local color = E.db.enhanced.friendToasts.animationColor
+		color.r, color.g, color.b = r, g, b
+		FT:Preview()
+	end, function() return noColor() or E.db.enhanced.friendToasts.animationClassColor end)
+	local rainbow, greyRainbow = RainbowText(L["Rainbow"]), RainbowText(L["Rainbow"], true)
+	animation.args.animationRainbow = ACH:Toggle(function() return onlyRainbow() and greyRainbow or rainbow end, L["Uses all colors of the rainbow instead of one."], 5, nil, nil, nil, nil, nil, onlyRainbow)
+
+	local chat = InlineGroup(L["Chat"], 6, nil, nil, disabled)
+	toasts.args.chat = chat
+	chat.args.hideChat = ACH:Toggle(L["Hide Chat Message"], L["Hides the message in the chat when it is shown as an alert."], 1)
+	chat.args.broadcast = ACH:Toggle(L["Broadcast"], L["Shows the message box above your friends list. What you type there is whispered to every friend who is online."], 2, nil, nil, nil, nil, function(_, value) E.db.enhanced.friendToasts.broadcast = value FT:UpdateBroadcast() end)
+end
+
 local function FriendsListOptions(page)
 	if EE:NeedsRestart() or EE:IsStandalone("ElvUI_EnhancedFriendsList") then return end -- the old addon still does it
 
@@ -433,6 +487,7 @@ local function SocialOptions()
 	general.args.declineduel = ACH:Toggle(L["Decline Duel"], L["Auto decline all duels"], 2, nil, nil, nil, function() return E.db.enhanced.general.declineduel end, function(_, value) E.db.enhanced.general.declineduel = value M:DeclineDuel() end)
 
 	FriendsListOptions(page)
+	FriendToastsOptions(page)
 
 	return page
 end
@@ -790,14 +845,7 @@ end
 
 -- options which are new since the last release, the Whats New button of ElvUI looks for the icon
 local whatsNew = {
-	{"social", "friendsList"},
-	{"actionbars", "visualProcs"},
-	{"unitframes", "swingBar"},
-	{"nameplates", "scaling"},
-	{"blizzard", "luaErrors"},
-	{"blizzard", "eventLog"},
-	{"blizzard", "frameStack"},
-	{"misc", "profileConverter"}
+	{"social", "friendToasts"}
 }
 
 local function MarkNewOptions(options)

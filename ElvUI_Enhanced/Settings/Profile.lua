@@ -33,6 +33,24 @@ P.enhanced = {
 	chat = {
 		dpsLinks = false,
 	},
+	friendToasts = {
+		friends = true,
+		guild = true,
+		online = true,
+		offline = true,
+		combat = true,
+		details = true,
+		classIcon = true,
+		animation = "SHINE",
+		animationSpeed = 1,
+		animationClassColor = false,
+		animationRainbow = false,
+		animationColor = {r = 1, g = 1, b = 1},
+		sound = true,
+		duration = 4,
+		hideChat = true,
+		broadcast = false
+	},
 	character = {
 		animations = false,
 		characterBackground = false,
