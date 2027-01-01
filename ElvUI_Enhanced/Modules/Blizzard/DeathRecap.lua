@@ -1,7 +1,7 @@
 local E, L, V, P, G = unpack(ElvUI)
 if E:GetModule("ElvUI_Enhanced"):IsOff("deathRecap") then return end
 
-local mod = E:GetModule("Enhanced_Blizzard")
+local BL = E:GetModule("Enhanced_Blizzard")
 
 local _G = _G
 local select = select
@@ -315,11 +315,11 @@ local function Amount_OnEnter(self)
 	GameTooltip:Show()
 end
 
-function mod:HideDeathPopup()
+function BL:HideDeathPopup()
 	E:StaticPopup_Hide("DEATH")
 end
 
-function mod:PLAYER_DEAD()
+function BL:PLAYER_DEAD()
 	if StaticPopup_FindVisible("DEATH") then
 		if AddDeath() then
 			lastDeathEvents = true
@@ -332,7 +332,7 @@ function mod:PLAYER_DEAD()
 	end
 end
 
-function mod:COMBAT_LOG_EVENT_UNFILTERED(_, timestamp, event, _, sourceName, sourceFlags, destGUID, destName, destFlags, ...)
+function BL:COMBAT_LOG_EVENT_UNFILTERED(_, timestamp, event, _, sourceName, sourceFlags, destGUID, destName, destFlags, ...)
 	if (band(destFlags, COMBATLOG_FILTER_ME) ~= COMBATLOG_FILTER_ME) or (band(sourceFlags, COMBATLOG_FILTER_ME) == COMBATLOG_FILTER_ME) then return end
 	if event ~= "ENVIRONMENTAL_DAMAGE"
 	and event ~= "RANGE_DAMAGE"
@@ -359,7 +359,7 @@ function mod:COMBAT_LOG_EVENT_UNFILTERED(_, timestamp, event, _, sourceName, sou
 	AddEvent(timestamp, event, sourceName, spellId, spellName, environmentalType, amount, overkill, school, resisted, blocked, absorbed)
 end
 
-function mod:SetItemRef(link, ...)
+function BL:SetItemRef(link, ...)
 	if sub(link, 1, 5) == "death" then
 		local _, id = split(":", link)
 		OpenRecap(tonumber(id))
@@ -369,7 +369,7 @@ function mod:SetItemRef(link, ...)
 	end
 end
 
-function mod:DeathRecap()
+function BL:DeathRecap()
 	if DeathRecapFrame then return end
 	if not E.private.enhanced.deathRecap then return end
 

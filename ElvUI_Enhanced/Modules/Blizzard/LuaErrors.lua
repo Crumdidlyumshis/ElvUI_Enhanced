@@ -1,7 +1,7 @@
 local E, L, V, P, G = unpack(ElvUI)
 if E:GetModule("ElvUI_Enhanced"):IsOffInGlobal("luaErrors") then return end
 
-local mod = E:GetModule("Enhanced_Blizzard")
+local BL = E:GetModule("Enhanced_Blizzard")
 local S = E:GetModule("Skins")
 
 local _G = _G
@@ -24,7 +24,7 @@ local function CreateArrow(frame, id, direction)
 end
 
 -- the window of the lua errors like retail: reload, first, previous, index, next, last and close
-function mod:LuaErrors()
+function BL:LuaErrors()
 	if not IsAddOnLoaded("Blizzard_DebugTools") then
 		LoadAddOn("Blizzard_DebugTools")
 	end

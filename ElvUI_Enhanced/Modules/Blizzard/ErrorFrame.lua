@@ -1,10 +1,10 @@
 local E, L, V, P, G = unpack(ElvUI)
-local mod = E:GetModule("Enhanced_Blizzard")
+local BL = E:GetModule("Enhanced_Blizzard")
 
 local max = math.max
 
 -- ElvUI sets the font and with it the size of the frame, so this has to come after it
-function mod:ErrorFrameSize()
+function BL:ErrorFrameSize()
 	local db = E.db.enhanced.blizzard.errorFrame
 	if not db.enable then return end
 
@@ -15,7 +15,7 @@ function mod:ErrorFrameSize()
 	UIErrorsFrame:Size(db.width * (diff + 1), db.height * (diff * 1.75 + 1))
 end
 
-function mod:ErrorFrameToggle()
+function BL:ErrorFrameToggle()
 	if E.db.enhanced.blizzard.errorFrame.enable then
 		if not self:IsHooked(E, "UpdateBlizzardFonts") then
 			self:SecureHook(E, "UpdateBlizzardFonts", "ErrorFrameSize")

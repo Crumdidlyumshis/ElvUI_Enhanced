@@ -1,7 +1,7 @@
 local E, L, V, P, G = unpack(ElvUI)
 if E:GetModule("ElvUI_Enhanced"):IsOffInGlobal("eventLog") then return end
 
-local mod = E:GetModule("Enhanced_Blizzard")
+local BL = E:GetModule("Enhanced_Blizzard")
 local S = E:GetModule("Skins")
 local TT = E:GetModule("Tooltip")
 
@@ -17,7 +17,7 @@ local GetTime, date, time = GetTime, date, time
 
 -- the event log of retail (/etrace)
 local EventLog = {}
-mod.EventLog = EventLog
+BL.EventLog = EventLog
 
 local MAX_ENTRIES, TRIM = 1000, 100
 local ROW_HEIGHT = 24
@@ -708,7 +708,7 @@ function EventLog:HandleSlashCmd(msg)
 	end
 end
 
-function mod:EventLogInitialize()
+function BL:EventLogInitialize()
 	if not IsAddOnLoaded("Blizzard_DebugTools") then
 		LoadAddOn("Blizzard_DebugTools")
 	end

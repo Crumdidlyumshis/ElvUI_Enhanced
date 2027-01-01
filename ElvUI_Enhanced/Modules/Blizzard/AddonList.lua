@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local mod = E:GetModule("Enhanced_Blizzard")
+local BL = E:GetModule("Enhanced_Blizzard")
 
 local _G = _G
 local ipairs, select, unpack = ipairs, select, unpack
@@ -669,7 +669,7 @@ local function CreateAddonList(startStatus)
 	AddonList_BuildCategories()
 end
 
-function mod:AddonList()
+function BL:AddonList()
 	if IsAddOnLoaded("ACP") then return end
 
 	-- how the addons were at login, to know when a reload is needed

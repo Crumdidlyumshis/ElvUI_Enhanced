@@ -1,7 +1,7 @@
 local E, L, V, P, G = unpack(ElvUI)
 if E:GetModule("ElvUI_Enhanced"):IsOffInGlobal("frameStack") then return end
 
-local mod = E:GetModule("Enhanced_Blizzard")
+local BL = E:GetModule("Enhanced_Blizzard")
 local S = E:GetModule("Skins")
 local CH = E:GetModule("Chat")
 
@@ -19,11 +19,11 @@ local loadstring = loadstring
 
 -- the frame stack of retail (/fstack): ALT for the next frame, SHIFT for its textures and CTRL to inspect it
 local FrameStack = {}
-mod.FrameStack = FrameStack
+BL.FrameStack = FrameStack
 
 -- the table inspector of retail (CTRL in the frame stack, /tinspect)
 local Inspector = {}
-mod.Inspector = Inspector
+BL.Inspector = Inspector
 
 local UPDATE_TIME = 0.1
 local MAX_LINES = 40
@@ -641,7 +641,7 @@ function Inspector:HandleSlashCmd(msg)
 	end
 end
 
-function mod:FrameStackInitialize()
+function BL:FrameStackInitialize()
 	if not IsAddOnLoaded("Blizzard_DebugTools") then
 		LoadAddOn("Blizzard_DebugTools")
 	end

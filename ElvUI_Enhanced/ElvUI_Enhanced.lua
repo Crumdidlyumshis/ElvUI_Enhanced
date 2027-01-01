@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local addon = E:NewModule("ElvUI_Enhanced")
+local EE = E:NewModule("ElvUI_Enhanced")
 local EP = E.Libs.EP
 
 local addonName = ...
@@ -55,11 +55,11 @@ local function gsPopupShow()
 	E:StaticPopup_Show("GS_VERSION_INVALID")
 end
 
-function addon:ColorizeSettingName(name)
+function EE:ColorizeSettingName(name)
 	return format("|cffff8000%s|r", name)
 end
 
-function addon:DBConversions()
+function EE:DBConversions()
 	if E.db.enhanced.general.trainAllButton ~= nil then
 		E.db.enhanced.general.trainAllSkills = E.db.enhanced.general.trainAllButton
 		E.db.enhanced.general.trainAllButton = nil
@@ -156,7 +156,7 @@ function addon:DBConversions()
 end
 
 -- ElvUI does these by itself now, keep what was set here
-function addon:MovedToElvUI()
+function EE:MovedToElvUI()
 	local general = E.db.enhanced.general
 
 	if general.autoRepChange then
@@ -207,7 +207,7 @@ function addon:MovedToElvUI()
 	EnhancedDB.UnitTitle, EnhancedDB.GuildList, EnhancedDB.NPCList = nil, nil, nil
 end
 
-function addon:MoveTitle(title, old, tag)
+function EE:MoveTitle(title, old, tag)
 	if title.enable then return end -- already uses the one of ElvUI
 
 	title.enable = true
@@ -235,7 +235,7 @@ for _, data in ipairs(mergedAddons) do
 	standalone[data[1]] = enabled and reason ~= "MISSING"
 end
 
-function addon:IsStandalone(name)
+function EE:IsStandalone(name)
 	return standalone[name]
 end
 
@@ -251,15 +251,15 @@ local function IsOff(settings, ...)
 	return not value
 end
 
-function addon:IsOff(...)
+function EE:IsOff(...)
 	return IsOff(E.private, ...)
 end
 
-function addon:IsOffInProfile(...)
+function EE:IsOffInProfile(...)
 	return IsOff(E.db, ...)
 end
 
-function addon:IsOffInGlobal(...)
+function EE:IsOffInGlobal(...)
 	return IsOff(E.global, ...)
 end
 
@@ -297,7 +297,7 @@ end
 
 -- uses the settings of the account in place of the ones of the character, which are kept
 local character
-function addon:UpdateAccountWide()
+function EE:UpdateAccountWide()
 	local shared = E.global.enhanced.private
 
 	if E.global.enhanced.accountWide then
@@ -311,7 +311,7 @@ function addon:UpdateAccountWide()
 end
 
 -- also called before the game saves, only the own settings belong to the character
-function addon:RestoreCharacter()
+function EE:RestoreCharacter()
 	if character and character.profile.enhanced == E.global.enhanced.private then
 		character.profile.enhanced = character.enhanced
 	end
@@ -319,7 +319,7 @@ function addon:RestoreCharacter()
 	character = nil
 end
 
-function addon:SetAccountWide(value)
+function EE:SetAccountWide(value)
 	if value and not E.global.enhanced.accountWide then -- start with the ones of this character
 		E:CopyTable(wipe(E.global.enhanced.private), E.private.enhanced)
 	end
@@ -329,12 +329,12 @@ function addon:SetAccountWide(value)
 end
 
 -- the game finds new files only after a restart, not after a reload
-function addon:NeedsRestart()
+function EE:NeedsRestart()
 	return not (E:GetModule("Enhanced_ProfileConverter", true) and self.FriendToastsFound)
 end
 
 -- turns the old ones off, not before login because their saved data has to be loaded once
-function addon:CheckMergedAddons()
+function EE:CheckMergedAddons()
 	if self:NeedsRestart() then
 		E:Print(L["ElvUI Enhanced was updated. Please close the game completely and start it again."])
 		return
@@ -368,7 +368,7 @@ function addon:CheckMergedAddons()
 	E:StaticPopup_Show("ENHANCED_MERGED_ADDON")
 end
 
-function addon:Initialize()
+function EE:Initialize()
 	EnhancedDB = EnhancedDB or {}
 
 	self.version = GetAddOnMetadata("ElvUI_Enhanced", "Version")
@@ -382,7 +382,7 @@ function addon:Initialize()
 	EP:RegisterPlugin(addonName, self.GetOptions)
 
 	if E.db.general.loginmessage then
-		print(format(L["ENH_LOGIN_MSG"], E.media.hexvaluecolor, addon.version))
+		print(format(L["ENH_LOGIN_MSG"], E.media.hexvaluecolor, EE.version))
 	end
 
 	if IsAddOnLoaded("GearScore") and IsAddOnLoaded("BonusScanner") then
@@ -399,7 +399,7 @@ function addon:Initialize()
 end
 
 local function InitializeCallback()
-	addon:Initialize()
+	EE:Initialize()
 end
 
-E:RegisterModule(addon:GetName(), InitializeCallback)
+E:RegisterModule(EE:GetName(), InitializeCallback)
