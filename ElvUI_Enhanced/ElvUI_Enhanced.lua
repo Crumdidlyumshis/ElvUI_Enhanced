@@ -259,6 +259,37 @@ function addon:IsOffInProfile(...)
 	return IsOff(E.db, ...)
 end
 
+function addon:IsOffInGlobal(...)
+	return IsOff(E.global, ...)
+end
+
+-- these were saved for each character, keep them on when any of the characters used them
+local function MoveToGlobal(...)
+	local profiles = ElvPrivateDB and ElvPrivateDB.profiles
+	if not profiles then return end
+
+	for _, profile in pairs(profiles) do
+		local enhanced = profile.enhanced
+		for i = 1, enhanced and select("#", ...) or 0 do
+			local key = select(i, ...)
+			if enhanced[key] then
+				ElvDB = ElvDB or {}
+
+				-- the saved one and the one used until the database is ready
+				for _, settings in ipairs({ElvDB, E}) do
+					settings.global = settings.global or {}
+					settings.global.enhanced = settings.global.enhanced or {}
+					settings.global.enhanced[key] = true
+				end
+			end
+
+			enhanced[key] = nil
+		end
+	end
+end
+
+MoveToGlobal("eventLog", "frameStack", "luaErrors")
+
 -- the game finds new files only after a restart, not after a reload
 function addon:NeedsRestart()
 	return not (E:GetModule("Enhanced_ProfileConverter", true) and self.FriendToastsFound)

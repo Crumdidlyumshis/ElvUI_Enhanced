@@ -109,6 +109,10 @@ local function ReloadPrivate()
 	E:StaticPopup_Show("PRIVATE_RL")
 end
 
+local function ReloadGlobal()
+	E:StaticPopup_Show("GLOBAL_RL")
+end
+
 local function ItemOptions()
 	local M = E:GetModule("Enhanced_Misc")
 	local EI = E:GetModule("Enhanced_EquipmentInfo")
@@ -781,18 +785,18 @@ local function BlizzardOptions()
 	-- Lua Errors
 	local luaErrors = Section(L["Lua Errors"], 5, L["The window with the lua errors like retail: a reload button, arrows to switch between the errors, and long errors are not cut off."])
 	page.args.luaErrors = luaErrors
-	luaErrors.args.luaErrors = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.luaErrors end, function(_, value) E.private.enhanced.luaErrors = value ReloadPrivate() end)
+	luaErrors.args.luaErrors = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.global.enhanced.luaErrors end, function(_, value) E.global.enhanced.luaErrors = value ReloadGlobal() end)
 
 	-- Event Log
 	local eventLog = Section(L["Event Log"], 6, L["Replaces the window of /etrace with the event log of retail: search, filters, pause, marks and a window you can resize."])
 	page.args.eventLog = eventLog
-	eventLog.args.eventLog = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.eventLog end, function(_, value) E.private.enhanced.eventLog = value ReloadPrivate() end)
+	eventLog.args.eventLog = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.global.enhanced.eventLog end, function(_, value) E.global.enhanced.eventLog = value ReloadGlobal() end)
 	eventLog.args.open = ACH:Execute(L["Open"], nil, 2, function() local log = B.EventLog if log then log:Show() end end, nil, nil, nil, nil, nil, function() return not B.EventLog end)
 
 	-- Frame Stack
 	local frameStack = Section(L["Frame Stack"], 7, L["Upgrades /fstack like retail: ALT picks the next frame, SHIFT shows its textures and CTRL opens a window with everything about it. That window also opens with /tinspect."])
 	page.args.frameStack = frameStack
-	frameStack.args.frameStack = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.frameStack end, function(_, value) E.private.enhanced.frameStack = value ReloadPrivate() end)
+	frameStack.args.frameStack = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.global.enhanced.frameStack end, function(_, value) E.global.enhanced.frameStack = value ReloadGlobal() end)
 	frameStack.args.open = ACH:Execute(L["Open"], nil, 2, function() FrameStackTooltip_Toggle() end, nil, nil, nil, nil, nil, function() return not B.FrameStack end)
 
 	return page

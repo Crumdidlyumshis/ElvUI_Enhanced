@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-if E:GetModule("ElvUI_Enhanced"):IsOff("luaErrors") then return end
+if E:GetModule("ElvUI_Enhanced"):IsOffInGlobal("luaErrors") then return end
 
 local mod = E:GetModule("Enhanced_Blizzard")
 local S = E:GetModule("Skins")
