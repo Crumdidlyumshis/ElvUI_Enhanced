@@ -732,6 +732,31 @@ local function UnitFrameOptions()
 	classIcon.args.xOffset = ACH:Range(L["X-Offset"], nil, 3, {min = -100, max = 100, step = 1})
 	classIcon.args.yOffset = ACH:Range(L["Y-Offset"], nil, 4, {min = -80, max = 40, step = 1})
 
+	-- Dragon Overlay
+	local DO = GetModule("Enhanced_DragonOverlay")
+	local function dragonDisabled() return not DO.Initialized end
+	local dragon = Section(L["Dragon Overlay"], 5, L["Puts a dragon around the unit frames of elite, rare and boss enemies. It fits itself to the height of the frame."], function(info) return E.db.enhanced.dragonOverlay[info[#info]] end, function(info, value) E.db.enhanced.dragonOverlay[info[#info]] = value DO:UpdateSettings() end)
+	page.args.dragonOverlay = dragon
+	dragon.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.dragonOverlay end, function(_, value) E.private.enhanced.dragonOverlay = value ReloadPrivate() end)
+	dragon.args.design = ACH:Select(L["Design"], nil, 2, {Classic = L["Classic"], Modern = L["Modern"]}, nil, nil, nil, nil, dragonDisabled)
+	dragon.args.side = ACH:Select(L["Side"], L["The dragon of your own frame is on the other side."], 3, {LEFT = L["Left"], RIGHT = L["Right"]}, nil, nil, nil, nil, dragonDisabled)
+	dragon.args.scale = ACH:Range(L["Scale"], nil, 4, {min = 0.5, max = 2, step = 0.01, isPercent = true}, nil, nil, nil, dragonDisabled)
+	dragon.args.xOffset = ACH:Range(L["X-Offset"], nil, 5, {min = -100, max = 100, step = 1}, nil, nil, nil, dragonDisabled)
+	dragon.args.yOffset = ACH:Range(L["Y-Offset"], nil, 6, {min = -100, max = 100, step = 1}, nil, nil, nil, dragonDisabled)
+	dragon.args.units = ACH:MultiSelect(L["Unit Frames"], nil, 7, {target = L["Target"], focus = L["Focus"], boss = L["Boss"], player = L["Player"]}, nil, nil, function(_, key) return E.db.enhanced.dragonOverlay.units[key] end, function(_, key, value) E.db.enhanced.dragonOverlay.units[key] = value DO:UpdateSettings() end, dragonDisabled)
+
+	for index, data in ipairs({{"elite", L["Elite"]}, {"rareelite", L["Rare Elite"]}, {"rare", L["Rare"]}, {"worldboss", L["Boss"]}, {"player", L["Player"]}}) do
+		local key, name = unpack(data)
+		local group = InlineGroup(name, 10 + index, nil, nil, dragonDisabled)
+		dragon.args[key] = group
+		group.args.style = ACH:Select(L["Style"], nil, 1, {NONE = L["None"], DRAGON = L["Dragon"], WINGED = L["Winged Dragon"]}, nil, nil, function() return E.db.enhanced.dragonOverlay[key].style end, function(_, value) E.db.enhanced.dragonOverlay[key].style = value DO:UpdateSettings() end)
+		group.args.color = ACH:Color(L["COLOR"], nil, 2, nil, nil, ColorGetter(function() return E.db.enhanced.dragonOverlay[key].color end, function() return P.enhanced.dragonOverlay[key].color end), function(_, r, g, b)
+			local color = E.db.enhanced.dragonOverlay[key].color
+			color.r, color.g, color.b = r, g, b
+			DO:UpdateSettings()
+		end)
+	end
+
 	SwingBarOptions(page)
 
 	return page
@@ -978,7 +1003,8 @@ local whatsNew = {
 	{"tooltip", "mouseoverAuras"},
 	{"blizzard", "movableFrames"},
 	{"blizzard", "levelUp"},
-	{"maps", "trackingIcons"}
+	{"maps", "trackingIcons"},
+	{"unitframes", "dragonOverlay"}
 }
 
 local function MarkNewOptions(options)

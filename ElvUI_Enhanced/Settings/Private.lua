@@ -5,6 +5,7 @@ V.enhanced = {
 	auraReminder = false,
 	cooldownBar = false,
 	deathRecap = false,
+	dragonOverlay = false,
 	fasterLoot = false,
 	friendsList = false,
 	friendToasts = false,

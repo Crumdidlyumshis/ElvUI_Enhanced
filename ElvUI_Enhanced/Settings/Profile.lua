@@ -136,6 +136,24 @@ P.enhanced = {
 			}
 		}
 	},
+	dragonOverlay = {
+		design = "Classic",
+		side = "RIGHT",
+		scale = 1,
+		xOffset = 0,
+		yOffset = 0,
+		units = {
+			target = true,
+			focus = true,
+			boss = true,
+			player = false
+		},
+		elite = {style = "DRAGON", color = {r = 1, g = 0.78, b = 0.31}},
+		rareelite = {style = "WINGED", color = {r = 0.8, g = 0.84, b = 0.9}},
+		rare = {style = "DRAGON", color = {r = 0.8, g = 0.84, b = 0.9}},
+		worldboss = {style = "WINGED", color = {r = 1, g = 0.78, b = 0.31}},
+		player = {style = "WINGED", color = {r = 1, g = 0.78, b = 0.31}}
+	},
 	levelUp = {
 		stats = true,
 		talents = true,
