@@ -20,7 +20,8 @@ local EventLog = {}
 mod.EventLog = EventLog
 
 local MAX_ENTRIES, TRIM = 1000, 100
-local ROW_HEIGHT = 18
+local ROW_HEIGHT = 24
+local BUTTON_SIZE = 18
 local UPDATE_TIME = 0.1
 
 local log, results, filterList, rows, parts = {}, {}, {}, {}, {}
@@ -389,7 +390,7 @@ function EventLog:CreateRow(index)
 	row.remove:SetScript("OnClick", Remove_OnClick)
 	S:HandleCloseButton(row.remove)
 	row.remove:ClearAllPoints()
-	row.remove:Size(ROW_HEIGHT)
+	row.remove:Size(BUTTON_SIZE)
 	row.remove:SetHitRectInsets(0, 0, 0, 0)
 	row.remove:Point("LEFT", 0, 0)
 
@@ -397,17 +398,17 @@ function EventLog:CreateRow(index)
 	row.check:SetScript("OnClick", Check_OnClick)
 	S:HandleCheckBox(row.check)
 	row.check:ClearAllPoints()
-	row.check:Size(ROW_HEIGHT + 4)
+	row.check:Size(BUTTON_SIZE + 4)
 	row.check:Point("LEFT", row.remove, "RIGHT", 0, 0)
 
 	row.time = row:CreateFontString(nil, "OVERLAY")
-	row.time:FontTemplate(nil, 11)
+	row.time:FontTemplate(nil, 12)
 	row.time:SetTextColor(.6, .6, .6)
 	row.time:SetJustifyH("RIGHT")
 	row.time:Point("RIGHT", -2, 0)
 
 	row.text = row:CreateFontString(nil, "OVERLAY")
-	row.text:FontTemplate(nil, 12)
+	row.text:FontTemplate(nil, 13)
 	row.text:SetJustifyH("LEFT")
 	row.text:Height(ROW_HEIGHT) -- only one line
 
@@ -420,7 +421,7 @@ function EventLog:UpdateRow(row, data, index)
 	local db = self:DB()
 
 	-- every other row is a bit lighter, it belongs to the entry so it moves along with it
-	local shade = index % 2 == 0 and .07 or .06
+	local shade = index % 2 == 0 and .083 or .075
 	row.background:SetTexture(shade, shade, shade)
 
 	row.text:ClearAllPoints()
