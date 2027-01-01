@@ -139,6 +139,7 @@ P.enhanced = {
 	dragonOverlay = {
 		design = "Classic",
 		side = "RIGHT",
+		layer = "BELOW",
 		scale = 1,
 		xOffset = 0,
 		yOffset = 0,

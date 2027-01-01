@@ -509,3 +509,7 @@ L["Side"] = true
 L["The dragon of your own frame is on the other side."] = true
 L["Unit Frames"] = true
 L["Winged Dragon"] = true
+L["Layer"] = true
+L["Above Text"] = true
+L["Below Text"] = true
+L["Behind Frame"] = true

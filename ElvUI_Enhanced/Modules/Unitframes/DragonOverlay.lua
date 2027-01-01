@@ -5,6 +5,7 @@ if EE:IsOff("dragonOverlay") then return end
 local DO = E:NewModule("Enhanced_DragonOverlay", "AceEvent-3.0")
 
 local _G = _G
+local max = math.max
 local pairs = pairs
 
 local CreateFrame = CreateFrame
@@ -29,6 +30,13 @@ local units = {
 for i = 1, 4 do
 	units["boss"..i] = "ElvUF_Boss"..i
 end
+
+-- compared to the unit frame, its texts are 100 above it
+local levels = {
+	ABOVE = 150,
+	BELOW = 50,
+	BEHIND = -1
+}
 
 local overlays = {}
 
@@ -72,7 +80,7 @@ function DO:Update(unit)
 		overlay:SetPoint("TOPLEFT", frame, "TOPRIGHT", -design.edge * scale + db.xOffset, design.top * scale + db.yOffset)
 	end
 
-	overlay:SetFrameLevel(frame:GetFrameLevel() + 50) -- above the bars, below the texts
+	overlay:SetFrameLevel(max(frame:GetFrameLevel() + (levels[db.layer] or levels.BELOW), 0))
 	overlay:Show()
 end
 
