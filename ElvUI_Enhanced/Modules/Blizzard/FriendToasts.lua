@@ -34,8 +34,8 @@ local MAX_LINE_WIDTH = BN_TOAST_MAX_LINE_WIDTH or 196
 local BREATH_TIME = 2.4
 local RAINBOW_TIME, RAINBOW_PIECE, RAINBOW_SIZE = 4, 6, 2
 local SHINES, SHINE_TIME, SHINE_LENGTH = 2, 1.2, 190
-local SWIPE_TIME, SWIPE_LENGTH, SWIPE_ROWS, SWIPE_ALPHA = 1.1, 220, 10, 0.35
-local FLASH_START, FLASH_TIME, FLASH_ALPHA = 0.65, 1.1, 0.3
+local SWIPE_TIME, SWIPE_LENGTH, SWIPE_ROWS, SWIPE_ALPHA = 1, 220, 10, 0.65
+local FLASH_START, FLASH_TIME, FLASH_ALPHA = 0.85, 0.8, 0.5
 local GRADIENT = [[Interface\AddOns\ElvUI_Enhanced\Media\Textures\Shine]]
 local BORDER_KEY = "FriendToasts"
 
@@ -314,7 +314,7 @@ local function Smooth(progress)
 	return progress * progress * (3 - 2 * progress)
 end
 
--- a soft band from the top left to the bottom right corner, everything lights up when it leaves and fades out slowly
+-- a soft band from the top left to the bottom right corner, then a short flash which fades out
 local function MoveSwipe(self, elapsed)
 	self.timer = self.timer + elapsed * E.db.enhanced.friendToasts.animationSpeed
 
