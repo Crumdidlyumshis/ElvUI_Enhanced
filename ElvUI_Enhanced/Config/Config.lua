@@ -100,9 +100,9 @@ local function ColorGetter(getColors, getDefaults, hasAlpha)
 	end
 end
 
--- colors and icon of the rainbow chat logo
-local function RainbowText(text)
-	return format("%s %s", E:TextureString(E.Media.ChatLogos.Rainbow, ":16:16"), E:TextGradient(text, E:HexsToRGBs(nil, "FD3E44", "FE9849", "FFDE4B", "6DFD65", "54C4FC", "A35DFA", "C679FB", "FE81C1")))
+-- icon and colors of the rainbow chat logo
+local function RainbowText(text, plain)
+	return format("%s %s", E:TextureString(E.Media.ChatLogos.Rainbow, ":16:16"), plain and text or E:TextGradient(text, E:HexsToRGBs(nil, "FD3E44", "FE9849", "FFDE4B", "6DFD65", "54C4FC", "A35DFA", "C679FB", "FE81C1")))
 end
 
 local function ReloadPrivate()
@@ -373,7 +373,7 @@ local function FriendToastsOptions(page)
 	local function noAnimation() return disabled() or E.db.enhanced.friendToasts.animation == "NONE" end
 	local function onlyRainbow() return noAnimation() or E.db.enhanced.friendToasts.animation == "RAINBOW" end
 	local function noColor() return onlyRainbow() or E.db.enhanced.friendToasts.animationRainbow end
-	animation.args.animation = ACH:Select(L["Effect"], L["Plays when the alert appears."], 1, {NONE = L["None"], SHINE = L["Border Shine"], SHINEGLOW = L["Border Shine and Glow"], GLOW = L["Breathing Glow"], BORDER = L["Moving Border"], RAINBOW = RainbowText(L["Solid Moving Border"]), SWIPE = L["Swipe"], SPARKLES = L["Sparkles"]})
+	animation.args.animation = ACH:Select(L["Effect"], L["Plays when the alert appears."], 1, {NONE = L["None"], SHINE = L["Border Shine"], SHINEGLOW = L["Border Shine and Glow"], GLOW = L["Breathing Glow"], BORDER = L["Moving Border"], RAINBOW = RainbowText(L["Solid Moving Border"], true), SWIPE = L["Swipe"], SPARKLES = L["Sparkles"]})
 	animation.args.animationSpeed = ACH:Range(L["Speed"], nil, 2, {min = 0.25, max = 3, step = 0.05, isPercent = true}, nil, nil, nil, noAnimation)
 	animation.args.animationClassColor = ACH:Toggle(L["Class Color"], L["Uses the class color of the player instead of the custom color."], 3, nil, nil, nil, nil, nil, noColor)
 	animation.args.animationColor = ACH:Color(L["Custom Color"], nil, 4, nil, nil, ColorGetter(function() return E.db.enhanced.friendToasts.animationColor end, function() return P.enhanced.friendToasts.animationColor end), function(_, r, g, b)
@@ -381,8 +381,8 @@ local function FriendToastsOptions(page)
 		color.r, color.g, color.b = r, g, b
 		FT:Preview()
 	end, function() return noColor() or E.db.enhanced.friendToasts.animationClassColor end)
-	local rainbow = RainbowText(L["Rainbow"])
-	animation.args.animationRainbow = ACH:Toggle(function() return onlyRainbow() and L["Rainbow"] or rainbow end, L["Uses all colors of the rainbow instead of one."], 5, nil, nil, nil, nil, nil, onlyRainbow)
+	local rainbow, greyRainbow = RainbowText(L["Rainbow"]), RainbowText(L["Rainbow"], true)
+	animation.args.animationRainbow = ACH:Toggle(function() return onlyRainbow() and greyRainbow or rainbow end, L["Uses all colors of the rainbow instead of one."], 5, nil, nil, nil, nil, nil, onlyRainbow)
 
 	local chat = InlineGroup(L["Chat"], 6, nil, nil, disabled)
 	toasts.args.chat = chat

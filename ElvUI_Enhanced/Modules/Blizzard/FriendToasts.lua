@@ -101,7 +101,9 @@ local function BreatheGlow(self, elapsed)
 
 	local alpha = (1 - cos(self.timer / BREATH_TIME * 2 * pi)) / 2
 	self:SetBackdropBorderColor(self.r, self.g, self.b, alpha)
-	self.inner:SetBackdropBorderColor(self.r, self.g, self.b, alpha)
+	for _, layer in ipairs(self.layers) do
+		layer:SetBackdropBorderColor(self.r, self.g, self.b, alpha)
+	end
 end
 
 local function GetRainbow(hue)
@@ -135,11 +137,14 @@ local function CreateGlow(toast)
 	local glow = toast:CreateShadow(8, true)
 	glow:SetScript("OnUpdate", BreatheGlow)
 
-	-- a second one on top of it, makes the part next to the border brighter
-	local inner = toast:CreateShadow(4, true)
-	inner:SetParent(glow)
-	inner:SetFrameLevel(glow:GetFrameLevel())
-	glow.inner = inner
+	-- more on top of it, they make it brighter towards the border
+	glow.layers = {}
+	for i, size in ipairs({7, 5, 4}) do
+		local layer = toast:CreateShadow(size, true)
+		layer:SetParent(glow)
+		layer:SetFrameLevel(glow:GetFrameLevel())
+		glow.layers[i] = layer
+	end
 
 	return glow
 end
