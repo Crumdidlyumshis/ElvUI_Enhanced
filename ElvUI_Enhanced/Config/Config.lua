@@ -106,7 +106,7 @@ local function RainbowText(text, plain)
 end
 
 local function ReloadPrivate()
-	E:StaticPopup_Show("PRIVATE_RL")
+	E:StaticPopup_Show(E.global.enhanced.accountWide and "GLOBAL_RL" or "PRIVATE_RL")
 end
 
 local function ReloadGlobal()
@@ -874,6 +874,9 @@ function EE:GetOptions()
 	options.args.title = ACH:Description(title, 1, nil, nil, nil, nil, nil, "full")
 	options.args.title.dialogControl = "Enhanced_Title"
 	options.args.version = ACH:Header(format("%s %s", L["Version"], EE.version or ""), 2)
+	options.args.accountWide = ACH:Toggle(L["Save settings account-wide"], L["When unchecked, the features you turn on here are only saved for this character. Colors, sizes and other options are saved in your ElvUI profile."], 3, nil, function(_, value)
+		return value and L["All characters will use the features which are turned on for this character. Continue?"] or L["Each character will use its own features again. Continue?"]
+	end, "full", function() return E.global.enhanced.accountWide end, function(_, value) EE:SetAccountWide(value) ReloadGlobal() end)
 
 	options.args.items = ItemOptions()
 	options.args.combat = CombatOptions()

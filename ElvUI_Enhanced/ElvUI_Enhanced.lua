@@ -290,6 +290,44 @@ end
 
 MoveToGlobal("eventLog", "frameStack", "luaErrors")
 
+-- the files below should already load by the settings of the account
+if not IsOff(E.global, "accountWide") and E.private then
+	E.private.enhanced = E.global.enhanced.private or {}
+end
+
+-- uses the settings of the account in place of the ones of the character, which are kept
+local character
+function addon:UpdateAccountWide()
+	local shared = E.global.enhanced.private
+
+	if E.global.enhanced.accountWide then
+		if E.private.enhanced ~= shared then
+			character = {profile = E.private, enhanced = E.private.enhanced}
+			E.private.enhanced = shared
+		end
+	else
+		self:RestoreCharacter()
+	end
+end
+
+-- also called before the game saves, only the own settings belong to the character
+function addon:RestoreCharacter()
+	if character and character.profile.enhanced == E.global.enhanced.private then
+		character.profile.enhanced = character.enhanced
+	end
+
+	character = nil
+end
+
+function addon:SetAccountWide(value)
+	if value and not E.global.enhanced.accountWide then -- start with the ones of this character
+		E:CopyTable(wipe(E.global.enhanced.private), E.private.enhanced)
+	end
+
+	E.global.enhanced.accountWide = value
+	self:UpdateAccountWide()
+end
+
 -- the game finds new files only after a restart, not after a reload
 function addon:NeedsRestart()
 	return not (E:GetModule("Enhanced_ProfileConverter", true) and self.FriendToastsFound)
@@ -334,6 +372,10 @@ function addon:Initialize()
 	EnhancedDB = EnhancedDB or {}
 
 	self.version = GetAddOnMetadata("ElvUI_Enhanced", "Version")
+
+	self:UpdateAccountWide()
+	E.charSettings.RegisterCallback(self, "OnDatabaseShutdown", "RestoreCharacter")
+	E.charSettings.RegisterCallback(self, "OnProfileShutdown", "RestoreCharacter")
 
 	self:DBConversions()
 
