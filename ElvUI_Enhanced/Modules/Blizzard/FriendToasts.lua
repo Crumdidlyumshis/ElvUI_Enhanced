@@ -33,9 +33,10 @@ local TOAST_ICONS = [[Interface\FriendsFrame\UI-Toast-ToastIcons]]
 local MAX_LINE_WIDTH = BN_TOAST_MAX_LINE_WIDTH or 196
 local BREATH_TIME = 2.4
 local RAINBOW_TIME, RAINBOW_PIECE, RAINBOW_SIZE = 4, 6, 2
-local SWIPE_TIME, SWIPE_TAIL, SWIPE_FRONT, SWIPE_ROWS, SWIPE_ALPHA = 0.6, 90, 45, 10, 0.5
-local FLASH_IN, FLASH_OUT, FLASH_ALPHA = 0.08, 0.45, 0.7
-local SHINES, SHINE_TIME, SHINE_TAIL, SHINE_FRONT = 2, 1.2, 130, 50
+local SHINES, SHINE_TIME, SHINE_LENGTH = 2, 1.2, 190
+local SWIPE_TIME, SWIPE_LENGTH, SWIPE_ROWS, SWIPE_ALPHA = 1.1, 220, 10, 0.35
+local FLASH_START, FLASH_TIME, FLASH_ALPHA = 0.65, 1.1, 0.3
+local GRADIENT = [[Interface\AddOns\ElvUI_Enhanced\Media\Textures\Shine]]
 local BORDER_KEY = "FriendToasts"
 
 local queue, classes, whispers = {}, {}, {}
@@ -152,35 +153,27 @@ local function CreateOverlay(toast, onUpdate)
 	return frame
 end
 
--- the part of a gradient from start to stop which is on this side
-local function UpdatePiece(piece, start, stop, first, length, c1, c2)
-	local from, to = max(start, first), min(stop, first + length)
+-- the part of the gradient from start on which is on this side, an image because SetGradientAlpha does not show everywhere
+local function UpdatePiece(piece, start, size, first, length, r, g, b, a)
+	local from, to = max(start, first), min(start + size, first + length)
 	if to <= from then
 		piece:Hide()
 		return
 	end
 
-	local p1, p2 = (from - start) / (stop - start), (to - start) / (stop - start)
-	local r1, g1, b1, a1 = c1[1] + (c2[1] - c1[1]) * p1, c1[2] + (c2[2] - c1[2]) * p1, c1[3] + (c2[3] - c1[3]) * p1, c1[4] + (c2[4] - c1[4]) * p1
-	local r2, g2, b2, a2 = c1[1] + (c2[1] - c1[1]) * p2, c1[2] + (c2[2] - c1[2]) * p2, c1[3] + (c2[3] - c1[3]) * p2, c1[4] + (c2[4] - c1[4]) * p2
-
+	local p1, p2 = (from - start) / size, (to - start) / size
 	piece:ClearAllPoints()
-	if piece.vertical then -- the gradient starts at the bottom, the shine goes down
+	if piece.vertical then -- turned, goes from the top to the bottom
 		piece:SetPoint(piece.point, 0, first - from)
 		piece:SetHeight(to - from)
-		piece:SetGradientAlpha("VERTICAL", r2, g2, b2, a2, r1, g1, b1, a1)
+		piece:SetTexCoord(p1, 0, p2, 0, p1, 1, p2, 1)
 	else
 		piece:SetPoint(piece.point, from - first, piece.offset or 0)
 		piece:SetWidth(to - from)
-		piece:SetGradientAlpha("HORIZONTAL", r1, g1, b1, a1, r2, g2, b2, a2)
+		piece:SetTexCoord(p1, p2, 0, 1)
 	end
+	piece:SetVertexColor(r, g, b, a)
 	piece:Show()
-end
-
--- a long tail, bright in the middle and a short soft front
-local function UpdateSide(shine, name, middle, first, length)
-	UpdatePiece(shine[name.."Tail"], middle - SHINE_TAIL, middle, first, length, shine.tail, shine.center)
-	UpdatePiece(shine[name.."Front"], middle, middle + SHINE_FRONT, first, length, shine.center, shine.front)
 end
 
 -- goes from the top left corner along both ways and meets in the bottom right one
@@ -194,32 +187,29 @@ local function MoveShine(self, elapsed)
 	end
 
 	local width, height = self:GetWidth(), self:GetHeight()
-	local middle = (progress % 1) * (width + height + SHINE_TAIL + SHINE_FRONT) - SHINE_FRONT
-	if self.rainbow then -- every part of the border has its own color
-		local path, tail, center, front = width + height, self.tail, self.center, self.front
-		tail[1], tail[2], tail[3] = GetRainbow((middle - SHINE_TAIL) / path)
-		center[1], center[2], center[3] = GetRainbow(middle / path)
-		front[1], front[2], front[3] = GetRainbow((middle + SHINE_FRONT) / path)
+	local path = width + height
+	local start = (progress % 1) * (path + SHINE_LENGTH) - SHINE_LENGTH
+	local r, g, b = self.r, self.g, self.b
+	if self.rainbow then
+		r, g, b = GetRainbow(start / path)
 	end
 
-	UpdateSide(self, "top", middle, 0, width)
-	UpdateSide(self, "right", middle, width, height)
-	UpdateSide(self, "left", middle, 0, height)
-	UpdateSide(self, "bottom", middle, height, width)
+	UpdatePiece(self.top, start, SHINE_LENGTH, 0, width, r, g, b, 1)
+	UpdatePiece(self.right, start, SHINE_LENGTH, width, height, r, g, b, 1)
+	UpdatePiece(self.left, start, SHINE_LENGTH, 0, height, r, g, b, 1)
+	UpdatePiece(self.bottom, start, SHINE_LENGTH, height, width, r, g, b, 1)
 end
 
 local function CreateShine(toast)
 	local shine = CreateOverlay(toast, MoveShine)
 
 	for name, point in pairs({top = "TOPLEFT", left = "TOPLEFT", right = "TOPRIGHT", bottom = "BOTTOMLEFT"}) do
-		for _, part in ipairs({"Tail", "Front"}) do
-			local piece = shine:CreateTexture(nil, "OVERLAY")
-			piece:SetTexture(E.media.blankTex)
-			piece:SetBlendMode("ADD")
-			piece.point = point
-			piece.vertical = name == "left" or name == "right"
-			shine[name..part] = piece
-		end
+		local piece = shine:CreateTexture(nil, "OVERLAY")
+		piece:SetTexture(GRADIENT)
+		piece:SetBlendMode("ADD")
+		piece.point = point
+		piece.vertical = name == "left" or name == "right"
+		shine[name] = piece
 	end
 
 	return shine
@@ -228,20 +218,15 @@ end
 local function StartShine(shine, color)
 	local size = E:Scale(E.twoPixelsPlease and 2 or 1) -- same as the border of SetTemplate
 	for _, name in ipairs({"top", "left", "right", "bottom"}) do
-		for _, part in ipairs({"Tail", "Front"}) do
-			local piece = shine[name..part]
-			if piece.vertical then
-				piece:SetWidth(size)
-			else
-				piece:SetHeight(size)
-			end
+		local piece = shine[name]
+		if piece.vertical then
+			piece:SetWidth(size)
+		else
+			piece:SetHeight(size)
 		end
 	end
 
-	local r, g, b = color.r, color.g, color.b
-	shine.tail = {r, g, b, 0}
-	shine.front = {r, g, b, 0}
-	shine.center = {(r + 1) / 2, (g + 1) / 2, (b + 1) / 2, 1}
+	shine.r, shine.g, shine.b = color.r, color.g, color.b
 	shine.rainbow = E.db.enhanced.friendToasts.animationRainbow
 	shine.timer = 0
 
@@ -304,60 +289,48 @@ local function StartRainbow(frame, toast)
 	frame:Show()
 end
 
--- a soft band from the top left to the bottom right corner, then a flash that fades out
+local function Smooth(progress)
+	return progress * progress * (3 - 2 * progress)
+end
+
+-- a soft band from the top left to the bottom right corner, everything lights up when it leaves and fades out slowly
 local function MoveSwipe(self, elapsed)
 	self.timer = self.timer + elapsed * E.db.enhanced.friendToasts.animationSpeed
 
-	local width = self:GetWidth()
 	local progress = self.timer / SWIPE_TIME
-	if progress < 1 then
-		local path = width + self:GetHeight()
-		local middle = progress * (path + SWIPE_TAIL + SWIPE_FRONT) - SWIPE_FRONT
-		if self.rainbow then
-			local tail, center, front = self.tail, self.center, self.front
-			tail[1], tail[2], tail[3] = GetRainbow((middle - SWIPE_TAIL) / path)
-			center[1], center[2], center[3] = GetRainbow(middle / path)
-			front[1], front[2], front[3] = GetRainbow((middle + SWIPE_FRONT) / path)
-		end
-
-		for _, row in ipairs(self.rows) do -- lower ones are later, this makes it diagonal
-			local x = middle + row.Tail.offset
-			UpdatePiece(row.Tail, x - SWIPE_TAIL, x, 0, width, self.tail, self.center)
-			UpdatePiece(row.Front, x, x + SWIPE_FRONT, 0, width, self.center, self.front)
-		end
-
+	local fade = (self.timer - SWIPE_TIME) / FLASH_TIME
+	if fade >= 1 then
+		self:Hide()
 		return
 	end
 
-	if not self.flash:IsShown() then
-		for _, row in ipairs(self.rows) do
-			row.Tail:Hide()
-			row.Front:Hide()
+	local width = self:GetWidth()
+	local path = width + self:GetHeight()
+	local start = Smooth(min(progress, 1)) * (path + SWIPE_LENGTH) - SWIPE_LENGTH
+	for _, row in ipairs(self.rows) do -- lower ones are later, this makes it diagonal
+		local r, g, b = self.r, self.g, self.b
+		if self.rainbow then
+			r, g, b = GetRainbow((start + row.offset) / path)
 		end
-		self.flash:Show()
+		UpdatePiece(row, start + row.offset, SWIPE_LENGTH, 0, width, r, g, b, SWIPE_ALPHA)
 	end
 
-	local flash = self.timer - SWIPE_TIME
-	if flash < FLASH_IN then
-		self.flash:SetAlpha(FLASH_ALPHA * flash / FLASH_IN)
-	elseif flash < FLASH_IN + FLASH_OUT then
-		self.flash:SetAlpha(FLASH_ALPHA * (1 - (flash - FLASH_IN) / FLASH_OUT) ^ 2)
-	else
-		self:Hide()
+	local light = 0
+	if fade > 0 then
+		light = 1 - Smooth(fade)
+	elseif progress > FLASH_START then
+		light = Smooth((progress - FLASH_START) / (1 - FLASH_START))
 	end
+	self.flash:SetVertexColor(self.r, self.g, self.b, light * FLASH_ALPHA)
 end
 
 local function CreateSwipe(frame)
 	frame.rows = {}
 	for i = 1, SWIPE_ROWS do
-		local row = {}
-		for _, part in ipairs({"Tail", "Front"}) do
-			local piece = frame:CreateTexture(nil, "OVERLAY")
-			piece:SetTexture(E.media.blankTex)
-			piece:SetBlendMode("ADD")
-			piece.point = "TOPLEFT"
-			row[part] = piece
-		end
+		local row = frame:CreateTexture(nil, "OVERLAY")
+		row:SetTexture(GRADIENT)
+		row:SetBlendMode("ADD")
+		row.point = "TOPLEFT"
 		frame.rows[i] = row
 	end
 
@@ -372,24 +345,15 @@ local function StartSwipe(frame, toast, color)
 	local size = ceil(height / SWIPE_ROWS / pixel) * pixel -- full pixels, there would be lines between the rows
 	for i, row in ipairs(frame.rows) do
 		local offset = (i - 1) * size
-		for _, piece in pairs(row) do
-			piece.offset = -offset
-			piece:SetHeight(max(min(size, height - offset), 0.001))
-			piece:SetAlpha(offset < height and 1 or 0)
-		end
+		row.offset = -offset
+		row:SetHeight(max(min(size, height - offset), 0.001))
 	end
 
-	local r, g, b = color.r, color.g, color.b
-	frame.tail = {r, g, b, 0}
-	frame.front = {r, g, b, 0}
-	frame.center = {(r + 1) / 2, (g + 1) / 2, (b + 1) / 2, SWIPE_ALPHA}
 	frame.rainbow = E.db.enhanced.friendToasts.animationRainbow
-
+	frame.r, frame.g, frame.b = color.r, color.g, color.b
 	if frame.rainbow then
-		r, g, b = 1, 1, 1
+		frame.r, frame.g, frame.b = 1, 1, 1
 	end
-	frame.flash:SetVertexColor((r + 1) / 2, (g + 1) / 2, (b + 1) / 2)
-	frame.flash:Hide()
 
 	frame.timer = 0
 	MoveSwipe(frame, 0)
