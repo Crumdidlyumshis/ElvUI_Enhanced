@@ -448,18 +448,12 @@ local function CreateAddonList(startStatus)
 	S:HandleCloseButton(close, addonList)
 
 	-- retail has a list of the characters here, in game 3.3.5a only changes the addons of this one
-	local character = CreateFrame("Frame", nil, addonList)
-	character:Size(160, 20)
-	character:Point("TOPLEFT", 12, -32)
-	character:SetTemplate()
-
-	local characterName = CreateText(13, "LEFT", character, "LEFT", 7, 0)
-	characterName:SetParent(character)
-	characterName:SetText(E.myname)
+	local character = CreateText(13, "LEFT", addonList, "TOPLEFT", 24, -42)
+	character:SetText(E.myname)
 
 	local forceLoad = CreateFrame("CheckButton", "$parentForceLoad", addonList, "UICheckButtonTemplate")
 	forceLoad:Size(26)
-	forceLoad:Point("LEFT", character, "RIGHT", 20, 0)
+	forceLoad:Point("LEFT", addonList, "TOPLEFT", 192, -42)
 	S:HandleCheckBox(forceLoad)
 	forceLoad:SetScript("OnClick", function(self)
 		SetCVar("checkAddonVersion", self:GetChecked() and "0" or "1")
