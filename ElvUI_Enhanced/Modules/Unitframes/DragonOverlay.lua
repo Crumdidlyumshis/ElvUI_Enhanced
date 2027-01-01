@@ -13,12 +13,16 @@ local UnitClassification = UnitClassification
 local UnitIsPlayer = UnitIsPlayer
 
 local FOLDER = [[Interface\AddOns\ElvUI_Enhanced\Media\Textures\Dragons\]]
-local SIZE = 256
 
 -- where the corners of the unit frame are on the texture, from its left and top
 local designs = {
-	Classic = {edge = 102, top = 26, bottom = 118},
-	Modern = {edge = 99, top = 24, bottom = 122}
+	Classic = {file = "Classic", size = 256, edge = 102, top = 26, bottom = 118, winged = true},
+	Modern = {file = "Modern", size = 256, edge = 99, top = 24, bottom = 122, winged = true},
+	-- from SimpleRareElite, see the files next to the textures
+	Blurry = {file = "SimpleRareElite\\Blurry", size = 128, edge = 78, top = 27, bottom = 84},
+	Round = {file = "SimpleRareElite\\Round", size = 128, edge = 82, top = 10, bottom = 79},
+	Tiny = {file = "SimpleRareElite\\Tiny", size = 128, edge = 86, top = 10, bottom = 79},
+	Wing = {file = "SimpleRareElite\\Wing", size = 128, edge = 84, top = 15, bottom = 69}
 }
 
 local units = {
@@ -67,12 +71,12 @@ function DO:Update(unit)
 	local left = (db.side == "LEFT") ~= (unit == "player") -- the one of the player looks at the target
 
 	local texture = overlay.texture
-	texture:SetTexture(FOLDER..(designs[db.design] and db.design or "Classic")..(style.style == "WINGED" and "Winged" or ""))
+	texture:SetTexture(FOLDER..design.file..(design.winged and style.style == "WINGED" and "Winged" or ""))
 	texture:SetVertexColor(style.color.r, style.color.g, style.color.b)
 	texture:SetTexCoord(left and 1 or 0, left and 0 or 1, 0, 1)
 
-	overlay:SetWidth(SIZE * scale)
-	overlay:SetHeight(SIZE * scale)
+	overlay:SetWidth(design.size * scale)
+	overlay:SetHeight(design.size * scale)
 	overlay:ClearAllPoints()
 	if left then
 		overlay:SetPoint("TOPRIGHT", frame, "TOPLEFT", design.edge * scale - db.xOffset, design.top * scale + db.yOffset)

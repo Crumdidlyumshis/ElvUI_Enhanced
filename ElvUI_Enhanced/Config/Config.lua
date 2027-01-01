@@ -738,7 +738,7 @@ local function UnitFrameOptions()
 	local dragon = Section(L["Dragon Overlay"], 5, L["Puts a dragon around the unit frames of elite, rare and boss enemies. It fits itself to the height of the frame."], function(info) return E.db.enhanced.dragonOverlay[info[#info]] end, function(info, value) E.db.enhanced.dragonOverlay[info[#info]] = value DO:UpdateSettings() end)
 	page.args.dragonOverlay = dragon
 	dragon.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.dragonOverlay end, function(_, value) E.private.enhanced.dragonOverlay = value ReloadPrivate() end)
-	dragon.args.design = ACH:Select(L["Design"], nil, 2, {Classic = L["Classic"], Modern = L["Modern"]}, nil, nil, nil, nil, dragonDisabled)
+	dragon.args.design = ACH:Select(L["Design"], L["Only Classic and Modern have a dragon without wings."], 2, {Classic = L["Classic"], Modern = L["Modern"], Blurry = L["Blurry"], Round = L["Round"], Tiny = L["Tiny"], Wing = L["Wing"]}, nil, nil, nil, nil, dragonDisabled)
 	dragon.args.side = ACH:Select(L["Side"], L["The dragon of your own frame is on the other side."], 3, {LEFT = L["Left"], RIGHT = L["Right"]}, nil, nil, nil, nil, dragonDisabled)
 	dragon.args.layer = ACH:Select(L["Layer"], nil, 4, {ABOVE = L["Above Text"], BELOW = L["Below Text"], BEHIND = L["Behind Frame"]}, nil, nil, nil, nil, dragonDisabled)
 	dragon.args.scale = ACH:Range(L["Scale"], nil, 5, {min = 0.5, max = 2, step = 0.01, isPercent = true}, nil, nil, nil, dragonDisabled)
