@@ -4,16 +4,13 @@ if E:GetModule("ElvUI_Enhanced"):IsStandalone("ElvUI_EnhancedFriendsList") or E:
 local EFL = E:NewModule("EnhancedFriendsList", "AceHook-3.0")
 local LSM = LibStub("LibSharedMedia-3.0", true)
 
-local unpack, pairs = unpack, pairs
+local unpack = unpack
 local format = format
 
 local GetFriendInfo = GetFriendInfo
 local GetQuestDifficultyColor = GetQuestDifficultyColor
 local CLASS_ICON_TCOORDS = CLASS_ICON_TCOORDS
 local FRIENDS_BUTTON_TYPE_WOW = FRIENDS_BUTTON_TYPE_WOW
-local LOCALIZED_CLASS_NAMES_FEMALE = LOCALIZED_CLASS_NAMES_FEMALE
-local LOCALIZED_CLASS_NAMES_MALE = LOCALIZED_CLASS_NAMES_MALE
-local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 
 local StatusIcons = {
 	Default = {
@@ -36,30 +33,23 @@ local StatusIcons = {
 	}
 }
 
+local function GetColorHex(color, offline)
+	local dim = offline and 160/255 or 1 -- offline friends are darker
+	return E:RGBToHex(color.r * dim, color.g * dim, color.b * dim)
+end
+
 local function GetLevelDiffColorHex(level, offline)
 	if level ~= 0 then
-		local color = GetQuestDifficultyColor(level)
-		return offline and format("|cFF%02x%02x%02x", color.r*160, color.g*160, color.b*160) or format("|cFF%02x%02x%02x", color.r*255, color.g*255, color.b*255)
+		return GetColorHex(GetQuestDifficultyColor(level), offline)
 	else
 		return offline and E:RGBToHex(0.49, 0.52, 0.54) or "|cFFFFFFFF"
 	end
 end
 
-local localizedTable = {}
-for k, v in pairs(LOCALIZED_CLASS_NAMES_MALE) do
-	localizedTable[v] = k
-end
-
-for k, v in pairs(LOCALIZED_CLASS_NAMES_FEMALE) do
-	localizedTable[v] = k
-end
-
 local function GetClassColorHex(class, offline)
-	class = localizedTable[class]
-
-	local color = CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[class] or RAID_CLASS_COLORS[class]
+	local color = class and E:ClassColor(E:UnlocalizedClassName(class))
 	if color then
-		return offline and format("|cff%02x%02x%02x", color.r*160, color.g*160, color.b*160) or format("|cff%02x%02x%02x", color.r*255, color.g*255, color.b*255)
+		return GetColorHex(color, offline)
 	else
 		return offline and E:RGBToHex(0.49, 0.52, 0.54) or "|cFFFFFFFF"
 	end
@@ -68,8 +58,8 @@ end
 local function HexToRGB(hex)
 	if not hex then return nil end
 
-	local rhex, ghex, bhex = string.sub(hex, 5, 6), string.sub(hex, 7, 8), string.sub(hex, 9, 10)
-	return {r = tonumber(rhex, 16)/255, g = tonumber(ghex, 16)/255, b = tonumber(bhex, 16)/255}
+	local r, g, b = E:HexToRGB(hex)
+	return {r = r/255, g = g/255, b = b/255}
 end
 
 function EFL:Update()
@@ -80,8 +70,8 @@ function EFL:Update()
 		self:Configure_Status(button)
 		self:Configure_IconFrame(button)
 
-		button.name:SetFont(LSM:Fetch("font", E.db.enhanceFriendsList.nameFont), E.db.enhanceFriendsList.nameFontSize, E.db.enhanceFriendsList.nameFontOutline)
-		button.info:SetFont(LSM:Fetch("font", E.db.enhanceFriendsList.zoneFont), E.db.enhanceFriendsList.zoneFontSize, E.db.enhanceFriendsList.zoneFontOutline)
+		button.name:FontTemplate(LSM:Fetch("font", E.db.enhanceFriendsList.nameFont), E.db.enhanceFriendsList.nameFontSize, E.db.enhanceFriendsList.nameFontOutline)
+		button.info:FontTemplate(LSM:Fetch("font", E.db.enhanceFriendsList.zoneFont), E.db.enhanceFriendsList.zoneFontSize, E.db.enhanceFriendsList.zoneFontOutline)
 	end
 end
 
@@ -168,7 +158,7 @@ end
 -- IconFrame
 function EFL:Update_IconFrame(button)
 	if E.db.enhanceFriendsList[button.TYPE].classIcon then
-		local classFileName = localizedTable[button.class]
+		local classFileName = button.class and E:UnlocalizedClassName(button.class)
 		if classFileName then
 			button.iconFrame:Show()
 

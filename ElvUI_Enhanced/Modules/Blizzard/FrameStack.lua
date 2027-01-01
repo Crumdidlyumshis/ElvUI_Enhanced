@@ -258,7 +258,7 @@ local function ValueText(value)
 end
 
 local function Round(value)
-	return type(value) == "number" and floor(value * 100 + .5) / 100 or value
+	return type(value) == "number" and E:Round(value, 2) or value
 end
 
 function Inspector:AddHeader(text)

@@ -416,7 +416,7 @@ local function FriendsListOptions(page)
 		general.args[key.."FontGroup"] = font
 		font.args[key.."Font"] = ACH:SharedMediaFont(L["Font"], nil, 1)
 		font.args[key.."FontSize"] = ACH:Range(L["Font Size"], nil, 2, {min = 6, max = 22, step = 1})
-		font.args[key.."FontOutline"] = ACH:Select(L["Font Outline"], L["Set the font outline."], 3, {NONE = NONE, OUTLINE = "OUTLINE", MONOCHROMEOUTLINE = "MONOCHROMEOUTLINE", THICKOUTLINE = "THICKOUTLINE"})
+		font.args[key.."FontOutline"] = ACH:FontFlags(L["Font Outline"], L["Set the font outline."], 3)
 	end
 
 	local function StateOptions(which, order, name, desc)

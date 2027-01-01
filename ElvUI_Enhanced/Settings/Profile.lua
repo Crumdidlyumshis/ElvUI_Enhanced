@@ -249,10 +249,10 @@ P.enhanceFriendsList = {
 	statusIcons = "Default",
 	nameFont = "PT Sans Narrow",
 	nameFontSize = 12,
-	nameFontOutline = "NONE",
+	nameFontOutline = "SHADOW",
 	zoneFont = "PT Sans Narrow",
 	zoneFontSize = 12,
-	zoneFontOutline = "NONE",
+	zoneFontOutline = "SHADOW",
 
 	Online = {
 		enhancedName = false,

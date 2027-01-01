@@ -376,8 +376,8 @@ function ENP:AddBubbleMessage(frame, msg, author, guid)
 				wordMatch = classMatch and lowerCaseWord
 
 				if wordMatch and not E.global.chat.classColorMentionExcludedNames[wordMatch] then
-					classColorTable = CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[classMatch] or RAID_CLASS_COLORS[classMatch]
-					word = gsub(word, gsub(tempWord, "%-","%%-"), format("\124cff%.2x%.2x%.2x%s\124r", classColorTable.r*255, classColorTable.g*255, classColorTable.b*255, tempWord))
+					classColorTable = E:ClassColor(classMatch)
+					word = gsub(word, gsub(tempWord, "%-","%%-"), format("\124c%s%s\124r", classColorTable.colorStr, tempWord))
 				end
 
 				if not isFirstWord then
