@@ -419,3 +419,5 @@ L["Load out of date AddOns"] = true
 L["Peak CPU: %s"] = true
 L["Peak Memory: %s"] = true
 L["UI Overhaul"] = true
+L["Raid Control Countdown"] = true
+L["Shows the numbers when you or your group leader presses Countdown in the Raid Control panel of ElvUI."] = true

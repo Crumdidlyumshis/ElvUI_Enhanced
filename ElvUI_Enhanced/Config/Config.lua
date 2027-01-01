@@ -218,6 +218,7 @@ local function CombatOptions()
 	local timer = Section(L["Timer Tracker"], 3, L["Shows big numbers in the middle of the screen before a battleground, an arena or a pull starts."], function(info) return E.db.enhanced.timerTracker[info[#info]] end)
 	page.args.timerTracker = timer
 	timer.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", nil, function(_, value) E.db.enhanced.timerTracker.enable = value E:GetModule("Enhanced_TimerTracker"):ToggleState() end)
+	timer.args.countdown = ACH:Toggle(L["Raid Control Countdown"], L["Shows the numbers when you or your group leader presses Countdown in the Raid Control panel of ElvUI."], 1.5, nil, nil, nil, nil, function(_, value) E.db.enhanced.timerTracker.countdown = value E:GetModule("Enhanced_TimerTracker"):ToggleState() end, timerDisabled)
 	timer.args.dbm = ACH:Toggle(L["Hook DBM"], nil, 2, nil, nil, nil, nil, function(_, value) E.db.enhanced.timerTracker.dbm = value E:GetModule("Enhanced_TimerTracker"):HookDBM() end, timerDisabled)
 	timer.args.dbmTimerType = ACH:Select(L["DBM Timer Type"], nil, 3, {L["PvP"], L["Challenge Mode"], L["Player Countdown"]}, nil, nil, nil, function(_, value) E.db.enhanced.timerTracker.dbmTimerType = value end, function() return timerDisabled() or not E.db.enhanced.timerTracker.dbm end)
 
@@ -845,7 +846,8 @@ end
 
 -- options which are new since the last release, the Whats New button of ElvUI looks for the icon
 local whatsNew = {
-	{"social", "friendToasts"}
+	{"social", "friendToasts"},
+	{"combat", "timerTracker"}
 }
 
 local function MarkNewOptions(options)
