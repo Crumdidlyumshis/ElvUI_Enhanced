@@ -1911,7 +1911,7 @@ function CF:Initialize()
 
 	if self.skinEnabled then
 		CharacterNameFrame:ClearAllPoints()
-		CharacterNameFrame:Point("CENTER", CharacterFrame.backdrop, 6, 200)
+		CharacterNameFrame:Point("CENTER", CharacterFrame.backdrop, 0, 200)
 		CharacterFrameCloseButton:Point("CENTER", CharacterFrame.backdrop, "TOPRIGHT", -12, -13)
 
 		CharacterFrame.backdrop:ClearAllPoints()
@@ -2369,7 +2369,7 @@ do -- PetFrame
 	PetNameText:Point("CENTER", CharacterFrame.backdrop, 0, 200)
 
 	PetLevelText:ClearAllPoints()
-	PetLevelText:Point("TOP", CharacterFrame.backdrop, 0, -20)
+	PetLevelText:Point("TOP", CharacterFrame.backdrop, 0, -24) -- same height as CharacterLevelText
 
 	PetPaperDollCloseButton:Kill()
 	PetAttributesFrame:Kill()
