@@ -477,6 +477,22 @@ function CF:PaperDollSidebarTab(button)
 	end)
 end
 
+function CF:SetFrameWidth(width)
+	if CharacterFrame:CanChangeAttribute() then
+		CharacterFrame:Width(width)
+	else -- protected in combat
+		self.newWidth = width
+		self:RegisterEvent("PLAYER_REGEN_ENABLED")
+	end
+end
+
+function CF:PLAYER_REGEN_ENABLED(event)
+	self:UnregisterEvent(event)
+
+	CharacterFrame:Width(self.newWidth)
+	S:SetUIPanelWindowInfo(CharacterFrame, "width")
+end
+
 function CF:CharacterFrame_Collapse(sizeOnly)
 	if self.skinEnabled then
 		CharacterFrame.backdrop:Width(341)
@@ -484,7 +500,7 @@ function CF:CharacterFrame_Collapse(sizeOnly)
 		S:SetBackdropHitRect(PaperDollFrame, CharacterFrame.backdrop)
 		S:SetBackdropHitRect(PetPaperDollFrame, CharacterFrame.backdrop)
 	else
-		CharacterFrame:Width(384)
+		self:SetFrameWidth(384)
 
 		S:SetBackdropHitRect(PaperDollFrame)
 		S:SetBackdropHitRect(PetPaperDollFrame)
@@ -512,7 +528,7 @@ function CF:CharacterFrame_Expand(sizeOnly)
 		S:SetBackdropHitRect(PaperDollFrame, CharacterFrame.backdrop)
 		S:SetBackdropHitRect(PetPaperDollFrame, CharacterFrame.backdrop)
 	else
-		CharacterFrame:Width(352 + CHARACTERFRAME_EXPANDED_WIDTH)
+		self:SetFrameWidth(352 + CHARACTERFRAME_EXPANDED_WIDTH)
 
 		S:SetBackdropHitRect(PaperDollFrame)
 		S:SetBackdropHitRect(PetPaperDollFrame)
