@@ -20,7 +20,8 @@ V.enhanced = {
 	trackingIcons = false,
 	visualProcs = false,
 	actionbar = {
-		keyPressAnimation = false
+		keyPressAnimation = false,
+		modernMicroIcons = false
 	},
 	character = {
 		enable = false,

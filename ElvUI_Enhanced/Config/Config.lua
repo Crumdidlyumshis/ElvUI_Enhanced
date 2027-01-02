@@ -591,6 +591,11 @@ local function ActionbarOptions()
 
 	VisualProcsOptions(page)
 
+	-- Micro Bar
+	local micro = Section(L["Micro Bar"], 4, L["Uses the micro bar icons of the newer versions of the game."])
+	page.args.microBar = micro
+	micro.args.enable = ACH:Toggle(L["Modern Icons"], nil, 1, nil, nil, "full", function() return E.private.enhanced.actionbar.modernMicroIcons end, function(_, value) E.private.enhanced.actionbar.modernMicroIcons = value ReloadPrivate() end, function() return not E.ActionBars.Initialized end)
+
 	-- Cooldown Bar
 	local CB = GetModule("Enhanced_CooldownBar")
 	local function barDisabled() return not CB.Initialized end
@@ -1006,6 +1011,7 @@ local whatsNew = {
 	{"social", "friendsList", "statusBackground"},
 	{"social", "friendsList", "showHighlight"},
 	{"actionbars", "cooldownBar"},
+	{"actionbars", "microBar"},
 	{"tooltip", "mouseoverAuras"},
 	{"blizzard", "movableFrames"},
 	{"blizzard", "levelUp"},

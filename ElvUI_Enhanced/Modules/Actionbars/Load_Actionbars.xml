@@ -2,4 +2,5 @@
 	<Script file="KeyPressAnimation.lua"/>
 	<Script file="VisualProcs.lua"/>
 	<Script file="CooldownBar.lua"/>
+	<Script file="MicroBar.lua"/>
 </Ui>
