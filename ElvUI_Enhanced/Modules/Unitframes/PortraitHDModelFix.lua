@@ -1,6 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UFPM = E:NewModule("Enhanced_PortraitHDModelFix", "AceHook-3.0")
-local UF = E:GetModule("UnitFrames")
+local UFPM = E:NewModule('Enhanced_PortraitHDModelFix', 'AceHook-3.0')
+local UF = E:GetModule('UnitFrames')
 
 local ipairs = ipairs
 local type = type
@@ -16,7 +16,7 @@ local function checkHDModels()
 		[[Character\Draenei\Male\DraeneiMalefaceUpper00_00_hd]],
 	}
 
-	local f = CreateFrame("Frame")
+	local f = CreateFrame('Frame')
 	f:Hide()
 	local t = f:CreateTexture()
 
@@ -29,12 +29,12 @@ local function checkHDModels()
 end
 
 local function portraitHDModelFix(self)
-	if self:IsObjectType("Model") then
+	if self:IsObjectType('Model') then
 		local model = self:GetModel()
-		if type(model) ~= "string" then return end
+		if type(model) ~= 'string' then return end
 
 		if E.db.enhanced.unitframe.portraitHDModelFix.debug then
-			E:Print(format("|cffc79c6eUnit:|r %s; |cffc79c6eModel:|r %s", self:GetParent().unitframeType, gsub(model, ".+\\(%S+%.m2)", "%1")))
+			E:Print(format('|cffc79c6eUnit:|r %s; |cffc79c6eModel:|r %s', self:GetParent().unitframeType, gsub(model, '.+\\(%S+%.m2)', '%1')))
 		end
 
 		model = lower(model)
@@ -54,20 +54,20 @@ local function portraitHDModelFix(self)
 end
 
 local unitTypes = {
-	{"player", "target", "targettarget", "targettargettarget", "focus", "focustarget", "pet", "pettarget"},
-	{"party", "raid", "raid40"},
-	{"boss", "arena"},
+	{'player', 'target', 'targettarget', 'targettargettarget', 'focus', 'focustarget', 'pet', 'pettarget'},
+	{'party', 'raid', 'raid40'},
+	{'boss', 'arena'},
 }
 
 function UFPM:UpdatePortraits()
 	if not self.HDModelFound then return end
 
 	twipe(self.modelsToFix)
-	local modelList = gsub(E.db.enhanced.unitframe.portraitHDModelFix.modelsToFix, "%s+", "")
+	local modelList = gsub(E.db.enhanced.unitframe.portraitHDModelFix.modelsToFix, '%s+', '')
 
-	if modelList ~= "" then
-		for _, modelName in ipairs({split(";", modelList)}) do
-			if modelName ~= "" then
+	if modelList ~= '' then
+		for _, modelName in ipairs({split(';', modelList)}) do
+			if modelName ~= '' then
 				tinsert(self.modelsToFix, lower(modelName))
 			end
 		end
@@ -80,7 +80,7 @@ function UFPM:UpdatePortraits()
 			elseif i == 2 then
 				UF.CreateAndUpdateHeaderGroup(UF, unit)
 			else
-				UF.CreateAndUpdateUFGroup(UF, unit, unit == "boss" and MAX_BOSS_FRAMES or MAX_ARENA_ENEMIES)
+				UF.CreateAndUpdateUFGroup(UF, unit, unit == 'boss' and MAX_BOSS_FRAMES or MAX_ARENA_ENEMIES)
 			end
 		end
 	end
@@ -91,7 +91,7 @@ function UFPM:ToggleState()
 
 	if E.db.enhanced.unitframe.portraitHDModelFix.enable then
 		if not self.hooked then
-			self:SecureHook(UF, "PortraitUpdate", portraitHDModelFix)
+			self:SecureHook(UF, 'PortraitUpdate', portraitHDModelFix)
 			self.hooked = true
 		end
 	else
@@ -104,8 +104,8 @@ function UFPM:ToggleState()
 
 	for _, frame in ipairs(E.oUF.objects) do
 		if frame.Portrait3D and frame.Portrait3D.PostUpdate then
-			if not self:IsHooked(frame.Portrait3D, "PostUpdate") then
-				self:SecureHook(frame.Portrait3D, "PostUpdate", portraitHDModelFix)
+			if not self:IsHooked(frame.Portrait3D, 'PostUpdate') then
+				self:SecureHook(frame.Portrait3D, 'PostUpdate', portraitHDModelFix)
 			end
 		end
 	end

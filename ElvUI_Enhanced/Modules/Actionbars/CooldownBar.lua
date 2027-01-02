@@ -1,13 +1,14 @@
 local E, L, V, P, G = unpack(ElvUI)
-local EE = E:GetModule("ElvUI_Enhanced")
-if EE:IsOff("cooldownBar") then return end
+local EE = E:GetModule('ElvUI_Enhanced')
+if EE:IsOff('cooldownBar') then return end
 
-local CB = E:NewModule("Enhanced_CooldownBar", "AceEvent-3.0")
+local CB = E:NewModule('Enhanced_CooldownBar', 'AceEvent-3.0')
 
+local _G = _G
 local pairs, wipe = pairs, wipe
-local abs = math.abs
+local abs, min = math.abs, math.min
 local format, match = string.format, string.match
-local tsort = table.sort
+local tremove, tsort = table.remove, table.sort
 
 local CreateFrame = CreateFrame
 local GetContainerItemCooldown = GetContainerItemCooldown
@@ -39,10 +40,10 @@ local spells, petSpells = {}, {} -- name = index in the spellbook
 local pool, active, icons, seen = {}, {}, {}, {}
 
 local GROWTH = {
-	RIGHT = {"LEFT", "RIGHT", 1, 0},
-	LEFT = {"RIGHT", "LEFT", -1, 0},
-	UP = {"BOTTOM", "TOP", 0, 1},
-	DOWN = {"TOP", "BOTTOM", 0, -1}
+	RIGHT = {'LEFT', 'RIGHT', 1, 0},
+	LEFT = {'RIGHT', 'LEFT', -1, 0},
+	UP = {'BOTTOM', 'TOP', 0, 1},
+	DOWN = {'TOP', 'BOTTOM', 0, -1}
 }
 
 local function SortByTime(a, b)
@@ -55,7 +56,7 @@ end
 
 -- the abilities of a death knight also report the time until their runes are back
 local function IsRuneCooldown(start, duration)
-	if E.myclass ~= "DEATHKNIGHT" then return end
+	if E.myclass ~= 'DEATHKNIGHT' then return end
 
 	for i = 1, 6 do
 		local runeStart, runeDuration = GetRuneCooldown(i)
@@ -112,15 +113,15 @@ function CB:UpdateSpells()
 end
 
 local function ItemName(link)
-	return link and match(link, "%[(.-)%]")
+	return link and match(link, '%[(.-)%]')
 end
 
 local function CollectItems()
 	for slot = 1, 19 do
-		local start, duration = GetInventoryItemCooldown("player", slot)
+		local start, duration = GetInventoryItemCooldown('player', slot)
 		if start and start > 0 then
-			local link = GetInventoryItemLink("player", slot)
-			AddCooldown(ItemName(link), GetInventoryItemTexture("player", slot), start, duration, nil, nil, link)
+			local link = GetInventoryItemLink('player', slot)
+			AddCooldown(ItemName(link), GetInventoryItemTexture('player', slot), start, duration, nil, nil, link)
 		end
 	end
 
@@ -135,10 +136,31 @@ local function CollectItems()
 	end
 end
 
-local function Icon_OnEnter(self)
-	if not E.db.enhanced.cooldownBar.tooltips then return end
+-- some spells of the player, to see the bar without using them
+local function CollectTest()
+	local db = E.db.enhanced.cooldownBar
+	local count = 0
+	for name, index in pairs(spells) do
+		if not db.ignored[name] and not seen[name] then
+			count = count + 1
+			AddCooldown(name, GetSpellTexture(index, BOOKTYPE_SPELL), CB.testStart, min(db.minDuration + count * 5, db.maxDuration), index, BOOKTYPE_SPELL)
+		end
 
-	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		if count == 5 then break end
+	end
+end
+
+local function Icon_OnEnter(self)
+	local db = E.db.enhanced.cooldownBar
+	if not db.tooltips then return end
+
+	if db.tooltipAnchor == 'DEFAULT' then -- where ElvUI shows the others
+		_G.GameTooltip_SetDefaultAnchor(GameTooltip, self) -- not a local, ElvUI hooks it after this file is loaded
+		if not GameTooltip:IsOwned(self) then return end -- hidden by its visibility options
+	else
+		GameTooltip:SetOwner(self, db.tooltipAnchor)
+	end
+
 	if self.data.link then
 		GameTooltip:SetHyperlink(self.data.link)
 	else
@@ -150,7 +172,7 @@ end
 
 local function Icon_OnClick(self, button)
 	local data = self.data
-	if button == "RightButton" then
+	if button == 'RightButton' then
 		E.db.enhanced.cooldownBar.ignored[data.name] = true
 		CB:Update()
 		return
@@ -158,7 +180,7 @@ local function Icon_OnClick(self, button)
 
 	local _, instanceType = IsInInstance()
 	local text = format(L["%s is ready in %s"], data.link or data.name, SecondsToTime(data.expires - GetTime()))
-	local channel = instanceType == "pvp" and "BATTLEGROUND" or GetNumRaidMembers() > 0 and "RAID" or GetNumPartyMembers() > 0 and "PARTY"
+	local channel = instanceType == 'pvp' and 'BATTLEGROUND' or GetNumRaidMembers() > 0 and 'RAID' or GetNumPartyMembers() > 0 and 'PARTY'
 	if channel then
 		SendChatMessage(text, channel)
 	else
@@ -167,18 +189,18 @@ local function Icon_OnClick(self, button)
 end
 
 local function CreateIcon(index)
-	local icon = CreateFrame("Button", "ElvUI_EnhancedCooldownBarIcon"..index, CB.frame)
+	local icon = CreateFrame('Button', 'ElvUI_EnhancedCooldownBarIcon'..index, CB.frame)
 	icon:SetTemplate()
-	icon:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-	icon:SetScript("OnEnter", Icon_OnEnter)
-	icon:SetScript("OnLeave", GameTooltip_Hide)
-	icon:SetScript("OnClick", Icon_OnClick)
+	icon:RegisterForClicks('LeftButtonUp', 'RightButtonUp')
+	icon:SetScript('OnEnter', Icon_OnEnter)
+	icon:SetScript('OnLeave', GameTooltip_Hide)
+	icon:SetScript('OnClick', Icon_OnClick)
 
-	icon.texture = icon:CreateTexture(nil, "ARTWORK")
+	icon.texture = icon:CreateTexture(nil, 'ARTWORK')
 	icon.texture:SetInside()
 	icon.texture:SetTexCoord(unpack(E.TexCoords))
 
-	icon.cooldown = CreateFrame("Cooldown", "$parentCooldown", icon, "CooldownFrameTemplate")
+	icon.cooldown = CreateFrame('Cooldown', '$parentCooldown', icon, 'CooldownFrameTemplate')
 	icon.cooldown:SetInside()
 	E:RegisterCooldown(icon.cooldown)
 
@@ -209,6 +231,18 @@ function CB:Update()
 		CollectItems()
 	end
 
+	if self.testStart then
+		CollectTest()
+
+		for i = #active, 1, -1 do -- the ones that are over
+			if active[i].expires <= GetTime() then
+				tremove(active, i)
+			end
+		end
+
+		self.testStart = active[1] and self.testStart
+	end
+
 	tsort(active, SortByTime)
 	self.nextExpires = active[1] and active[1].expires
 
@@ -221,7 +255,7 @@ function CB:Update()
 		icon:Size(db.size)
 		icon:ClearAllPoints()
 		if i == 1 then
-			icon:Point("CENTER", self.frame)
+			icon:Point('CENTER', self.frame)
 		else
 			icon:Point(point, icons[i - 1], relativePoint, x * db.spacing, y * db.spacing)
 		end
@@ -244,6 +278,11 @@ end
 
 function CB:UpdateSettings()
 	self.frame:Size(E.db.enhanced.cooldownBar.size)
+	self:Update()
+end
+
+function CB:Test()
+	self.testStart = GetTime()
 	self:Update()
 end
 
@@ -270,18 +309,18 @@ end
 function CB:Initialize()
 	if not E.private.enhanced.cooldownBar then return end
 
-	self.frame = CreateFrame("Frame", "ElvUI_EnhancedCooldownBar", E.UIParent)
+	self.frame = CreateFrame('Frame', 'ElvUI_EnhancedCooldownBar', E.UIParent)
 	self.frame:Size(E.db.enhanced.cooldownBar.size)
-	self.frame:Point("CENTER", E.UIParent, "CENTER", 0, -180)
-	self.frame:SetScript("OnUpdate", OnUpdate)
-	E:CreateMover(self.frame, "EnhancedCooldownBarMover", L["Cooldown Bar"], nil, nil, nil, "ALL,ACTIONBARS", nil, "enhanced,actionbars,cooldownBar")
+	self.frame:Point('CENTER', E.UIParent, 'CENTER', 0, -180)
+	self.frame:SetScript('OnUpdate', OnUpdate)
+	E:CreateMover(self.frame, 'EnhancedCooldownBarMover', L["Cooldown Bar"], nil, nil, nil, 'ALL,ACTIONBARS', nil, 'enhanced,actionbars,cooldownBar')
 
-	self:RegisterEvent("SPELLS_CHANGED", "UpdateSpells")
-	self:RegisterEvent("PLAYER_ENTERING_WORLD", "UpdateSpells")
-	self:RegisterEvent("PET_BAR_UPDATE", "UpdateSpells")
-	self:RegisterEvent("SPELL_UPDATE_COOLDOWN", "MarkUpdate")
-	self:RegisterEvent("BAG_UPDATE_COOLDOWN", "MarkUpdate")
-	self:RegisterEvent("PET_BAR_UPDATE_COOLDOWN", "MarkUpdate")
+	self:RegisterEvent('SPELLS_CHANGED', 'UpdateSpells')
+	self:RegisterEvent('PLAYER_ENTERING_WORLD', 'UpdateSpells')
+	self:RegisterEvent('PET_BAR_UPDATE', 'UpdateSpells')
+	self:RegisterEvent('SPELL_UPDATE_COOLDOWN', 'MarkUpdate')
+	self:RegisterEvent('BAG_UPDATE_COOLDOWN', 'MarkUpdate')
+	self:RegisterEvent('PET_BAR_UPDATE_COOLDOWN', 'MarkUpdate')
 
 	self.Initialized = true
 	self:UpdateSpells()

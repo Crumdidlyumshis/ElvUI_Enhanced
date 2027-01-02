@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local TAM = E:NewModule("Enhanced_TakeAllMail", "AceEvent-3.0")
+local TAM = E:NewModule('Enhanced_TakeAllMail', 'AceEvent-3.0')
 
 local select = select
 local format = string.format
@@ -65,8 +65,8 @@ function TAM:StartOpening(mode)
 	self.takeAll:Disable()
 	self.takeCash:Disable()
 
-	self:RegisterEvent("MAIL_INBOX_UPDATE", "OnEvent")
-	self:RegisterEvent("UI_ERROR_MESSAGE", "OnEvent")
+	self:RegisterEvent('MAIL_INBOX_UPDATE', 'OnEvent')
+	self:RegisterEvent('UI_ERROR_MESSAGE', 'OnEvent')
 
 	if mode == 1 then
 		self.collectCashOnly = true
@@ -77,7 +77,7 @@ function TAM:StartOpening(mode)
 	self.processing = true
 
 	self.numToOpen = GetInboxNumItems()
-	self.takeAll:SetScript("OnUpdate", function(_, elapsed) self:OnUpdate(elapsed) end)
+	self.takeAll:SetScript('OnUpdate', function(_, elapsed) self:OnUpdate(elapsed) end)
 
 	if mode == 2 then
 		self:RemoveNextMail()
@@ -101,11 +101,11 @@ function TAM:StopOpening(err)
 	self.takeAll:Enable()
 	self.takeCash:Enable()
 
-	self:UnregisterEvent("MAIL_INBOX_UPDATE")
-	self:UnregisterEvent("UI_ERROR_MESSAGE")
+	self:UnregisterEvent('MAIL_INBOX_UPDATE')
+	self:UnregisterEvent('UI_ERROR_MESSAGE')
 
 	self.processing = nil
-	self.takeAll:SetScript("OnUpdate", nil)
+	self.takeAll:SetScript('OnUpdate', nil)
 	self:UpdateButtons()
 
 	E:StopSpinner(InboxFrame)
@@ -204,27 +204,27 @@ function TAM:OnUpdate(dt)
 end
 
 function TAM:OnEvent(event, errstr)
-	if event == "MAIL_SHOW" then
-		self:RegisterEvent("MAIL_CLOSED", "OnEvent")
-		self:RegisterEvent("MAIL_INBOX_UPDATE", "OnEvent")
-		self:RegisterEvent("UPDATE_PENDING_MAIL", "OnEvent")
-		self:UnregisterEvent("MAIL_SHOW")
+	if event == 'MAIL_SHOW' then
+		self:RegisterEvent('MAIL_CLOSED', 'OnEvent')
+		self:RegisterEvent('MAIL_INBOX_UPDATE', 'OnEvent')
+		self:RegisterEvent('UPDATE_PENDING_MAIL', 'OnEvent')
+		self:UnregisterEvent('MAIL_SHOW')
 
 		self:UpdateButtons(true)
-	elseif event == "MAIL_CLOSED" then
-		self:RegisterEvent("MAIL_SHOW", "OnEvent")
-		self:UnregisterEvent("MAIL_CLOSED")
-		self:UnregisterEvent("MAIL_INBOX_UPDATE")
-		self:UnregisterEvent("UPDATE_PENDING_MAIL")
+	elseif event == 'MAIL_CLOSED' then
+		self:RegisterEvent('MAIL_SHOW', 'OnEvent')
+		self:UnregisterEvent('MAIL_CLOSED')
+		self:UnregisterEvent('MAIL_INBOX_UPDATE')
+		self:UnregisterEvent('UPDATE_PENDING_MAIL')
 
 		self:StopOpening(true)
-	elseif event == "MAIL_INBOX_UPDATE" then
+	elseif event == 'MAIL_INBOX_UPDATE' then
 		if self.numToOpen ~= GetInboxNumItems() then
 			self.mailIndex = 1
 		end
 
 		self:UpdateButtons()
-	elseif event == "UPDATE_PENDING_MAIL" then
+	elseif event == 'UPDATE_PENDING_MAIL' then
 		if self.processing then
 			self.commandPending = true
 			CheckInbox()
@@ -232,7 +232,7 @@ function TAM:OnEvent(event, errstr)
 			CheckInbox()
 			self:UpdateButtons()
 		end
-	elseif event == "UI_ERROR_MESSAGE" and errstr == ERR_INV_FULL then
+	elseif event == 'UI_ERROR_MESSAGE' and errstr == ERR_INV_FULL then
 		self:StopOpening(true)
 		E:Print(L["Collection stopped, inventory is full."])
 	end
@@ -241,49 +241,49 @@ end
 function TAM:Initialize()
 	if not E.db.enhanced.blizzard.takeAllMail then return end
 
-	local S = E:GetModule("Skins")
+	local S = E:GetModule('Skins')
 
 	self:Reset()
 
-	self.takeAll = CreateFrame("Button", "ElvUI_MailButtonAll", InboxFrame, "UIPanelButtonTemplate")
+	self.takeAll = CreateFrame('Button', 'ElvUI_MailButtonAll', InboxFrame, 'UIPanelButtonTemplate')
 	self.takeAll:Size(80, 22)
-	self.takeAll:Point("BOTTOM", "MailFrame","BOTTOM", -53, 92)
+	self.takeAll:Point('BOTTOM', 'MailFrame','BOTTOM', -53, 92)
 	self.takeAll:SetText(L["Take All"])
 	S:HandleButton(self.takeAll)
 
-	self.takeCash = CreateFrame("Button", "ElvUI_MailButtonCash", InboxFrame, "UIPanelButtonTemplate")
+	self.takeCash = CreateFrame('Button', 'ElvUI_MailButtonCash', InboxFrame, 'UIPanelButtonTemplate')
 	self.takeCash:Size(80, 22)
-	self.takeCash:Point("BOTTOM", "MailFrame","BOTTOM", 34, 92)
+	self.takeCash:Point('BOTTOM', 'MailFrame','BOTTOM', 34, 92)
 	self.takeCash:SetText(L["Take Cash"])
 	S:HandleButton(self.takeCash)
 
-	self.takeAll:SetScript("OnHide", function() self:StopOpening(true) end)
+	self.takeAll:SetScript('OnHide', function() self:StopOpening(true) end)
 --	self.takeCash:SetScript("OnHide", function() self:StopOpening(true) end)
 
-	self.takeAll:SetScript("OnClick", function()
+	self.takeAll:SetScript('OnClick', function()
 		if IsShiftKeyDown() then
 			self:StartOpening(2)
 		else
 			self:StartOpening()
 		end
 	end)
-	self.takeCash:SetScript("OnClick", function() self:StartOpening(1) end)
+	self.takeCash:SetScript('OnClick', function() self:StartOpening(1) end)
 
-	self.takeAll:SetScript("OnEnter", function()
-		GameTooltip:SetOwner(self.takeAll, "ANCHOR_TOP")
+	self.takeAll:SetScript('OnEnter', function()
+		GameTooltip:SetOwner(self.takeAll, 'ANCHOR_TOP')
 		GameTooltip:AddLine(format(L["%d mails\nShift-Click to remove empty mails."], GetInboxNumItems()), 1, 1, 1)
 		GameTooltip:Show()
 	end)
-	self.takeCash:SetScript("OnEnter", function()
-		GameTooltip:SetOwner(self.takeCash, "ANCHOR_TOP")
+	self.takeCash:SetScript('OnEnter', function()
+		GameTooltip:SetOwner(self.takeCash, 'ANCHOR_TOP')
 		GameTooltip:AddLine(E:FormatMoney(self:GetTotalCash()), 1, 1, 1)
 		GameTooltip:Show()
 	end)
 
-	self.takeAll:SetScript("OnLeave", function() GameTooltip:Hide() end)
-	self.takeCash:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	self.takeAll:SetScript('OnLeave', function() GameTooltip:Hide() end)
+	self.takeCash:SetScript('OnLeave', function() GameTooltip:Hide() end)
 
-	self:RegisterEvent("MAIL_SHOW", "OnEvent")
+	self:RegisterEvent('MAIL_SHOW', 'OnEvent')
 
 	self.initialized = true
 end

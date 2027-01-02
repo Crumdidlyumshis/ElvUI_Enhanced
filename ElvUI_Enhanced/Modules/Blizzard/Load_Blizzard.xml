@@ -17,6 +17,7 @@
 	<Script file="TimerTracker.lua"/>
 
 	<Script file="ModelFrames.lua"/>
+	<Script file="SmoothScrolling.lua"/>
 
 	<Include file="CharacterFrame.xml"/>
 	<Script file="CharacterFrame.lua"/>

@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local TT = E:NewModule("Enhanced_TimerTracker", "AceHook-3.0", "AceEvent-3.0")
+local TT = E:NewModule('Enhanced_TimerTracker', 'AceHook-3.0', 'AceEvent-3.0')
 
 local ipairs = ipairs
 local tonumber = tonumber
@@ -14,91 +14,91 @@ local UnitFactionGroup = UnitFactionGroup
 local UnitName = UnitName
 
 local timerTypes = {
-	["30-120"] = {1, 30, 120},
-	["60-120"] = {1, 60, 120},
-	["120-120"] = {1, 120, 120},
-	["15-60"] = {1, 15, 60},
-	["30-60"] = {1, 30, 60},
-	["60-60"] = {1, 60, 60},
+	['30-120'] = {1, 30, 120},
+	['60-120'] = {1, 60, 120},
+	['120-120'] = {1, 120, 120},
+	['15-60'] = {1, 15, 60},
+	['30-60'] = {1, 30, 60},
+	['60-60'] = {1, 60, 60},
 }
 
 local chatMessage = {
 	-- Ущелье Песни Войны
-	["Битва за Ущелье Песни Войны начнется через 30 секунд. Приготовьтесь!"] = timerTypes["30-120"],
-	["Битва за Ущелье Песни Войны начнется через 1 минуту."] = timerTypes["60-120"],
-	["Сражение в Ущелье Песни Войны начнется через 2 минуты."] = timerTypes["120-120"],
+	['Битва за Ущелье Песни Войны начнется через 30 секунд. Приготовьтесь!'] = timerTypes['30-120'],
+	['Битва за Ущелье Песни Войны начнется через 1 минуту.'] = timerTypes['60-120'],
+	['Сражение в Ущелье Песни Войны начнется через 2 минуты.'] = timerTypes['120-120'],
 	-- Низина Арати
-	["Битва за Низину Арати начнется через 30 секунд. Приготовьтесь!"] = timerTypes["30-120"],
-	["Битва за Низину Арати начнется через 1 минуту."] = timerTypes["60-120"],
-	["Сражение в Низине Арати начнется через 2 минуты."] = timerTypes["120-120"],
+	['Битва за Низину Арати начнется через 30 секунд. Приготовьтесь!'] = timerTypes['30-120'],
+	['Битва за Низину Арати начнется через 1 минуту.'] = timerTypes['60-120'],
+	['Сражение в Низине Арати начнется через 2 минуты.'] = timerTypes['120-120'],
 	-- Око Бури
-	["Битва за Око Бури начнется через 30 секунд."] = timerTypes["30-120"],
-	["Битва за Око Бури начнется через 1 минуту."] = timerTypes["60-120"],
-	["Сражение в Око Бури начнется через 2 минуты."] = timerTypes["120-120"],
+	['Битва за Око Бури начнется через 30 секунд.'] = timerTypes['30-120'],
+	['Битва за Око Бури начнется через 1 минуту.'] = timerTypes['60-120'],
+	['Сражение в Око Бури начнется через 2 минуты.'] = timerTypes['120-120'],
 	-- Альтеракская долина
-	["Сражение на Альтеракской долине начнется через 30 секунд. Приготовьтесь!"] = timerTypes["30-120"],
-	["Сражение на Альтеракской долине начнется через 1 минуту."] = timerTypes["60-120"],
-	["Сражение на Альтеракской долине начнется через 2 минуты."] = timerTypes["120-120"],
+	['Сражение на Альтеракской долине начнется через 30 секунд. Приготовьтесь!'] = timerTypes['30-120'],
+	['Сражение на Альтеракской долине начнется через 1 минуту.'] = timerTypes['60-120'],
+	['Сражение на Альтеракской долине начнется через 2 минуты.'] = timerTypes['120-120'],
 	-- Берег Древних
-	["Битва за Берег Древних начнется через 30 секунд. Приготовьтесь!"] = timerTypes["30-120"],
-	["Битва за Берег Древних начнется через 1 минуту."] = timerTypes["60-120"],
-	["Битва за Берег Древних начнется через 2 минуты."] = timerTypes["120-120"],
+	['Битва за Берег Древних начнется через 30 секунд. Приготовьтесь!'] = timerTypes['30-120'],
+	['Битва за Берег Древних начнется через 1 минуту.'] = timerTypes['60-120'],
+	['Битва за Берег Древних начнется через 2 минуты.'] = timerTypes['120-120'],
 	-- Берег древних 2-й раунд
-	["Второй раунд начнется через 30 секунд. Приготовьтесь!"] = timerTypes["30-60"],
-	["Второй раунд битвы за Берег Древних начнется через 1 минуту."] = timerTypes["60-60"],
+	['Второй раунд начнется через 30 секунд. Приготовьтесь!'] = timerTypes['30-60'],
+	['Второй раунд битвы за Берег Древних начнется через 1 минуту.'] = timerTypes['60-60'],
 	-- Другие
-	["Битва начнется через 30 секунд!"] = timerTypes["30-120"],
-	["Битва начнется через 1 минуту."] = timerTypes["60-120"],
-	["Битва начнется через 2 минуты."] = timerTypes["120-120"],
+	['Битва начнется через 30 секунд!'] = timerTypes['30-120'],
+	['Битва начнется через 1 минуту.'] = timerTypes['60-120'],
+	['Битва начнется через 2 минуты.'] = timerTypes['120-120'],
 	-- Арена
-	["15 секунд до начала боя на арене!"] = timerTypes["15-60"],
-	["30 секунд до начала боя на арене!"] = timerTypes["30-60"],
-	["1 минута до начала боя на арене!"] = timerTypes["60-60"],
-	["Пятнадцать секунд до начала боя на арене!"] = timerTypes["15-60"],
-	["Тридцать секунд до начала боя на арене !"] = timerTypes["30-60"],
+	['15 секунд до начала боя на арене!'] = timerTypes['15-60'],
+	['30 секунд до начала боя на арене!'] = timerTypes['30-60'],
+	['1 минута до начала боя на арене!'] = timerTypes['60-60'],
+	['Пятнадцать секунд до начала боя на арене!'] = timerTypes['15-60'],
+	['Тридцать секунд до начала боя на арене !'] = timerTypes['30-60'],
 
 	-- WSG
-	["The battle for Warsong Gulch begins in 30 seconds. Prepare yourselves!"] = timerTypes["30-120"],
-	["The battle for Warsong Gulch begins in 1 minute."] = timerTypes["60-120"],
-	["The battle for Warsong Gulch begins in 2 minutes."] = timerTypes["120-120"],
+	['The battle for Warsong Gulch begins in 30 seconds. Prepare yourselves!'] = timerTypes['30-120'],
+	['The battle for Warsong Gulch begins in 1 minute.'] = timerTypes['60-120'],
+	['The battle for Warsong Gulch begins in 2 minutes.'] = timerTypes['120-120'],
 	-- AB
-	["The Battle for Arathi Basin begins in 30 seconds. Prepare yourselves!"] = timerTypes["30-120"],
-	["The Battle for Arathi Basin begins in 1 minute."] = timerTypes["60-120"],
-	["The battle for Arathi Basin begins in 2 minutes."] = timerTypes["120-120"],
+	['The Battle for Arathi Basin begins in 30 seconds. Prepare yourselves!'] = timerTypes['30-120'],
+	['The Battle for Arathi Basin begins in 1 minute.'] = timerTypes['60-120'],
+	['The battle for Arathi Basin begins in 2 minutes.'] = timerTypes['120-120'],
 	-- EotS
-	["The Battle for Eye of the Storm begins in 30 seconds."] = timerTypes["30-120"],
-	["The Battle for Eye of the Storm begins in 1 minute."] = timerTypes["60-120"],
-	["The battle for Eye of the Storm begins in 2 minutes."] = timerTypes["120-120"],
+	['The Battle for Eye of the Storm begins in 30 seconds.'] = timerTypes['30-120'],
+	['The Battle for Eye of the Storm begins in 1 minute.'] = timerTypes['60-120'],
+	['The battle for Eye of the Storm begins in 2 minutes.'] = timerTypes['120-120'],
 	-- AV
-	["The Battle for Alterac Valley begins in 30 seconds. Prepare yourselves!"] = timerTypes["30-120"],
-	["The Battle for Alterac Valley begins in 1 minute."] = timerTypes["60-120"],
-	["The Battle for Alterac Valley begins in 2 minutes."] = timerTypes["120-120"],
+	['The Battle for Alterac Valley begins in 30 seconds. Prepare yourselves!'] = timerTypes['30-120'],
+	['The Battle for Alterac Valley begins in 1 minute.'] = timerTypes['60-120'],
+	['The Battle for Alterac Valley begins in 2 minutes.'] = timerTypes['120-120'],
 	-- SotA
-	["The battle for Strand of the Ancients begins in 30 seconds. Prepare yourselves!."] = timerTypes["30-120"],
-	["The battle for Strand of the Ancients begins in 1 minute."] = timerTypes["60-120"],
-	["The battle for Strand of the Ancients begins in 2 minutes."] = timerTypes["120-120"],
+	['The battle for Strand of the Ancients begins in 30 seconds. Prepare yourselves!.'] = timerTypes['30-120'],
+	['The battle for Strand of the Ancients begins in 1 minute.'] = timerTypes['60-120'],
+	['The battle for Strand of the Ancients begins in 2 minutes.'] = timerTypes['120-120'],
 	-- SotA 2 round
-	["Round 2 begins in 30 seconds. Prepare yourselves!"] = timerTypes["30-60"],
-	["Round 2 of the Battle for the Strand of the Ancients begins in 1 minute."] = timerTypes["60-60"],
+	['Round 2 begins in 30 seconds. Prepare yourselves!'] = timerTypes['30-60'],
+	['Round 2 of the Battle for the Strand of the Ancients begins in 1 minute.'] = timerTypes['60-60'],
 	-- Other
-	["The battle will begin in 30 seconds!"] = timerTypes["30-120"],
-	["The battle will begin in 1 minute."] = timerTypes["60-120"],
-	["The battle will begin in two minutes."] = timerTypes["120-120"],
-	["The battle begins in 30 seconds!"] = timerTypes["30-120"],
-	["The battle begins in 1 minute!"] = timerTypes["60-120"],
-	["The battle begins in 2 minutes!"] = timerTypes["120-120"],
+	['The battle will begin in 30 seconds!'] = timerTypes['30-120'],
+	['The battle will begin in 1 minute.'] = timerTypes['60-120'],
+	['The battle will begin in two minutes.'] = timerTypes['120-120'],
+	['The battle begins in 30 seconds!'] = timerTypes['30-120'],
+	['The battle begins in 1 minute!'] = timerTypes['60-120'],
+	['The battle begins in 2 minutes!'] = timerTypes['120-120'],
 	-- Arena
-	["Fifteen seconds until the Arena battle begins!"] = timerTypes["15-60"],
-	["Thirty seconds until the Arena battle begins!"] = timerTypes["30-60"],
-	["One minute until the Arena battle begins!"] = timerTypes["60-60"]
+	['Fifteen seconds until the Arena battle begins!'] = timerTypes['15-60'],
+	['Thirty seconds until the Arena battle begins!'] = timerTypes['30-60'],
+	['One minute until the Arena battle begins!'] = timerTypes['60-60']
 }
 
-local TIMER_MINUTES_DISPLAY = "%d:%02d"
+local TIMER_MINUTES_DISPLAY = '%d:%02d'
 local TIMER_TYPE_PVP = 1
 local TIMER_TYPE_CHALLENGE_MODE = 2
 local TIMER_TYPE_PLAYER_COUNTDOWN = 3
 
-local COUNTDOWN_PREFIX = "ELVUI_COUNTDOWN" -- sent by the Countdown button of Raid Control
+local COUNTDOWN_PREFIX = 'ELVUI_COUNTDOWN' -- sent by the Countdown button of Raid Control
 local COUNTDOWN_MAX = 60
 
 local TIMER_DATA = {
@@ -108,7 +108,7 @@ local TIMER_DATA = {
 }
 
 local TIMER_NUMBERS_SETS = {}
-TIMER_NUMBERS_SETS["BigGold"] = {
+TIMER_NUMBERS_SETS['BigGold'] = {
 	texture = [[Interface\AddOns\ElvUI_Enhanced\media\textures\BigTimerNumbers]],
 	w = 256, h = 170, texW = 1024, texH = 512,
 	numberHalfWidths = {
@@ -126,7 +126,7 @@ TIMER_NUMBERS_SETS["BigGold"] = {
 }
 
 local function CreateAlphaAnim(group, order, duration, change, delay, smoothing)
-	local anim = group:CreateAnimation("Alpha")
+	local anim = group:CreateAnimation('Alpha')
 	anim:SetOrder(order)
 	anim:SetDuration(duration)
 	anim:SetChange(change)
@@ -140,7 +140,7 @@ local function CreateAlphaAnim(group, order, duration, change, delay, smoothing)
 end
 
 local function CreateScaleAnim(group, order, duration, scale, delay, smoothing)
-	local anim = group:CreateAnimation("Scale")
+	local anim = group:CreateAnimation('Scale')
 	anim:SetOrder(order)
 	anim:SetDuration(duration)
 	anim:SetScale(scale, scale)
@@ -205,92 +205,92 @@ local function FadeBarOut_OnFinished(self)
 end
 
 function TT:CreateTimerBar()
-	local timer = CreateFrame("Frame", "ElvUI_Timer"..(#self.timerList + 1), UIParent)
+	local timer = CreateFrame('Frame', 'ElvUI_Timer'..(#self.timerList + 1), UIParent)
 	timer:Size(206, 26)
 
-	timer.GoFrame = CreateFrame("Frame", "$parentGoFrame", timer)
+	timer.GoFrame = CreateFrame('Frame', '$parentGoFrame', timer)
 	timer.GoFrame:SetFrameLevel(1)
 	timer.GoFrame:SetAlpha(0)
 	timer.GoFrame:SetSize(256, 256)
-	timer.GoFrame:SetPoint("CENTER", UIParent)
+	timer.GoFrame:SetPoint('CENTER', UIParent)
 	timer.GoTextureAnim = timer.GoFrame:CreateAnimationGroup()
 	CreateScaleAnim(timer.GoTextureAnim, 1, 0, 0.25)
 	CreateAlphaAnim(timer.GoTextureAnim, 1, 0, 1)
-	CreateScaleAnim(timer.GoTextureAnim, 2, 0.4, 4, nil, "OUT")
-	CreateScaleAnim(timer.GoTextureAnim, 3, 0.2, 1.4, 0.6, "OUT")
-	CreateAlphaAnim(timer.GoTextureAnim, 3, 0.2, -1, 0.6, "OUT")
+	CreateScaleAnim(timer.GoTextureAnim, 2, 0.4, 4, nil, 'OUT')
+	CreateScaleAnim(timer.GoTextureAnim, 3, 0.2, 1.4, 0.6, 'OUT')
+	CreateAlphaAnim(timer.GoTextureAnim, 3, 0.2, -1, 0.6, 'OUT')
 
 	timer.GoTexture = timer.GoFrame:CreateTexture()
 	timer.GoTexture:SetAllPoints()
 
-	timer.GoGlowFrame = CreateFrame("Frame", "$parentGoGlowFrame", timer)
+	timer.GoGlowFrame = CreateFrame('Frame', '$parentGoGlowFrame', timer)
 	timer.GoGlowFrame:SetFrameLevel(2)
 	timer.GoGlowFrame:SetAlpha(0)
 	timer.GoGlowFrame:SetAllPoints(timer.GoFrame)
 	timer.GoTextureGlowAnim = timer.GoGlowFrame:CreateAnimationGroup()
 	CreateScaleAnim(timer.GoTextureGlowAnim, 1, 0, 0.25)
 	CreateAlphaAnim(timer.GoTextureGlowAnim, 1, 0, 1)
-	CreateScaleAnim(timer.GoTextureGlowAnim, 2, 0.4, 4, nil, "OUT")
-	CreateAlphaAnim(timer.GoTextureGlowAnim, 2, 0.4, -1, nil, "IN")
+	CreateScaleAnim(timer.GoTextureGlowAnim, 2, 0.4, 4, nil, 'OUT')
+	CreateAlphaAnim(timer.GoTextureGlowAnim, 2, 0.4, -1, nil, 'IN')
 
 	timer.GoTextureGlow = timer.GoGlowFrame:CreateTexture()
 	timer.GoTextureGlow:SetAllPoints()
 
-	timer.DigitFrame = CreateFrame("Frame", "$parentDigitFrame", timer)
+	timer.DigitFrame = CreateFrame('Frame', '$parentDigitFrame', timer)
 	timer.DigitFrame:SetFrameLevel(1)
 	timer.DigitFrame:SetAlpha(0)
 	timer.StartNumbers = timer.DigitFrame:CreateAnimationGroup()
 	CreateScaleAnim(timer.StartNumbers, 1, 0, 0.25)
 	CreateAlphaAnim(timer.StartNumbers, 1, 0, -1)
 	CreateAlphaAnim(timer.StartNumbers, 2, 0, 1)
-	CreateScaleAnim(timer.StartNumbers, 3, 0.3, 4, nil, "OUT")
+	CreateScaleAnim(timer.StartNumbers, 3, 0.3, 4, nil, 'OUT')
 	CreateScaleAnim(timer.StartNumbers, 4, 0.1, 1.2, 0.6)
 	CreateAlphaAnim(timer.StartNumbers, 4, 0.1, -1, 0.6)
-	timer.StartNumbers:SetScript("OnPlay", StartNumbers_OnPlay)
-	timer.StartNumbers:SetScript("OnFinished", StartNumbers_OnFinished)
+	timer.StartNumbers:SetScript('OnPlay', StartNumbers_OnPlay)
+	timer.StartNumbers:SetScript('OnFinished', StartNumbers_OnFinished)
 
 	timer.Digit1 = timer.DigitFrame:CreateTexture()
 	timer.Digit2 = timer.DigitFrame:CreateTexture()
 
-	timer.DigitGlowFrame = CreateFrame("Frame", "$parentDigitGlowFrame", timer)
+	timer.DigitGlowFrame = CreateFrame('Frame', '$parentDigitGlowFrame', timer)
 	timer.DigitGlowFrame:SetFrameLevel(2)
 	timer.DigitGlowFrame:SetAlpha(0)
 	timer.StartGlowNumbers = timer.DigitGlowFrame:CreateAnimationGroup()
 	CreateScaleAnim(timer.StartGlowNumbers, 1, 0, 0.25)
 	CreateAlphaAnim(timer.StartGlowNumbers, 1, 0, 1)
-	CreateScaleAnim(timer.StartGlowNumbers, 2, 0.3, 4, nil, "OUT")
-	CreateAlphaAnim(timer.StartGlowNumbers, 2, 0.3, -1, nil, "IN")
+	CreateScaleAnim(timer.StartGlowNumbers, 2, 0.3, 4, nil, 'OUT')
+	CreateAlphaAnim(timer.StartGlowNumbers, 2, 0.3, -1, nil, 'IN')
 
 	timer.Digit1.Glow = timer.DigitGlowFrame:CreateTexture()
 	timer.Digit1.Glow:SetAllPoints(timer.Digit1)
 	timer.Digit2.Glow = timer.DigitGlowFrame:CreateTexture()
 	timer.Digit2.Glow:SetAllPoints(timer.Digit2)
 
-	timer.StatusBar = CreateFrame("StatusBar", "$parentStatusBar", timer)
+	timer.StatusBar = CreateFrame('StatusBar', '$parentStatusBar', timer)
 	timer.StatusBar:Hide()
 	timer.StatusBar:Size(195, 13)
-	timer.StatusBar:Point("TOP", 0, -2)
+	timer.StatusBar:Point('TOP', 0, -2)
 	timer.StatusBar:SetStatusBarTexture(E.media.glossTex)
 	E:RegisterStatusBar(timer.StatusBar)
-	timer.StatusBar:CreateBackdrop("Default")
+	timer.StatusBar:CreateBackdrop('Default')
 
-	timer.StatusBar.Background = timer.StatusBar:CreateTexture("$parentBackground", "BORDER")
+	timer.StatusBar.Background = timer.StatusBar:CreateTexture('$parentBackground', 'BORDER')
 	timer.StatusBar.Background:SetAllPoints()
 	timer.StatusBar.Background:SetTexture(E.media.blankTex)
 
-	timer.StatusBar.Text = timer.StatusBar:CreateFontString("$parentTimeText", "OVERLAY", "GameFontHighlight")
-	timer.StatusBar.Text:SetPoint("CENTER", 0, 0)
+	timer.StatusBar.Text = timer.StatusBar:CreateFontString('$parentTimeText', 'OVERLAY', 'GameFontHighlight')
+	timer.StatusBar.Text:SetPoint('CENTER', 0, 0)
 
 	timer.FadeBarIn = timer.StatusBar:CreateAnimationGroup()
 	CreateAlphaAnim(timer.FadeBarIn, 1, 0, -1)
 	CreateAlphaAnim(timer.FadeBarIn, 2, 1.9, 1)
-	timer.FadeBarIn:SetScript("OnPlay", FadeBarIn_OnPlay)
+	timer.FadeBarIn:SetScript('OnPlay', FadeBarIn_OnPlay)
 
 	timer.FadeBarOut = timer.StatusBar:CreateAnimationGroup()
 	CreateAlphaAnim(timer.FadeBarOut, 1, 0.9, -1)
-	timer.FadeBarOut:SetScript("OnFinished", FadeBarOut_OnFinished)
+	timer.FadeBarOut:SetScript('OnFinished', FadeBarOut_OnFinished)
 
-	timer:SetScript("OnShow", Timer_OnShow)
+	timer:SetScript('OnShow', Timer_OnShow)
 
 	return timer
 end
@@ -333,7 +333,7 @@ function TT:CreateTimer(timerType, timeSeconds, totalTime)
 		end
 
 		timer:ClearAllPoints()
-		timer:Point("TOP", 0, -155 - (24 * #self.timerList))
+		timer:Point('TOP', 0, -155 - (24 * #self.timerList))
 
 		timer.isFree = false
 		timer.type = timerType
@@ -341,7 +341,7 @@ function TT:CreateTimer(timerType, timeSeconds, totalTime)
 		timer.endTime = GetTime() + timeSeconds
 		timer.totalTime = totalTime
 		timer.StatusBar:SetMinMaxValues(0, totalTime)
-		timer.style = TIMER_NUMBERS_SETS["BigGold"]
+		timer.style = TIMER_NUMBERS_SETS['BigGold']
 
 		timer.Digit1:Size(timer.style.w / 2, timer.style.h / 2)
 		timer.Digit2:Size(timer.style.w / 2, timer.style.h / 2)
@@ -349,11 +349,11 @@ function TT:CreateTimer(timerType, timeSeconds, totalTime)
 		timer.Digit2.width = timer.style.w / 2
 		timer.Digit1:SetTexture(timer.style.texture)
 		timer.Digit2:SetTexture(timer.style.texture)
-		timer.Digit1.Glow:SetTexture(timer.style.texture.."Glow")
-		timer.Digit2.Glow:SetTexture(timer.style.texture.."Glow")
+		timer.Digit1.Glow:SetTexture(timer.style.texture..'Glow')
+		timer.Digit2.Glow:SetTexture(timer.style.texture..'Glow')
 
 		timer.updateTime = TIMER_DATA[timer.type].updateInterval
-		timer:SetScript("OnUpdate", self.BigNumberOnUpdate)
+		timer:SetScript('OnUpdate', self.BigNumberOnUpdate)
 		timer:Show()
 	end
 
@@ -371,7 +371,7 @@ function TT:BigNumberOnUpdate(elapsed)
 			self.anchorCenter = false
 		end
 
-		self:SetScript("OnUpdate", nil)
+		self:SetScript('OnUpdate', nil)
 
 		if self.barShowing then
 			self.barShowing = false
@@ -438,32 +438,32 @@ function TT:SetTexNumbers(timer, ...)
 		digits[1]:ClearAllPoints()
 
 		if timer.anchorCenter then
-			digits[1]:Point("CENTER", UIParent, "CENTER", numberOffset - digits[1].hw, 0)
+			digits[1]:Point('CENTER', UIParent, 'CENTER', numberOffset - digits[1].hw, 0)
 		else
-			digits[1]:Point("CENTER", timer, "CENTER", numberOffset - digits[1].hw, 0)
+			digits[1]:Point('CENTER', timer, 'CENTER', numberOffset - digits[1].hw, 0)
 		end
 
 		for j = 2, numShown do
 			digits[j]:ClearAllPoints()
-			digits[j]:Point("CENTER", digits[j - 1], "CENTER", -(digits[j].hw + digits[j - 1].hw), 0)
+			digits[j]:Point('CENTER', digits[j - 1], 'CENTER', -(digits[j].hw + digits[j - 1].hw), 0)
 		end
 	end
 end
 
 function TT:SetGoTexture(timer)
 	if timer.type == TIMER_TYPE_PVP then
-		local factionGroup = UnitFactionGroup("player")
+		local factionGroup = UnitFactionGroup('player')
 
-		if factionGroup and factionGroup ~= "Neutral" then
-			timer.GoTexture:SetTexture(E.Media.Textures[factionGroup.."Logo"])
-			timer.GoTextureGlow:SetTexture([[Interface\AddOns\ElvUI_Enhanced\media\textures\]]..factionGroup.."Glow-Logo")
+		if factionGroup and factionGroup ~= 'Neutral' then
+			timer.GoTexture:SetTexture(E.Media.Textures[factionGroup..'Logo'])
+			timer.GoTextureGlow:SetTexture([[Interface\AddOns\ElvUI_Enhanced\media\textures\]]..factionGroup..'Glow-Logo')
 		end
 	elseif timer.type == TIMER_TYPE_CHALLENGE_MODE then
 		timer.GoTexture:SetTexture([[Interface\AddOns\ElvUI_Enhanced\media\textures\Challenges-Logo]])
 		timer.GoTextureGlow:SetTexture([[Interface\AddOns\ElvUI_Enhanced\media\textures\ChallengesGlow-Logo]])
 	elseif timer.type == TIMER_TYPE_PLAYER_COUNTDOWN then
-		timer.GoTexture:SetTexture("")
-		timer.GoTextureGlow:SetTexture("")
+		timer.GoTexture:SetTexture('')
+		timer.GoTextureGlow:SetTexture('')
 	end
 end
 
@@ -496,7 +496,7 @@ function TT:CanStartCountdown(sender)
 		end
 	else
 		local leader = GetPartyLeaderIndex()
-		return leader > 0 and UnitName("party"..leader) == sender
+		return leader > 0 and UnitName('party'..leader) == sender
 	end
 end
 
@@ -511,11 +511,11 @@ function TT:CHAT_MSG_ADDON(_, prefix, message, _, sender)
 end
 
 function TT:OnEvent(event, msg)
-	if event == "CHAT_MSG_BG_SYSTEM_NEUTRAL" then
+	if event == 'CHAT_MSG_BG_SYSTEM_NEUTRAL' then
 		if msg and chatMessage[msg] then
 			self:CreateTimer(unpack(chatMessage[msg]))
 		end
-	elseif event == "PLAYER_ENTERING_WORLD" then
+	elseif event == 'PLAYER_ENTERING_WORLD' then
 		self:ReleaseTimers()
 	end
 end
@@ -524,17 +524,17 @@ function TT:HookDBM()
 	if not DBM then return end
 
 	if E.db.enhanced.timerTracker.dbm then
-		if self:IsHooked(DBM, "CreatePizzaTimer") then return end
+		if self:IsHooked(DBM, 'CreatePizzaTimer') then return end
 
-		self:SecureHook(DBM, "CreatePizzaTimer", function(_, time, text)
+		self:SecureHook(DBM, 'CreatePizzaTimer', function(_, time, text)
 			if text == DBM_CORE_TIMER_PULL then
 				DBM.Bars:CancelBar(DBM_CORE_TIMER_PULL)
 				time = (tonumber(time) or 10) + 0.1
 				self:CreateTimer(E.db.enhanced.timerTracker.dbmTimerType, time, time)
 			end
 		end)
-	elseif self:IsHooked(DBM, "CreatePizzaTimer") then
-		self:Unhook(DBM, "CreatePizzaTimer")
+	elseif self:IsHooked(DBM, 'CreatePizzaTimer') then
+		self:Unhook(DBM, 'CreatePizzaTimer')
 	end
 end
 
@@ -542,20 +542,20 @@ function TT:ToggleState()
 	if E.db.enhanced.timerTracker.enable then
 		self.timerList = self.timerList or {}
 
-		self:RegisterEvent("CHAT_MSG_BG_SYSTEM_NEUTRAL", "OnEvent")
-		self:RegisterEvent("PLAYER_ENTERING_WORLD", "OnEvent")
+		self:RegisterEvent('CHAT_MSG_BG_SYSTEM_NEUTRAL', 'OnEvent')
+		self:RegisterEvent('PLAYER_ENTERING_WORLD', 'OnEvent')
 
 		if E.db.enhanced.timerTracker.countdown then
-			self:RegisterEvent("CHAT_MSG_ADDON")
+			self:RegisterEvent('CHAT_MSG_ADDON')
 		else
-			self:UnregisterEvent("CHAT_MSG_ADDON")
+			self:UnregisterEvent('CHAT_MSG_ADDON')
 		end
 
 		self:HookDBM()
 	else
-		self:UnregisterEvent("CHAT_MSG_ADDON")
-		self:UnregisterEvent("CHAT_MSG_BG_SYSTEM_NEUTRAL")
-		self:UnregisterEvent("PLAYER_ENTERING_WORLD")
+		self:UnregisterEvent('CHAT_MSG_ADDON')
+		self:UnregisterEvent('CHAT_MSG_BG_SYSTEM_NEUTRAL')
+		self:UnregisterEvent('PLAYER_ENTERING_WORLD')
 
 		self:UnhookAll()
 		self:ReleaseTimers()

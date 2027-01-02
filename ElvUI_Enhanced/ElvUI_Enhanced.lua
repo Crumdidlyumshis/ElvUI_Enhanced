@@ -1,15 +1,15 @@
 local E, L, V, P, G = unpack(ElvUI)
-local EE = E:NewModule("ElvUI_Enhanced")
+local EE = E:NewModule('ElvUI_Enhanced')
 local EP = E.Libs.EP
 
 local addonName = ...
 
-local format = string.format
+local format, strmatch = string.format, string.match
 
 local function gsPopupShow()
-	local url = "https://www.wowinterface.com/downloads/getfile.php?id=12245&aid=47105"
+	local url = 'https://www.wowinterface.com/downloads/getfile.php?id=12245&aid=47105'
 
-	E.PopupDialogs["GS_VERSION_INVALID"] = {
+	E.PopupDialogs['GS_VERSION_INVALID'] = {
 		text = L["GearScore '3.1.20b - Release' is not for WotLK. Download 3.1.7. Disable this version?"],
 		button1 = DISABLE,
 		hideOnEscape = 1,
@@ -23,8 +23,8 @@ local function gsPopupShow()
 			ChatEdit_FocusActiveWindow()
 		end,
 		OnAccept = function()
-			DisableAddOn("GearScore")
-			DisableAddOn("BonusScanner")
+			DisableAddOn('GearScore')
+			DisableAddOn('BonusScanner')
 			ReloadUI()
 		end,
 		OnHide = function(self)
@@ -52,11 +52,11 @@ local function gsPopupShow()
 		end
 	}
 
-	E:StaticPopup_Show("GS_VERSION_INVALID")
+	E:StaticPopup_Show('GS_VERSION_INVALID')
 end
 
 function EE:ColorizeSettingName(name)
-	return format("|cffff8000%s|r", name)
+	return format('|cffff8000%s|r', name)
 end
 
 function EE:DBConversions()
@@ -108,7 +108,7 @@ function EE:DBConversions()
 			classMap[class] = i
 		end
 		for name, class in pairs(EnhancedDB.UnitClass) do
-			if type(class) == "string" then
+			if type(class) == 'string' then
 				EnhancedDB.UnitClass[name] = classMap[class]
 			end
 		end
@@ -165,7 +165,7 @@ function EE:MovedToElvUI()
 
 	if general.hideZoneText then
 		E.db.general.hideZoneText = true
-		E:GetModule("Misc"):ZoneTextToggle()
+		E:GetModule('Misc'):ZoneTextToggle()
 	end
 
 	general.autoRepChange, general.hideZoneText = nil, nil
@@ -180,9 +180,9 @@ function EE:MovedToElvUI()
 		if errorFrame.enable then
 			local errortext = E.db.general.fonts.errortext
 			errortext.enable = true
-			errortext.font = errorFrame.font or "PT Sans Narrow"
+			errortext.font = errorFrame.font or 'PT Sans Narrow'
 			errortext.size = errorFrame.fontSize or 12
-			errortext.outline = errorFrame.fontOutline or "NONE"
+			errortext.outline = errorFrame.fontOutline or 'NONE'
 
 			E:UpdateBlizzardFonts()
 		end
@@ -193,12 +193,12 @@ function EE:MovedToElvUI()
 	local nameplates = E.db.enhanced.nameplates
 	if nameplates.titleCache then
 		local units = E.db.nameplates.units
-		self:MoveTitle(units.FRIENDLY_PLAYER.title, nameplates.guild, "guild")
-		self:MoveTitle(units.FRIENDLY_NPC.title, nameplates.npc, "npctitle")
-		self:MoveTitle(units.ENEMY_NPC.title, nameplates.npc, "npctitle")
+		self:MoveTitle(units.FRIENDLY_PLAYER.title, nameplates.guild, 'guild')
+		self:MoveTitle(units.FRIENDLY_NPC.title, nameplates.npc, 'npctitle')
+		self:MoveTitle(units.ENEMY_NPC.title, nameplates.npc, 'npctitle')
 
 		nameplates.rememberTitles = true
-		E:GetModule("NamePlates"):ConfigureAll()
+		E:GetModule('NamePlates'):ConfigureAll()
 	end
 
 	nameplates.titleCache, nameplates.guild, nameplates.npc = nil, nil, nil
@@ -211,30 +211,30 @@ function EE:MoveTitle(title, old, tag)
 	if title.enable then return end -- already uses the one of ElvUI
 
 	title.enable = true
-	title.font = old and old.font or "PT Sans Narrow"
+	title.font = old and old.font or 'PT Sans Narrow'
 	title.fontSize = old and old.fontSize or 11
-	title.fontOutline = old and old.fontOutline or "OUTLINE"
-	title.format = format("%s[%s%s]", old and old.reactionColor and "[reactioncolor]" or "", tag, old and old.separator == "<" and ":brackets" or "")
+	title.fontOutline = old and old.fontOutline or 'OUTLINE'
+	title.format = format('%s[%s%s]', old and old.reactionColor and '[reactioncolor]' or '', tag, old and old.separator == '<' and ':brackets' or '')
 end
 
 -- addons which are part of Enhanced now, and the setting that turns them on here
 local mergedAddons = {
-	{"ElvUI_MinimapButtons"},
-	{"ElvUI_FogofWar"},
-	{"ElvUI_ProfileConverter"},
-	{"ElvUI_EnhancedFriendsList", "friendsList"},
-	{"ElvUI_SwingBar", "swingBar"},
-	{"ElvUI_VisualProcs", "visualProcs"},
-	{"BNetToast", "friendToasts"},
-	{"MinimapBlips", "trackingIcons"},
-	{"NewLevelFrame", "levelUp"}
+	{'ElvUI_MinimapButtons'},
+	{'ElvUI_FogofWar'},
+	{'ElvUI_ProfileConverter'},
+	{'ElvUI_EnhancedFriendsList', 'friendsList'},
+	{'ElvUI_SwingBar', 'swingBar'},
+	{'ElvUI_VisualProcs', 'visualProcs'},
+	{'BNetToast', 'friendToasts'},
+	{'MinimapBlips', 'trackingIcons'},
+	{'NewLevelFrame', 'levelUp'}
 }
 
 -- the old addon is still enabled, it does the work until the next reload
 local standalone = {}
 for _, data in ipairs(mergedAddons) do
 	local _, _, _, enabled, _, reason = GetAddOnInfo(data[1])
-	standalone[data[1]] = enabled and reason ~= "MISSING"
+	standalone[data[1]] = enabled and reason ~= 'MISSING'
 end
 
 function EE:IsStandalone(name)
@@ -246,8 +246,8 @@ local function IsOff(settings, ...)
 	if not settings then return end -- not known yet, better load it
 
 	local value = settings.enhanced -- only has what was changed at this point, the defaults are all off
-	for i = 1, select("#", ...) do
-		value = type(value) == "table" and value[select(i, ...)]
+	for i = 1, select('#', ...) do
+		value = type(value) == 'table' and value[select(i, ...)]
 	end
 
 	return not value
@@ -258,6 +258,13 @@ function EE:IsOff(...)
 end
 
 function EE:IsOffInProfile(...)
+	local enhanced = E.private and E.private.enhanced
+	local switches = type(enhanced) == 'table' and enhanced.switches
+	local path = table.concat({...}, '.')
+	if switches and switches[path] ~= nil then
+		return not switches[path]
+	end
+
 	return IsOff(E.db, ...)
 end
 
@@ -272,7 +279,7 @@ local function MoveToGlobal(...)
 
 	for _, profile in pairs(profiles) do
 		local enhanced = profile.enhanced
-		for i = 1, enhanced and select("#", ...) or 0 do
+		for i = 1, enhanced and select('#', ...) or 0 do
 			local key = select(i, ...)
 			if enhanced[key] then
 				ElvDB = ElvDB or {}
@@ -290,11 +297,55 @@ local function MoveToGlobal(...)
 	end
 end
 
-MoveToGlobal("eventLog", "frameStack", "luaErrors")
+MoveToGlobal('eventLog', 'frameStack', 'luaErrors')
 
 -- the files below should already load by the settings of the account
-if not IsOff(E.global, "accountWide") and E.private then
+if not IsOff(E.global, 'accountWide') and E.private then
 	E.private.enhanced = E.global.enhanced.private or {}
+end
+
+-- features of the profile which are turned on for each character, or for the account with the setting below
+EE.ProfileSwitches = {
+	'blizzard.dressUpFrame.enable', 'blizzard.errorFrame.enable', 'blizzard.takeAllMail',
+	'character.animations', 'character.characterBackground', 'character.companionBackground', 'character.inspectBackground', 'character.petBackground',
+	'chat.dpsLinks',
+	'equipment.enable',
+	'general.alreadyKnown', 'general.altBuyMaxStack', 'general.declineduel', 'general.pvpAutoRelease', 'general.showQuestLevel', 'general.trainAllSkills', 'general.undressButton',
+	'map.fogClear.enable',
+	'minimap.hideincombat', 'minimap.location',
+	'nameplates.chatBubbles', 'nameplates.classCache', 'nameplates.rememberTitles',
+	'timerTracker.enable',
+	'tooltip.progressInfo.enable', 'tooltip.tooltipIcon.enable',
+	'unitframe.detachPortrait.player.enable', 'unitframe.detachPortrait.target.enable', 'unitframe.portraitHDModelFix.enable', 'unitframe.units.target.classicon.enable',
+	'watchframe.color', 'watchframe.enable', 'watchframe.level', 'watchframe.retail'
+}
+
+local function GetSwitch(path)
+	local parent, name = E.db.enhanced, path
+	for key, rest in function() return strmatch(name, '^([^.]+)%.(.+)$') end do
+		parent, name = parent[key], rest
+	end
+
+	return parent, name
+end
+
+function EE:SaveSwitches(onlyMissing)
+	local switches = E.private.enhanced.switches
+	for _, path in ipairs(self.ProfileSwitches) do
+		if not onlyMissing or switches[path] == nil then
+			local parent, name = GetSwitch(path)
+			switches[path] = parent[name] and true or false
+		end
+	end
+end
+
+function EE:LoadSwitches()
+	self:SaveSwitches(true) -- starts with the ones of the profile
+
+	for path, value in pairs(E.private.enhanced.switches) do
+		local parent, name = GetSwitch(path)
+		parent[name] = value
+	end
 end
 
 -- uses the settings of the account in place of the ones of the character, which are kept
@@ -304,6 +355,7 @@ function EE:UpdateAccountWide()
 
 	if E.global.enhanced.accountWide then
 		if E.private.enhanced ~= shared then
+			self:SaveSwitches(true)
 			character = {profile = E.private, enhanced = E.private.enhanced}
 			E.private.enhanced = shared
 		end
@@ -328,11 +380,12 @@ function EE:SetAccountWide(value)
 
 	E.global.enhanced.accountWide = value
 	self:UpdateAccountWide()
+	self:LoadSwitches()
 end
 
 -- the game finds new files only after a restart, not after a reload
 function EE:NeedsRestart()
-	return not (E:GetModule("Enhanced_ProfileConverter", true) and self.LevelUpFound)
+	return not (E:GetModule('Enhanced_ProfileConverter', true) and self.LevelUpFound)
 end
 
 -- turns the old ones off, not before login because their saved data has to be loaded once
@@ -359,7 +412,7 @@ function EE:CheckMergedAddons()
 	if #found == 0 then return end
 
 	E.PopupDialogs.ENHANCED_MERGED_ADDON = {
-		text = format(L["These addons are part of |cffFFD100ElvUI_Enhanced|r now, the old ones were turned off:\n\n|cffFFD100%s|r\n\nReload to finish. Your settings are kept."], table.concat(found, "\n")),
+		text = format(L["These addons are part of |cffFFD100ElvUI_Enhanced|r now, the old ones were turned off:\n\n|cffFFD100%s|r\n\nReload to finish. Your settings are kept."], table.concat(found, '\n')),
 		button1 = ACCEPT,
 		button2 = CANCEL,
 		OnAccept = ReloadUI,
@@ -367,19 +420,21 @@ function EE:CheckMergedAddons()
 		hideOnEscape = false
 	}
 
-	E:StaticPopup_Show("ENHANCED_MERGED_ADDON")
+	E:StaticPopup_Show('ENHANCED_MERGED_ADDON')
 end
 
 function EE:Initialize()
 	EnhancedDB = EnhancedDB or {}
 
-	self.version = GetAddOnMetadata("ElvUI_Enhanced", "Version")
+	self.version = GetAddOnMetadata('ElvUI_Enhanced', 'Version')
 
 	self:UpdateAccountWide()
-	E.charSettings.RegisterCallback(self, "OnDatabaseShutdown", "RestoreCharacter")
-	E.charSettings.RegisterCallback(self, "OnProfileShutdown", "RestoreCharacter")
+	E.charSettings.RegisterCallback(self, 'OnDatabaseShutdown', 'RestoreCharacter')
+	E.charSettings.RegisterCallback(self, 'OnProfileShutdown', 'RestoreCharacter')
 
 	self:DBConversions()
+	self:LoadSwitches()
+	hooksecurefunc(E, 'UpdateDB', function() self:LoadSwitches() end) -- another profile
 
 	EP:RegisterPlugin(addonName, self.GetOptions)
 
@@ -387,14 +442,14 @@ function EE:Initialize()
 		print(format(L["ENH_LOGIN_MSG"], E.media.hexvaluecolor, EE.version))
 	end
 
-	if IsAddOnLoaded("GearScore") and IsAddOnLoaded("BonusScanner") then
-		if GetAddOnMetadata("GearScore", "Version") == "3.1.20b - Release" then
+	if IsAddOnLoaded('GearScore') and IsAddOnLoaded('BonusScanner') then
+		if GetAddOnMetadata('GearScore', 'Version') == '3.1.20b - Release' then
 			gsPopupShow()
 		end
 	end
 
 	if self.needsReload then -- an old setting was carried over, its files were not loaded
-		E:StaticPopup_Show("PRIVATE_RL")
+		E:StaticPopup_Show('PRIVATE_RL')
 	end
 
 	self:CheckMergedAddons()

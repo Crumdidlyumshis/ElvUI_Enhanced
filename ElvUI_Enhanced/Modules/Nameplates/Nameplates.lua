@@ -1,8 +1,8 @@
 local E, L, V, P, G = unpack(ElvUI)
-local ENP = E:NewModule("Enhanced_NamePlates", "AceHook-3.0", "AceEvent-3.0")
-local NP = E:GetModule("NamePlates")
-local M = E:GetModule("Misc")
-local CH = E:GetModule("Chat")
+local ENP = E:NewModule('Enhanced_NamePlates', 'AceHook-3.0', 'AceEvent-3.0')
+local NP = E:GetModule('NamePlates')
+local M = E:GetModule('Misc')
+local CH = E:GetModule('Chat')
 
 local ipairs, next, pairs = ipairs, next, pairs
 local sub, gsub = string.sub, string.gsub
@@ -22,19 +22,19 @@ local UNKNOWN = UNKNOWN
 local classMap = {}
 
 function ENP:UPDATE_MOUSEOVER_UNIT()
-	if not UnitIsPlayer("mouseover") or UnitReaction("mouseover", "player") == 2 then return end
+	if not UnitIsPlayer('mouseover') or UnitReaction('mouseover', 'player') == 2 then return end
 
-	local name, realm = UnitName("mouseover")
+	local name, realm = UnitName('mouseover')
 	if realm or not name or name == UNKNOWN then return end
 
-	local _, class = UnitClass("mouseover")
+	local _, class = UnitClass('mouseover')
 	EnhancedDB.UnitClass[name] = classMap[class]
 end
 
 -- Class Cache
 local function UnitClassHook(self, frame, unitType)
 	local class = ENP.hooks[NP].UnitClass(self, frame, unitType)
-	if not class and unitType == "FRIENDLY_PLAYER" then
+	if not class and unitType == 'FRIENDLY_PLAYER' then
 		class = CLASS_SORT_ORDER[EnhancedDB.UnitClass[frame.UnitName]]
 	end
 
@@ -43,12 +43,12 @@ end
 
 function ENP:ClassCache()
 	if E.db.enhanced.nameplates.classCache then
-		if not self:IsHooked(NP, "UnitClass") then
-			self:RawHook(NP, "UnitClass", UnitClassHook)
+		if not self:IsHooked(NP, 'UnitClass') then
+			self:RawHook(NP, 'UnitClass', UnitClassHook)
 		end
 	else
-		if self:IsHooked(NP, "UnitClass") then
-			self:Unhook(NP, "UnitClass")
+		if self:IsHooked(NP, 'UnitClass') then
+			self:Unhook(NP, 'UnitClass')
 		end
 	end
 end
@@ -81,11 +81,11 @@ end
 
 local function CollectTexts(object, texts, skip)
 	for _, region in ipairs({object:GetRegions()}) do
-		if region:IsObjectType("FontString") then
+		if region:IsObjectType('FontString') then
 			if not textInfo[region] then
 				local font, size, flags = region:GetFont()
 				textInfo[region] = {font = font, size = size, flags = flags, scale = 1}
-				hooksecurefunc(region, "SetFont", SetFontHook)
+				hooksecurefunc(region, 'SetFont', SetFontHook)
 			end
 
 			texts[region] = not skip
@@ -131,9 +131,9 @@ local function UpdateKeptSizes(frame, collect)
 	end
 end
 
-local scaleFrame = CreateFrame("Frame")
+local scaleFrame = CreateFrame('Frame')
 scaleFrame:Hide()
-scaleFrame:SetScript("OnUpdate", function(self, elapsed)
+scaleFrame:SetScript('OnUpdate', function(self, elapsed)
 	for frame, info in pairs(scalingPlates) do
 		info.elapsed = info.elapsed + elapsed
 
@@ -190,7 +190,7 @@ end
 
 function ENP:SmoothScale()
 	local db = E.db.enhanced.nameplates
-	local hooked = self:IsHooked(NP, "ScalePlate")
+	local hooked = self:IsHooked(NP, 'ScalePlate')
 
 	if not db.smoothScale then
 		for frame, info in pairs(scalingPlates) do
@@ -203,12 +203,12 @@ function ENP:SmoothScale()
 
 	if db.smoothScale or db.keepTextSize or db.keepCastBarSize or db.keepAuraSize then
 		if not hooked then
-			self:RawHook(NP, "ScalePlate", ScalePlateHook)
-			self:SecureHook(NP, "Construct_AuraIcon", Construct_AuraIconHook)
+			self:RawHook(NP, 'ScalePlate', ScalePlateHook)
+			self:SecureHook(NP, 'Construct_AuraIcon', Construct_AuraIconHook)
 		end
 	elseif hooked then
-		self:Unhook(NP, "ScalePlate")
-		self:Unhook(NP, "Construct_AuraIcon")
+		self:Unhook(NP, 'ScalePlate')
+		self:Unhook(NP, 'Construct_AuraIcon')
 	else
 		return
 	end
@@ -235,26 +235,26 @@ end
 
 -- Chat Bubbles
 local events = {
-	"CHAT_MSG_GUILD",
-	"CHAT_MSG_OFFICER",
-	"CHAT_MSG_PARTY",
-	"CHAT_MSG_PARTY_LEADER",
-	"CHAT_MSG_RAID",
-	"CHAT_MSG_RAID_LEADER",
-	"CHAT_MSG_RAID_WARNING",
-	"CHAT_MSG_BATTLEGROUND",
-	"CHAT_MSG_BATTLEGROUND_LEADER",
-	"CHAT_MSG_CHANNEL",
-	"CHAT_MSG_SAY",
-	"CHAT_MSG_YELL",
-	"CHAT_MSG_MONSTER_SAY",
-	"CHAT_MSG_MONSTER_YELL"
+	'CHAT_MSG_GUILD',
+	'CHAT_MSG_OFFICER',
+	'CHAT_MSG_PARTY',
+	'CHAT_MSG_PARTY_LEADER',
+	'CHAT_MSG_RAID',
+	'CHAT_MSG_RAID_LEADER',
+	'CHAT_MSG_RAID_WARNING',
+	'CHAT_MSG_BATTLEGROUND',
+	'CHAT_MSG_BATTLEGROUND_LEADER',
+	'CHAT_MSG_CHANNEL',
+	'CHAT_MSG_SAY',
+	'CHAT_MSG_YELL',
+	'CHAT_MSG_MONSTER_SAY',
+	'CHAT_MSG_MONSTER_YELL'
 }
 
 local bubbleList = {}
-local delayFrame = CreateFrame("Frame")
+local delayFrame = CreateFrame('Frame')
 delayFrame:Hide()
-delayFrame:SetScript("OnUpdate", function(self, elapsed)
+delayFrame:SetScript('OnUpdate', function(self, elapsed)
 	local i, frame = 1
 
 	while bubbleList[i] do
@@ -304,22 +304,22 @@ local function ReleaseBubble(frame)
 end
 
 local function FadeClosure(frame)
-	if frame.fadeInfo.mode == "OUT" then
+	if frame.fadeInfo.mode == 'OUT' then
 		ReleaseBubble(frame)
 	end
 end
 
 local function CreateBubble()
-	local frame = CreateFrame("Frame")
-	frame:SetFrameStrata("BACKGROUND")
+	local frame = CreateFrame('Frame')
+	frame:SetFrameStrata('BACKGROUND')
 	frame:Hide()
 	frame.text = frame:CreateFontString()
-	frame.text:SetJustifyH("CENTER")
-	frame.text:SetJustifyV("MIDDLE")
+	frame.text:SetJustifyH('CENTER')
+	frame.text:SetJustifyV('MIDDLE')
 	frame.text:SetWordWrap(true)
 	frame.text:SetNonSpaceWrap(true)
-	frame:SetPoint("TOPLEFT", frame.text, -15, 15)
-	frame:SetPoint("BOTTOMRIGHT", frame.text, 15, -15)
+	frame:SetPoint('TOPLEFT', frame.text, -15, 15)
+	frame:SetPoint('BOTTOMRIGHT', frame.text, 15, -15)
 	M:SkinBubble(frame)
 
 	frame.delay = 0
@@ -346,7 +346,7 @@ end
 local function replaceIconTags(value)
 	value = lower(value)
 	if ICON_TAG_LIST[value] and ICON_LIST[ICON_TAG_LIST[value]] then
-		return format("%s0|t", ICON_LIST[ICON_TAG_LIST[value]])
+		return format('%s0|t', ICON_LIST[ICON_TAG_LIST[value]])
 	end
 end
 
@@ -367,9 +367,9 @@ function ENP:AddBubbleMessage(frame, msg, author, guid)
 
 	if E.private.chat.enable and E.private.general.classColorMentionsSpeech then
 		local classColorTable, lowerCaseWord, isFirstWord, tempWord, wordMatch, classMatch
-		if msg and match(msg, "%s-%S+%s*") then
-			for word in gmatch(msg, "%s-%S+%s*") do
-				tempWord = gsub(word, "^[%s%p]-([^%s%p]+)([%-]?[^%s%p]-)[%s%p]*$","%1%2")
+		if msg and match(msg, '%s-%S+%s*') then
+			for word in gmatch(msg, '%s-%S+%s*') do
+				tempWord = gsub(word, '^[%s%p]-([^%s%p]+)([%-]?[^%s%p]-)[%s%p]*$','%1%2')
 				lowerCaseWord = lower(tempWord)
 
 				classMatch = CH.ClassNames[lowerCaseWord]
@@ -377,21 +377,21 @@ function ENP:AddBubbleMessage(frame, msg, author, guid)
 
 				if wordMatch and not E.global.chat.classColorMentionExcludedNames[wordMatch] then
 					classColorTable = E:ClassColor(classMatch)
-					word = gsub(word, gsub(tempWord, "%-","%%-"), format("\124c%s%s\124r", classColorTable.colorStr, tempWord))
+					word = gsub(word, gsub(tempWord, '%-','%%-'), format('\124c%s%s\124r', classColorTable.colorStr, tempWord))
 				end
 
 				if not isFirstWord then
 					rebuiltString = word
 					isFirstWord = true
 				else
-					rebuiltString = format("%s%s", rebuiltString, word)
+					rebuiltString = format('%s%s', rebuiltString, word)
 				end
 			end
 		end
 	end
 
 	if msg then
-		rebuiltString = gsub(rebuiltString or msg, "{([^}]+)}", replaceIconTags)
+		rebuiltString = gsub(rebuiltString or msg, '{([^}]+)}', replaceIconTags)
 	end
 
 	if rebuiltString then
@@ -400,12 +400,12 @@ function ENP:AddBubbleMessage(frame, msg, author, guid)
 end
 
 function ENP:FindNameplateByChatMsg(event, msg, author, _, _, _, _, _, channelID, _, _, _, guid)
-	if author == UnitName("player") or not author then return end
+	if author == UnitName('player') or not author then return end
 	if not next(NP.VisiblePlates) then return end
 
 	local chatType = sub(event, 10)
-	if sub(chatType, 1, 7) == "CHANNEL" then
-		chatType = "CHANNEL"..channelID
+	if sub(chatType, 1, 7) == 'CHANNEL' then
+		chatType = 'CHANNEL'..channelID
 	end
 
 	local info = ChatTypeInfo[chatType]
@@ -418,7 +418,7 @@ function ENP:FindNameplateByChatMsg(event, msg, author, _, _, _, _, _, channelID
 				bubbleFrame = AcquireBubble()
 				frame.bubbleFrame = bubbleFrame
 				bubbleFrame.text:ClearAllPoints()
-				bubbleFrame.text:SetPoint("BOTTOM", frame, "TOP", 0, 20)
+				bubbleFrame.text:SetPoint('BOTTOM', frame, 'TOP', 0, 20)
 				bubbleFrame:Show()
 				E:UIFrameFadeIn(bubbleFrame, .2, 0, 1)
 			else
@@ -431,7 +431,7 @@ function ENP:FindNameplateByChatMsg(event, msg, author, _, _, _, _, _, channelID
 			bubbleFrame.text:SetTextColor(info.r, info.g, info.b)
 			bubbleFrame.author = author
 
-			if E.private.general.chatBubbles == "backdrop" then
+			if E.private.general.chatBubbles == 'backdrop' then
 				if E.PixelMode then
 					bubbleFrame:SetBackdropBorderColor(info.r, info.g, info.b)
 				else
@@ -450,7 +450,7 @@ function ENP:FindNameplateByChatMsg(event, msg, author, _, _, _, _, _, channelID
 				E:UIFrameFadeIn(bubbleFrame, .2, bubbleFrame:GetAlpha(), 1)
 			end
 
-			local _, delayMult = gsub(msg, "%s+", "")
+			local _, delayMult = gsub(msg, '%s+', '')
 			SetBubbleDelay(bubbleFrame, 2 + (0.5 * delayMult))
 		end
 	end
@@ -470,7 +470,7 @@ local function OnShowHook(frame, ...)
 				bubbleFrame.parent = frame.UnitFrame
 
 				bubbleFrame.text:ClearAllPoints()
-				bubbleFrame.text:SetPoint("BOTTOM", frame.UnitFrame, "TOP", 0, 20)
+				bubbleFrame.text:SetPoint('BOTTOM', frame.UnitFrame, 'TOP', 0, 20)
 				bubbleFrame:Show()
 				break
 			end
@@ -487,7 +487,7 @@ end
 function ENP:ChatBubbles()
 	if E.db.enhanced.nameplates.chatBubbles then
 		for _, event in ipairs(events) do
-			ENP:RegisterEvent(event, "FindNameplateByChatMsg")
+			ENP:RegisterEvent(event, 'FindNameplateByChatMsg')
 		end
 	else
 		for _, event in ipairs(events) do
@@ -503,24 +503,24 @@ function ENP:UpdateAllSettings()
 	self:TitleCache()
 
 	if E.db.enhanced.nameplates.classCache then
-		self:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
+		self:RegisterEvent('UPDATE_MOUSEOVER_UNIT')
 	else
-		self:UnregisterEvent("UPDATE_MOUSEOVER_UNIT")
+		self:UnregisterEvent('UPDATE_MOUSEOVER_UNIT')
 	end
 
 	if E.db.enhanced.nameplates.chatBubbles then
-		if not ENP:IsHooked(NP, "OnHide") then
-			ENP:Hook(NP, "OnHide", OnHideHook)
+		if not ENP:IsHooked(NP, 'OnHide') then
+			ENP:Hook(NP, 'OnHide', OnHideHook)
 		end
-		if not ENP:IsHooked(NP, "OnShow") then
-			ENP:RawHook(NP, "OnShow", OnShowHook, true)
+		if not ENP:IsHooked(NP, 'OnShow') then
+			ENP:RawHook(NP, 'OnShow', OnShowHook, true)
 		end
 	else
-		if ENP:IsHooked(NP, "OnHide") then
-			ENP:Unhook(NP, "OnHide")
+		if ENP:IsHooked(NP, 'OnHide') then
+			ENP:Unhook(NP, 'OnHide')
 		end
-		if ENP:IsHooked(NP, "OnShow") then
-			ENP:Unhook(NP, "OnShow")
+		if ENP:IsHooked(NP, 'OnShow') then
+			ENP:Unhook(NP, 'OnShow')
 		end
 	end
 end

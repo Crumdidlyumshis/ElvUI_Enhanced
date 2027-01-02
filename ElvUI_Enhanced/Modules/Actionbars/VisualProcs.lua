@@ -1,9 +1,9 @@
 local E, L, V, P, G = unpack(ElvUI)
-if E:GetModule("ElvUI_Enhanced"):IsStandalone("ElvUI_VisualProcs") or E:GetModule("ElvUI_Enhanced"):IsOff("visualProcs") then return end
+if E:GetModule('ElvUI_Enhanced'):IsStandalone('ElvUI_VisualProcs') or E:GetModule('ElvUI_Enhanced'):IsOff('visualProcs') then return end
 
-local LBP = LibStub("LibBlizzardProcs-1.0", true)
+local LBP = LibStub('LibBlizzardProcs-1.0', true)
 
-local VP = E:NewModule("VisualProcs", "AceEvent-3.0")
+local VP = E:NewModule('VisualProcs', 'AceEvent-3.0')
 
 local LAB = E.Libs.LAB
 local LCG = E.Libs.CustomGlow
@@ -28,8 +28,8 @@ local function UpdateOverlayGlow(self)
 
 	if self:HasAction() then
 		if not self.eventsRegistered then
-			LBP:RegisterEvent("SPELL_ACTIVATION_OVERLAY_GLOW_SHOW", self, OverlayGlowShow)
-			LBP:RegisterEvent("SPELL_ACTIVATION_OVERLAY_GLOW_HIDE", self, OverlayGlowHide)
+			LBP:RegisterEvent('SPELL_ACTIVATION_OVERLAY_GLOW_SHOW', self, OverlayGlowShow)
+			LBP:RegisterEvent('SPELL_ACTIVATION_OVERLAY_GLOW_HIDE', self, OverlayGlowHide)
 			self.eventsRegistered = true
 		end
 
@@ -38,8 +38,8 @@ local function UpdateOverlayGlow(self)
 		end
 	else
 		if self.eventsRegistered then
-			LBP:UnregisterEvent("SPELL_ACTIVATION_OVERLAY_GLOW_SHOW", self)
-			LBP:UnregisterEvent("SPELL_ACTIVATION_OVERLAY_GLOW_HIDE", self)
+			LBP:UnregisterEvent('SPELL_ACTIVATION_OVERLAY_GLOW_SHOW', self)
+			LBP:UnregisterEvent('SPELL_ACTIVATION_OVERLAY_GLOW_HIDE', self)
 			self.eventsRegistered = nil
 		end
 	end
@@ -73,10 +73,10 @@ function VP:ToggleTestFrame()
 		local foundTop, foundLeft
 
 		for _, data in ipairs(LBP_Data.OverlayTextures[LBP.playerClass]) do
-			if not foundTop and find(data[3], "Top") then
+			if not foundTop and find(data[3], 'Top') then
 				foundTop = true
 				LBP:ShowAllOverlays(self.overlayFrame, 100000, path .. data[2], data[3], data[4], data[5], data[6], data[7])
-			elseif not foundLeft and find(data[3], "Left") then
+			elseif not foundLeft and find(data[3], 'Left') then
 				foundLeft = true
 				LBP:ShowAllOverlays(self.overlayFrame, 100001, path .. data[2], data[3], data[4], data[5], data[6], data[7])
 			end
@@ -86,10 +86,10 @@ function VP:ToggleTestFrame()
 			end
 		end
 
-		self:RegisterEvent("PLAYER_REGEN_DISABLED", "ToggleTestFrame")
+		self:RegisterEvent('PLAYER_REGEN_DISABLED', 'ToggleTestFrame')
 	else
 		LBP:HideAllOverlays(self.overlayFrame)
-		self:UnregisterEvent("PLAYER_REGEN_DISABLED")
+		self:UnregisterEvent('PLAYER_REGEN_DISABLED')
 	end
 end
 
@@ -99,11 +99,11 @@ function VP:ToggleButtonGlow()
 	LBP.disableButtonGlow = not (E.private.actionbar.enable and E.db.visualProcs.buttonGlow.enable)
 
 	if E.private.actionbar.enable and E.db.visualProcs.buttonGlow.enable then
-		LAB.RegisterCallback(LBP, "OnButtonUpdate", function(_, button)
+		LAB.RegisterCallback(LBP, 'OnButtonUpdate', function(_, button)
 			UpdateOverlayGlow(button)
 		end)
 	else
-		LAB.UnregisterCallback(LBP, "OnButtonUpdate")
+		LAB.UnregisterCallback(LBP, 'OnButtonUpdate')
 
 		LBP:DisableButtonGlows()
 	end
@@ -143,12 +143,12 @@ function VP:ToggleOverlay()
 	LBP.disableOverlay = not E.db.visualProcs.overlay.enable
 
 	if E.db.visualProcs.overlay.enable then
-		LBP:RegisterEvent("SPELL_ACTIVATION_OVERLAY_SHOW", self.overlayFrame, OverlayShow)
-		LBP:RegisterEvent("SPELL_ACTIVATION_OVERLAY_HIDE", self.overlayFrame, OverlayHide)
+		LBP:RegisterEvent('SPELL_ACTIVATION_OVERLAY_SHOW', self.overlayFrame, OverlayShow)
+		LBP:RegisterEvent('SPELL_ACTIVATION_OVERLAY_HIDE', self.overlayFrame, OverlayHide)
 		self.overlayFrame:Show()
 	else
-		LBP:UnregisterEvent("SPELL_ACTIVATION_OVERLAY_SHOW", self.overlayFrame)
-		LBP:UnregisterEvent("SPELL_ACTIVATION_OVERLAY_HIDE", self.overlayFrame)
+		LBP:UnregisterEvent('SPELL_ACTIVATION_OVERLAY_SHOW', self.overlayFrame)
+		LBP:UnregisterEvent('SPELL_ACTIVATION_OVERLAY_HIDE', self.overlayFrame)
 
 		LBP:DisableOverlays()
 		self:UnregisterAllEvents()
@@ -176,8 +176,8 @@ function VP:Initialize()
 
 	LBP.mediaPath = [[Interface\AddOns\ElvUI_Enhanced\Libraries\LibBlizzardProcs\textures\]]
 
-	self.overlayFrame = CreateFrame("Frame", "ElvUI_VisualProcsOverlay", UIParent)
-	self.overlayFrame:Point("CENTER")
+	self.overlayFrame = CreateFrame('Frame', 'ElvUI_VisualProcsOverlay', UIParent)
+	self.overlayFrame:Point('CENTER')
 
 	self:UpdateSettings()
 	self:ToggleButtonGlow()

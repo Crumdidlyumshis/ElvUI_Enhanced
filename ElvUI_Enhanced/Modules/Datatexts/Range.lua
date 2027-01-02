@@ -1,6 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
-local DT = E:GetModule("DataTexts")
-local EE = E:GetModule("ElvUI_Enhanced")
+local DT = E:GetModule('DataTexts')
+local EE = E:GetModule('ElvUI_Enhanced')
 local LRC
 
 local _, ns = ...
@@ -12,7 +12,7 @@ local UnitName = UnitName
 local int = 1
 local updateTargetRange = false
 local forceUpdate = false
-local displayString = ""
+local displayString = ''
 
 local curMin, curMax
 
@@ -23,7 +23,7 @@ local function OnUpdate(self, t)
 	if int > 0 then return end
 	int = 0.25
 
-	local min, max = LRC:GetRange("target");
+	local min, max = LRC:GetRange('target');
 	if not forceUpdate and (min == curMin and max == curMax) then return end
 
 	curMin = min
@@ -32,7 +32,7 @@ local function OnUpdate(self, t)
 	if min and max then
 		self.text:SetFormattedText(displayString, L["Distance"], min, max)
 	else
-		self.text:SetText("")
+		self.text:SetText('')
 	end
 	forceUpdate = false
 end
@@ -40,20 +40,20 @@ end
 local function OnEvent(self)
 	if not LRC then
 		ns.LoadRangeCheck()
-		LRC = LibStub("LibRangeCheck-2.0")
+		LRC = LibStub('LibRangeCheck-2.0')
 	end
 
-	updateTargetRange = UnitName("target") ~= nil
+	updateTargetRange = UnitName('target') ~= nil
 	int = 0
 	if updateTargetRange then
 		forceUpdate = true
 	else
-		self.text:SetText("")
+		self.text:SetText('')
 	end
 end
 
 local function ApplySettings(self, hex)
-	displayString = join("", "%s: ", hex, "%d|r - ", hex, "%d|r")
+	displayString = join('', '%s: ', hex, '%d|r - ', hex, '%d|r')
 end
 
-DT:RegisterDatatext("Target Range", L["Enhanced"], {"PLAYER_TARGET_CHANGED"}, OnEvent, OnUpdate, nil, nil, nil, EE:ColorizeSettingName(L["Target Range"]), nil, ApplySettings)
+DT:RegisterDatatext('Target Range', L["Enhanced"], {'PLAYER_TARGET_CHANGED'}, OnEvent, OnUpdate, nil, nil, nil, EE:ColorizeSettingName(L["Target Range"]), nil, ApplySettings)

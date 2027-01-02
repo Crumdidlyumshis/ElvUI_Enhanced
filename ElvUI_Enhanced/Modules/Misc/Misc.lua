@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local M = E:NewModule("Enhanced_Misc", "AceHook-3.0", "AceEvent-3.0")
+local M = E:NewModule('Enhanced_Misc', 'AceHook-3.0', 'AceEvent-3.0')
 
 local CancelDuel = CancelDuel
 local GetSpellInfo = GetSpellInfo
@@ -11,12 +11,12 @@ local soulstone
 function M:PLAYER_DEAD()
 	local inInstance, instanceType = IsInInstance()
 
-	if inInstance and instanceType == "pvp" then
+	if inInstance and instanceType == 'pvp' then
 		if not soulstone then
 			soulstone = GetSpellInfo(20707)
 		end
 
-		if E.myclass ~= "SHAMAN" and not (soulstone and UnitBuff("player", soulstone)) then
+		if E.myclass ~= 'SHAMAN' and not (soulstone and UnitBuff('player', soulstone)) then
 			RepopMe()
 		end
 	end
@@ -24,23 +24,23 @@ end
 
 function M:AutoRelease()
 	if E.db.enhanced.general.pvpAutoRelease then
-		self:RegisterEvent("PLAYER_DEAD")
+		self:RegisterEvent('PLAYER_DEAD')
 	else
-		self:UnregisterEvent("PLAYER_DEAD")
+		self:UnregisterEvent('PLAYER_DEAD')
 	end
 end
 
 function M:DUEL_REQUESTED(_, name)
-	StaticPopup_Hide("DUEL_REQUESTED")
+	StaticPopup_Hide('DUEL_REQUESTED')
 	CancelDuel()
 	E:Print(L["Declined duel request from "]..name)
 end
 
 function M:DeclineDuel()
 	if E.db.enhanced.general.declineduel then
-		self:RegisterEvent("DUEL_REQUESTED")
+		self:RegisterEvent('DUEL_REQUESTED')
 	else
-		self:UnregisterEvent("DUEL_REQUESTED")
+		self:UnregisterEvent('DUEL_REQUESTED')
 	end
 end
 

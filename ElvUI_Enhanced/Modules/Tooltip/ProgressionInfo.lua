@@ -1,6 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
-local PI = E:NewModule("Enhanced_ProgressionInfo", "AceHook-3.0", "AceEvent-3.0")
-local TT = E:GetModule("Tooltip")
+local PI = E:NewModule('Enhanced_ProgressionInfo', 'AceHook-3.0', 'AceEvent-3.0')
+local TT = E:GetModule('Tooltip')
 
 local pairs, ipairs, select, tonumber = pairs, ipairs, select, tonumber
 local format = string.format
@@ -25,28 +25,28 @@ local UnitLevel = UnitLevel
 
 local MAX_PLAYER_LEVEL = MAX_PLAYER_LEVEL
 
-local difficulties = {"H25", "H10", "N25", "N10"}
+local difficulties = {'H25', 'H10', 'N25', 'N10'}
 
 local statisticTiers = {
-	["RS"] = {
+	['RS'] = {
 		{4823},	-- Heroic 25
 		{4822},	-- Heroic 10
 		{4820},	-- Normal 25
 		{4821}	-- Normal 10
 	},
-	["ICC"] = {
+	['ICC'] = {
 		{4642, 4656, 4661, 4664, 4667, 4670, 4673, 4676, 4679, 4682, 4685, 4688},	-- Heroic 25
 		{4640, 4654, 4659, 4662, 4665, 4668, 4671, 4674, 4677, 4680, 4684, 4686},	-- Heroic 10
 		{4641, 4655, 4660, 4663, 4666, 4669, 4672, 4675, 4678, 4681, 4683, 4687},	-- Normal 25
 		{4639, 4643, 4644, 4645, 4646, 4647, 4648, 4649, 4650, 4651, 4652, 4653}	-- Normal 10
 	},
-	["ToC"] = {
+	['ToC'] = {
 		{4029, 4035, 4039, 4043, 4047},	-- Heroic 25
 		{4030, 4033, 4037, 4041, 4045},	-- Heroic 10
 		{4031, 4034, 4038, 4042, 4046},	-- Normal 25
 		{4028, 4032, 4036, 4040, 4044}	-- Normal 10
 	},
-	["Ulduar"] = {
+	['Ulduar'] = {
 		{},
 		{},
 		{2872, 2873, 2874, 2884, 2885, 2875, 2882, 3256, 3257, 3258, 2879, 2880, 2883, 2881},	-- Normal 25
@@ -55,7 +55,7 @@ local statisticTiers = {
 }
 
 local achievementTiers = {
-	["RS"] = {
+	['RS'] = {
 		{	-- Heroic 25
 			4816	-- [1] Heroic: The Twilight Destroyer
 		},
@@ -69,7 +69,7 @@ local achievementTiers = {
 			4817	-- [1] The Twilight Destroyer
 		}
 	},
-	["ICC"] = {
+	['ICC'] = {
 		{	-- Heroic 25
 		--	[0] = 4637,	-- [12] Heroic: Fall of the Lich King
 			4632,	-- [4] Heroic: Storming the Citadel
@@ -103,7 +103,7 @@ local achievementTiers = {
 			4530	-- [1] The Frozen Throne
 		}
 	},
-	["ToC"] = {
+	['ToC'] = {
 		{	-- Heroic 25
 			3812	-- [5] Call of the Grand Crusade
 		},
@@ -117,7 +117,7 @@ local achievementTiers = {
 			3917	-- [5] Call of the Crusade
 		}
 	},
-	["Ulduar"] = {
+	['Ulduar'] = {
 		{},
 		{},
 		{	-- Normal 25
@@ -183,12 +183,12 @@ local function GetProgression(guid)
 
 				if killed > 0 then
 					tierName = tier
-					if i <= 2 and tier == "ToC" then
-						tierName = "ToGC"
+					if i <= 2 and tier == 'ToC' then
+						tierName = 'ToGC'
 					end
 
-					header[tier][i] = format("%s [%s]:", L[tierName], difficulty)
-					info[tier][i] = format("%d/%d", killed, total)
+					header[tier][i] = format('%s [%s]:', L[tierName], difficulty)
+					info[tier][i] = format('%d/%d', killed, total)
 
 					if killed == total then
 						break
@@ -232,10 +232,10 @@ local function ShowInspectInfo(tt)
 	if InCombatLockdown() then return end
 
 	local modifier = E.db.enhanced.tooltip.progressInfo.modifier
-	if modifier ~= "ALL" and not ((modifier == "SHIFT" and IsShiftKeyDown()) or (modifier == "CTRL" and IsControlKeyDown()) or (modifier == "ALT" and IsAltKeyDown())) then return end
+	if modifier ~= 'ALL' and not ((modifier == 'SHIFT' and IsShiftKeyDown()) or (modifier == 'CTRL' and IsControlKeyDown()) or (modifier == 'ALT' and IsAltKeyDown())) then return end
 
 	local unit = select(2, tt:GetUnit())
-	if unit == "player" then
+	if unit == 'player' then
 		if not E.db.enhanced.tooltip.progressInfo.checkPlayer then return end
 
 		UpdateProgression(E.myguid)
@@ -258,10 +258,10 @@ local function ShowInspectInfo(tt)
 	elseif not frameShowen then
 		PI.compareGUID = guid
 
-		PI:RegisterEvent("INSPECT_ACHIEVEMENT_READY")
+		PI:RegisterEvent('INSPECT_ACHIEVEMENT_READY')
 
 		if AchievementFrameComparison then
-			AchievementFrameComparison:UnregisterEvent("INSPECT_ACHIEVEMENT_READY")
+			AchievementFrameComparison:UnregisterEvent('INSPECT_ACHIEVEMENT_READY')
 		end
 
 		ClearAchievementComparisonUnit()
@@ -273,22 +273,22 @@ function PI:INSPECT_ACHIEVEMENT_READY()
 	UpdateProgression(self.compareGUID)
 	ClearAchievementComparisonUnit()
 
-	if UnitExists("mouseover") and UnitGUID("mouseover") == self.compareGUID then
-		GameTooltip:SetUnit("mouseover")
+	if UnitExists('mouseover') and UnitGUID('mouseover') == self.compareGUID then
+		GameTooltip:SetUnit('mouseover')
 	end
 
-	self:UnregisterEvent("INSPECT_ACHIEVEMENT_READY")
+	self:UnregisterEvent('INSPECT_ACHIEVEMENT_READY')
 
 	if AchievementFrameComparison then
-		AchievementFrameComparison:RegisterEvent("INSPECT_ACHIEVEMENT_READY")
+		AchievementFrameComparison:RegisterEvent('INSPECT_ACHIEVEMENT_READY')
 	end
 
 	self.compareGUID = nil
 end
 
 function PI:MODIFIER_STATE_CHANGED(_, key)
-	if (key == format("L%s", self.modifier) or key == format("R%s", self.modifier)) and UnitExists("mouseover") then
-		GameTooltip:SetUnit("mouseover")
+	if (key == format('L%s', self.modifier) or key == format('R%s', self.modifier)) and UnitExists('mouseover') then
+		GameTooltip:SetUnit('mouseover')
 	end
 end
 
@@ -305,7 +305,7 @@ function PI:UpdateSettings()
 	if enabled then
 		self:ToggleState()
 	else
-		self:UnregisterEvent("INSPECT_ACHIEVEMENT_READY")
+		self:UnregisterEvent('INSPECT_ACHIEVEMENT_READY')
 		self:UnhookAll()
 	end
 end
@@ -313,22 +313,22 @@ end
 function PI:UpdateModifier()
 	self.modifier = E.db.enhanced.tooltip.progressInfo.modifier
 
-	if self.modifier == "ALL" then
-		self:UnregisterEvent("MODIFIER_STATE_CHANGED")
+	if self.modifier == 'ALL' then
+		self:UnregisterEvent('MODIFIER_STATE_CHANGED')
 	else
-		self:RegisterEvent("MODIFIER_STATE_CHANGED")
+		self:RegisterEvent('MODIFIER_STATE_CHANGED')
 	end
 end
 
 function PI:ToggleState()
 	if E.db.enhanced.tooltip.progressInfo.enable then
 		if E.private.tooltip.enabled and TT then
-			if not self:IsHooked(TT, "GameTooltip_OnTooltipSetUnit", ShowInspectInfo) then
-				self:SecureHook(TT, "GameTooltip_OnTooltipSetUnit", ShowInspectInfo)
+			if not self:IsHooked(TT, 'GameTooltip_OnTooltipSetUnit', ShowInspectInfo) then
+				self:SecureHook(TT, 'GameTooltip_OnTooltipSetUnit', ShowInspectInfo)
 			end
 		else
-			if not self:IsHooked(GameTooltip, "OnTooltipSetUnit", ShowInspectInfo) then
-				self:HookScript(GameTooltip, "OnTooltipSetUnit", ShowInspectInfo)
+			if not self:IsHooked(GameTooltip, 'OnTooltipSetUnit', ShowInspectInfo) then
+				self:HookScript(GameTooltip, 'OnTooltipSetUnit', ShowInspectInfo)
 			end
 		end
 

@@ -19,14 +19,14 @@ P.enhanced = {
 		}
 	},
 	auraReminder = {
-		when = "ALWAYS",
+		when = 'ALWAYS',
 		hideResting = true,
 		classBuffs = true,
 		weapons = true,
-		custom = "",
+		custom = '',
 		size = 40,
 		spacing = 4,
-		sound = "None"
+		sound = 'None'
 	},
 	blizzard = {
 		dressUpFrame = {
@@ -52,8 +52,9 @@ P.enhanced = {
 		size = 32,
 		spacing = 4,
 		maxIcons = 12,
-		growth = "RIGHT",
+		growth = 'RIGHT',
 		tooltips = true,
+		tooltipAnchor = 'ANCHOR_RIGHT',
 		ignored = {}
 	},
 	friendToasts = {
@@ -64,7 +65,7 @@ P.enhanced = {
 		combat = true,
 		details = true,
 		classIcon = true,
-		animation = "SHINE",
+		animation = 'SHINE',
 		animationSpeed = 1,
 		animationClassColor = false,
 		animationRainbow = false,
@@ -87,20 +88,20 @@ P.enhanced = {
 	},
 	equipment = {
 		enable = false,
-		font = "Homespun",
+		font = 'Homespun',
 		fontSize = 10,
-		fontOutline = "MONOCHROMEOUTLINE",
+		fontOutline = 'MONOCHROMEOUTLINE',
 		itemlevel = {
 			enable = true,
 			qualityColor = true,
-			position = "BOTTOMLEFT",
+			position = 'BOTTOMLEFT',
 			xOffset = 1,
 			yOffset = 4
 		},
 		durability = {
 			enable = false,
 			onlydamaged = true,
-			position = "TOPLEFT",
+			position = 'TOPLEFT',
 			xOffset = 1,
 			yOffset = 0
 		}
@@ -125,21 +126,21 @@ P.enhanced = {
 			buttonSize = 22,
 			buttonSpacing = 0,
 			buttonsPerRow = 1,
-			growFrom = "TOPLEFT",
-			strata = "LOW",
-			visibility = "show",
+			growFrom = 'TOPLEFT',
+			strata = 'LOW',
+			visibility = 'show',
 			insideMinimap = {
 				enable = true,
-				position = "TOPLEFT",
+				position = 'TOPLEFT',
 				xOffset = -1,
 				yOffset = 1
 			}
 		}
 	},
 	dragonOverlay = {
-		design = "Classic",
-		side = "RIGHT",
-		layer = "BELOW",
+		design = 'Classic',
+		side = 'RIGHT',
+		layer = 'BELOW',
 		scale = 1,
 		xOffset = 0,
 		yOffset = 0,
@@ -149,11 +150,11 @@ P.enhanced = {
 			boss = true,
 			player = false
 		},
-		elite = {style = "DRAGON", color = {r = 1, g = 0.78, b = 0.31}},
-		rareelite = {style = "WINGED", color = {r = 0.8, g = 0.84, b = 0.9}},
-		rare = {style = "DRAGON", color = {r = 0.8, g = 0.84, b = 0.9}},
-		worldboss = {style = "WINGED", color = {r = 1, g = 0.78, b = 0.31}},
-		player = {style = "WINGED", color = {r = 1, g = 0.78, b = 0.31}}
+		elite = {style = 'DRAGON', color = {r = 1, g = 0.78, b = 0.31}},
+		rareelite = {style = 'WINGED', color = {r = 0.8, g = 0.84, b = 0.9}},
+		rare = {style = 'DRAGON', color = {r = 0.8, g = 0.84, b = 0.9}},
+		worldboss = {style = 'WINGED', color = {r = 1, g = 0.78, b = 0.31}},
+		player = {style = 'WINGED', color = {r = 1, g = 0.78, b = 0.31}}
 	},
 	levelUp = {
 		stats = true,
@@ -161,14 +162,14 @@ P.enhanced = {
 		screenshot = false,
 		scale = 1,
 		duration = 5,
-		font = "Expressway",
-		fontOutline = "SHADOW",
+		font = 'Expressway',
+		fontOutline = 'SHADOW',
 		classColor = false,
 		color = {r = 1, g = 0.82, b = 0}
 	},
 	trackingIcons = {
-		texture = "Flags",
-		custom = ""
+		texture = 'Flags',
+		custom = ''
 	},
 	lootConfirm = {
 		confirmLoot = true,
@@ -190,9 +191,9 @@ P.enhanced = {
 		positions = {}
 	},
 	questSounds = {
-		complete = "Quest Complete",
-		objective = "Objective Complete",
-		progress = "None"
+		complete = 'Quest Complete',
+		objective = 'Objective Complete',
+		progress = 'None'
 	},
 	nameplates = {
 		smoothScale = true,
@@ -214,12 +215,12 @@ P.enhanced = {
 			enable = false,
 			checkAchievements = false,
 			checkPlayer = false,
-			modifier = "SHIFT",
+			modifier = 'SHIFT',
 			tiers = {
-				["RS"] = true,
-				["ICC"] = true,
-				["ToC"] = true,
-				["Ulduar"] = true
+				['RS'] = true,
+				['ICC'] = true,
+				['ToC'] = true,
+				['Ulduar'] = true
 			}
 		}
 	},
@@ -243,10 +244,10 @@ P.enhanced = {
 		size = 32,
 		text = {
 			enable = true,
-			font = "PT Sans Narrow",
+			font = 'PT Sans Narrow',
 			fontSize = 10,
-			fontOutline = "OUTLINE",
-			position = "CENTER",
+			fontOutline = 'OUTLINE',
+			position = 'CENTER',
 			xOffset = 0,
 			yOffset = 0,
 		}
@@ -255,7 +256,7 @@ P.enhanced = {
 		portraitHDModelFix = {
 			enable = false,
 			debug = false,
-			modelsToFix = ""
+			modelsToFix = ''
 		},
 		detachPortrait = {
 			player = {
@@ -284,11 +285,12 @@ P.enhanced = {
 		enable = false,
 		level = false,
 		color = false,
-		city = "COLLAPSED",
-		pvp = "HIDDEN",
-		arena = "HIDDEN",
-		party = "COLLAPSED",
-		raid = "COLLAPSED"
+		retail = false,
+		city = 'COLLAPSED',
+		pvp = 'HIDDEN',
+		arena = 'HIDDEN',
+		party = 'COLLAPSED',
+		raid = 'COLLAPSED'
 	}
 }
 
@@ -315,12 +317,12 @@ P.unitframe.units.player.swingbar = {
 	verticalOrientation = false,
 	text = {
 		enable = true,
-		position = "CENTER",
+		position = 'CENTER',
 		xOffset = 0,
 		yOffset = 2,
-		font = "Homespun",
+		font = 'Homespun',
 		fontSize = 10,
-		fontOutline = "MONOCHROMEOUTLINE",
+		fontOutline = 'MONOCHROMEOUTLINE',
 		color = {r = 1, g = 1, b = 1}
 	}
 }
@@ -331,13 +333,13 @@ P.enhanceFriendsList = {
 	statusBackground = false,
 	showHighlight = true,
 	showStatusIcon = true,
-	statusIcons = "Default",
-	nameFont = "PT Sans Narrow",
+	statusIcons = 'Default',
+	nameFont = 'PT Sans Narrow',
 	nameFontSize = 12,
-	nameFontOutline = "SHADOW",
-	zoneFont = "PT Sans Narrow",
+	nameFontOutline = 'SHADOW',
+	zoneFont = 'PT Sans Narrow',
 	zoneFontSize = 12,
-	zoneFontOutline = "SHADOW",
+	zoneFontOutline = 'SHADOW',
 
 	Online = {
 		enhancedName = false,

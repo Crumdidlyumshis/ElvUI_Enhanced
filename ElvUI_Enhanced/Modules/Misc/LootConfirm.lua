@@ -1,8 +1,8 @@
 local E, L, V, P, G = unpack(ElvUI)
-local EE = E:GetModule("ElvUI_Enhanced")
-if EE:IsOff("lootConfirm") then return end
+local EE = E:GetModule('ElvUI_Enhanced')
+if EE:IsOff('lootConfirm') then return end
 
-local LC = E:NewModule("Enhanced_LootConfirm", "AceEvent-3.0")
+local LC = E:NewModule('Enhanced_LootConfirm', 'AceEvent-3.0')
 
 local ConfirmLootRoll = ConfirmLootRoll
 local ConfirmLootSlot = ConfirmLootSlot
@@ -17,14 +17,14 @@ function LC:LOOT_BIND_CONFIRM(_, slot)
 	if not E.db.enhanced.lootConfirm.confirmLoot then return end
 
 	ConfirmLootSlot(slot)
-	StaticPopup_Hide("LOOT_BIND")
+	StaticPopup_Hide('LOOT_BIND')
 end
 
 function LC:CONFIRM_ROLL(_, rollID, rollType)
 	if not E.db.enhanced.lootConfirm.confirmRolls then return end
 
 	ConfirmLootRoll(rollID, rollType)
-	StaticPopup_Hide("CONFIRM_LOOT_ROLL")
+	StaticPopup_Hide('CONFIRM_LOOT_ROLL')
 end
 
 function LC:START_LOOT_ROLL(_, rollID)
@@ -44,10 +44,10 @@ end
 function LC:Initialize()
 	if not E.private.enhanced.lootConfirm then return end
 
-	self:RegisterEvent("LOOT_BIND_CONFIRM")
-	self:RegisterEvent("CONFIRM_LOOT_ROLL", "CONFIRM_ROLL")
-	self:RegisterEvent("CONFIRM_DISENCHANT_ROLL", "CONFIRM_ROLL")
-	self:RegisterEvent("START_LOOT_ROLL")
+	self:RegisterEvent('LOOT_BIND_CONFIRM')
+	self:RegisterEvent('CONFIRM_LOOT_ROLL', 'CONFIRM_ROLL')
+	self:RegisterEvent('CONFIRM_DISENCHANT_ROLL', 'CONFIRM_ROLL')
+	self:RegisterEvent('START_LOOT_ROLL')
 	self.Initialized = true
 end
 

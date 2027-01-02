@@ -1,8 +1,8 @@
 local E, L, V, P, G = unpack(ElvUI)
-local EE = E:GetModule("ElvUI_Enhanced")
-if EE:IsOff("auraReminder") then return end
+local EE = E:GetModule('ElvUI_Enhanced')
+if EE:IsOff('auraReminder') then return end
 
-local AR = E:NewModule("Enhanced_AuraReminder", "AceEvent-3.0", "AceTimer-3.0")
+local AR = E:NewModule('Enhanced_AuraReminder', 'AceEvent-3.0', 'AceTimer-3.0')
 local LSM = E.Libs.LSM
 
 local ipairs, unpack, wipe = ipairs, unpack, wipe
@@ -46,8 +46,8 @@ local weaponLevel = ({ROGUE = 20, SHAMAN = 1})[E.myclass]
 local icons, missing, custom = {}, {}, {}
 
 local function HasBuff(name, own)
-	local buff, _, _, _, _, _, _, caster = UnitBuff("player", name)
-	return buff and (not own or caster == "player")
+	local buff, _, _, _, _, _, _, caster = UnitBuff('player', name)
+	return buff and (not own or caster == 'player')
 end
 
 local function CheckList(list)
@@ -69,12 +69,12 @@ end
 
 local function ShouldShow()
 	local db = E.db.enhanced.auraReminder
-	if UnitIsDeadOrGhost("player") or UnitInVehicle("player") or UnitOnTaxi("player") or IsMounted() then return end
+	if UnitIsDeadOrGhost('player') or UnitInVehicle('player') or UnitOnTaxi('player') or IsMounted() then return end
 	if db.hideResting and IsResting() then return end
 
-	if db.when == "COMBAT" then
+	if db.when == 'COMBAT' then
 		return InCombatLockdown()
-	elseif db.when == "INSTANCE" then
+	elseif db.when == 'INSTANCE' then
 		return IsInInstance()
 	end
 
@@ -90,13 +90,13 @@ local function CollectMissing()
 		end
 	end
 
-	if db.weapons and weaponLevel and UnitLevel("player") >= weaponLevel then
+	if db.weapons and weaponLevel and UnitLevel('player') >= weaponLevel then
 		local mainHand, _, _, offHand = GetWeaponEnchantInfo()
 		if not mainHand then
-			missing[#missing + 1] = GetInventoryItemTexture("player", 16)
+			missing[#missing + 1] = GetInventoryItemTexture('player', 16)
 		end
 		if not offHand and OffhandHasWeapon() then
-			missing[#missing + 1] = GetInventoryItemTexture("player", 17)
+			missing[#missing + 1] = GetInventoryItemTexture('player', 17)
 		end
 	end
 
@@ -109,10 +109,10 @@ local function CollectMissing()
 end
 
 local function CreateIcon(index)
-	local icon = CreateFrame("Frame", "ElvUI_EnhancedAuraReminderIcon"..index, AR.frame)
+	local icon = CreateFrame('Frame', 'ElvUI_EnhancedAuraReminderIcon'..index, AR.frame)
 	icon:SetTemplate()
 
-	icon.texture = icon:CreateTexture(nil, "ARTWORK")
+	icon.texture = icon:CreateTexture(nil, 'ARTWORK')
 	icon.texture:SetInside()
 	icon.texture:SetTexCoord(unpack(E.TexCoords))
 
@@ -133,7 +133,7 @@ function AR:Update()
 		local icon = icons[i] or CreateIcon(i)
 		icon:Size(db.size)
 		icon:ClearAllPoints()
-		icon:Point("CENTER", self.frame, "CENTER", (i - (count + 1) / 2) * (db.size + db.spacing), 0)
+		icon:Point('CENTER', self.frame, 'CENTER', (i - (count + 1) / 2) * (db.size + db.spacing), 0)
 		icon.texture:SetTexture(missing[i])
 		icon:Show()
 	end
@@ -143,7 +143,7 @@ function AR:Update()
 	end
 
 	if count > (self.count or 0) then
-		local sound = LSM:Fetch("sound", db.sound, true)
+		local sound = LSM:Fetch('sound', db.sound, true)
 		if sound then
 			PlaySoundFile(sound)
 		end
@@ -152,7 +152,7 @@ function AR:Update()
 end
 
 function AR:UNIT_AURA(_, unit)
-	if unit == "player" then
+	if unit == 'player' then
 		self:Update()
 	end
 end
@@ -161,9 +161,9 @@ function AR:UpdateSettings()
 	local db = E.db.enhanced.auraReminder
 
 	wipe(custom)
-	for name in gmatch(db.custom, "[^,]+") do
+	for name in gmatch(db.custom, '[^,]+') do
 		name = trim(name)
-		if name ~= "" then
+		if name ~= '' then
 			custom[#custom + 1] = name
 		end
 	end
@@ -175,19 +175,19 @@ end
 function AR:Initialize()
 	if not E.private.enhanced.auraReminder then return end
 
-	self.frame = CreateFrame("Frame", "ElvUI_EnhancedAuraReminder", E.UIParent)
+	self.frame = CreateFrame('Frame', 'ElvUI_EnhancedAuraReminder', E.UIParent)
 	self.frame:Size(E.db.enhanced.auraReminder.size)
-	self.frame:Point("CENTER", E.UIParent, "CENTER", 0, 180)
-	E:CreateMover(self.frame, "EnhancedAuraReminderMover", L["Aura Reminder"], nil, nil, nil, "ALL,GENERAL", nil, "enhanced,combat,auraReminder")
+	self.frame:Point('CENTER', E.UIParent, 'CENTER', 0, 180)
+	E:CreateMover(self.frame, 'EnhancedAuraReminderMover', L["Aura Reminder"], nil, nil, nil, 'ALL,GENERAL', nil, 'enhanced,combat,auraReminder')
 
-	self:RegisterEvent("UNIT_AURA")
-	for _, event in ipairs({"PLAYER_ENTERING_WORLD", "PLAYER_REGEN_DISABLED", "PLAYER_UPDATE_RESTING", "PLAYER_ALIVE", "PLAYER_UNGHOST", "PLAYER_DEAD", "SPELLS_CHANGED", "UNIT_ENTERED_VEHICLE", "UNIT_EXITED_VEHICLE", "PLAYER_CONTROL_GAINED"}) do
-		self:RegisterEvent(event, "Update")
+	self:RegisterEvent('UNIT_AURA')
+	for _, event in ipairs({'PLAYER_ENTERING_WORLD', 'PLAYER_REGEN_DISABLED', 'PLAYER_UPDATE_RESTING', 'PLAYER_ALIVE', 'PLAYER_UNGHOST', 'PLAYER_DEAD', 'SPELLS_CHANGED', 'UNIT_ENTERED_VEHICLE', 'UNIT_EXITED_VEHICLE', 'PLAYER_CONTROL_GAINED'}) do
+		self:RegisterEvent(event, 'Update')
 	end
-	self:RegisterEvent("PLAYER_REGEN_ENABLED", "Update")
+	self:RegisterEvent('PLAYER_REGEN_ENABLED', 'Update')
 
 	if weaponLevel then -- the game has no event for these
-		self:ScheduleRepeatingTimer("Update", 2)
+		self:ScheduleRepeatingTimer('Update', 2)
 	end
 
 	self.Initialized = true

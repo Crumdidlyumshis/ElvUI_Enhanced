@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local TI = E:NewModule("Enhanced_TooltipIcon", "AceHook-3.0")
+local TI = E:NewModule('Enhanced_TooltipIcon', 'AceHook-3.0')
 
 local _G = _G
 local select, type = select, type
@@ -24,11 +24,11 @@ local spellTooltips = {
 local function AddIcon(self, icon)
 	if not icon then return end
 
-	local title = _G[self:GetName().."TextLeft1"]
+	local title = _G[self:GetName()..'TextLeft1']
 	local text = title and title:GetText()
 
-	if text and not find(text, "|T"..icon) then
-		title:SetFormattedText("|T%s:30:30:0:0:64:64:5:59:5:59|t %s", icon, text)
+	if text and not find(text, '|T'..icon) then
+		title:SetFormattedText('|T%s:30:30:0:0:64:64:5:59:5:59|t %s', icon, text)
 	end
 end
 
@@ -46,10 +46,10 @@ local function SpellIcon(self)
 end
 
 local function AchievementIcon(self, link)
-	if type(link) ~= "string" then return end
+	if type(link) ~= 'string' then return end
 
-	local linkType, id = match(link, "^([^:]+):(%d+)")
-	if id and (linkType == "achievement") then
+	local linkType, id = match(link, '^([^:]+):(%d+)')
+	if id and (linkType == 'achievement') then
 		AddIcon(self, select(10, GetAchievementInfo(id)))
 	end
 end
@@ -59,11 +59,11 @@ function TI:ToggleItemsState()
 
 	for _, tooltip in ipairs(itemTooltips) do
 		if state then
-			if not self:IsHooked(tooltip, "OnTooltipSetItem", ItemIcon) then
-				self:SecureHookScript(tooltip, "OnTooltipSetItem", ItemIcon)
+			if not self:IsHooked(tooltip, 'OnTooltipSetItem', ItemIcon) then
+				self:SecureHookScript(tooltip, 'OnTooltipSetItem', ItemIcon)
 			end
 		else
-			self:Unhook(tooltip, "OnTooltipSetItem")
+			self:Unhook(tooltip, 'OnTooltipSetItem')
 		end
 	end
 end
@@ -73,11 +73,11 @@ function TI:ToggleSpellsState()
 
 	for _, tooltip in ipairs(spellTooltips) do
 		if state then
-			if not self:IsHooked(tooltip, "OnTooltipSetSpell", SpellIcon) then
-				self:SecureHookScript(tooltip, "OnTooltipSetSpell", SpellIcon)
+			if not self:IsHooked(tooltip, 'OnTooltipSetSpell', SpellIcon) then
+				self:SecureHookScript(tooltip, 'OnTooltipSetSpell', SpellIcon)
 			end
 		else
-			self:Unhook(tooltip, "OnTooltipSetSpell")
+			self:Unhook(tooltip, 'OnTooltipSetSpell')
 		end
 	end
 end
@@ -86,11 +86,11 @@ function TI:ToggleAchievementsState()
 	local state = E.db.enhanced.tooltip.tooltipIcon.tooltipIconAchievements and E.db.enhanced.tooltip.tooltipIcon.enable
 
 	if state then
-		if not self:IsHooked(GameTooltip, "SetHyperlink", AchievementIcon) then
-			self:SecureHook(GameTooltip, "SetHyperlink", AchievementIcon)
+		if not self:IsHooked(GameTooltip, 'SetHyperlink', AchievementIcon) then
+			self:SecureHook(GameTooltip, 'SetHyperlink', AchievementIcon)
 		end
 	else
-		self:Unhook(GameTooltip, "SetHyperlink")
+		self:Unhook(GameTooltip, 'SetHyperlink')
 	end
 end
 

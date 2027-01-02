@@ -15,18 +15,21 @@ V.enhanced = {
 	movableFrames = false,
 	questSounds = false,
 	selectQuestReward = false,
+	smoothScrolling = false,
 	swingBar = false,
+	switches = {}, -- the ones of the profile, see EE.ProfileSwitches
 	trackingIcons = false,
 	visualProcs = false,
 	actionbar = {
-		keyPressAnimation = false
+		keyPressAnimation = false,
+		modernMicroIcons = false
 	},
 	character = {
 		enable = false,
 		modelFrames = false,
 		collapsed = false,
 		player = {
-			orderName = "",
+			orderName = '',
 			collapsedName = {
 				ITEM_LEVEL = false,
 				BASE_STATS = false,
@@ -38,7 +41,7 @@ V.enhanced = {
 			}
 		},
 		pet = {
-			orderName = "",
+			orderName = '',
 			collapsedName = {
 				ITEM_LEVEL = false,
 				BASE_STATS = false,
