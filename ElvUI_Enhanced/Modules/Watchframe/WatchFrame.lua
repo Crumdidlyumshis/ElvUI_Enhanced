@@ -3,6 +3,7 @@ local WF = E:NewModule('Enhanced_WatchFrame', 'AceHook-3.0', 'AceEvent-3.0')
 
 local _G = _G
 local ipairs, tonumber = ipairs, tonumber
+local max = max
 local strfind, format = strfind, format
 
 local GetQuestIndexForWatch = GetQuestIndexForWatch
@@ -246,16 +247,11 @@ local function Header_OnClick(button)
 	section.collapsed = not section.collapsed
 	PlaySound(section.collapsed and 'igMiniMapClose' or 'igMiniMapOpen')
 
-	for _, object in ipairs(hidden) do
-		object:Show()
-	end
-
-	WF:UpdateSections()
+	WF:RefreshSections()
 end
 
 local function CreateHeader(section)
 	local header = CreateFrame('Frame', nil, _G.WatchFrameLines)
-	header:SetHeight(HEADER_HEIGHT)
 
 	header.text = header:CreateFontString(nil, 'OVERLAY', 'GameFontNormal')
 	header.text:SetPoint('LEFT')
@@ -277,20 +273,13 @@ function WF:UpdateSections()
 	wipe(hidden)
 
 	for _, section in ipairs(sections) do
-		section.first, section.height = nil, 0
+		section.first, section.last = nil, nil
 
 		for _, link in ipairs(WATCHFRAME_LINKBUTTONS) do
 			if link.type == section.type then
 				local title = link.lines[link.startLine]
-				if section.first then
-					section.height = section.height + _G.WATCHFRAME_QUEST_OFFSET
-				else
-					section.first = title
-				end
-
-				for i = link.startLine, link.lastLine do
-					section.height = section.height + link.lines[i]:GetHeight() - (i > link.startLine and _G.WATCHFRAMELINES_FONTSPACING or 0)
-				end
+				section.first = section.first or title
+				section.last = link.lines[link.lastLine]
 
 				if not WF.db.color then
 					title.text:SetTextColor(TITLE_COLOR.r, TITLE_COLOR.g, TITLE_COLOR.b)
@@ -304,14 +293,10 @@ function WF:UpdateSections()
 	title:SetText(L["All Objectives"])
 	_G.WatchFrameHeader:SetWidth(title:GetWidth() + 4)
 
-	local offset = _G.WATCHFRAME_INITIAL_OFFSET
-	if _G.WATCHFRAME_NUM_TIMERS > 0 then -- the timers stay on top
-		for _, line in ipairs(_G.WATCHFRAME_TIMERLINES) do
-			offset = offset - line:GetHeight()
-		end
-
-		offset = offset - _G.WATCHFRAME_TYPE_OFFSET
-	end
+	-- each part is attached to the one above, the heights of the lines change with the font
+	local timerLines = _G.WATCHFRAME_TIMERLINES
+	local previous = _G.WATCHFRAME_NUM_TIMERS > 0 and timerLines[#timerLines] -- the timers stay on top
+	local previousHeader
 
 	for _, section in ipairs(sections) do
 		local header = section.header or CreateHeader(section)
@@ -321,23 +306,46 @@ function WF:UpdateSections()
 			header.text:SetShadowOffset(title:GetShadowOffset())
 			header.text:SetText(section.name)
 			header.button:SetNormalTexture(section.collapsed and E.Media.Textures.PlusButton or E.Media.Textures.MinusButton)
-			header:SetPoint('TOPLEFT', lines, 0, offset)
-			header:SetPoint('TOPRIGHT', lines, 24, offset)
-			header:Show()
+			header:SetHeight(max(HEADER_HEIGHT, header.text:GetHeight() + 4))
 
-			offset = offset - HEADER_HEIGHT
+			if previousHeader then -- of a collapsed section
+				header:SetPoint('TOPLEFT', previousHeader, 'BOTTOMLEFT')
+				header:SetPoint('TOPRIGHT', previousHeader, 'BOTTOMRIGHT')
+			elseif previous then
+				header:SetPoint('TOPLEFT', previous, 'BOTTOMLEFT', 0, -_G.WATCHFRAME_TYPE_OFFSET)
+				header:SetPoint('TOPRIGHT', previous, 'BOTTOMRIGHT', 24, -_G.WATCHFRAME_TYPE_OFFSET)
+			else
+				header:SetPoint('TOPLEFT', lines, 'TOPLEFT', 0, _G.WATCHFRAME_INITIAL_OFFSET)
+				header:SetPoint('TOPRIGHT', lines, 'TOPRIGHT', 24, _G.WATCHFRAME_INITIAL_OFFSET)
+			end
+
+			header:Show()
 
 			if section.collapsed then
 				HideSection(section)
+				previousHeader = header
 			else
-				section.first:SetPoint('TOPRIGHT', lines, 'TOPRIGHT', 0, offset)
-				section.first:SetPoint('TOPLEFT', lines, 'TOPLEFT', 0, offset)
-
-				offset = offset - section.height - _G.WATCHFRAME_TYPE_OFFSET
+				section.first:SetPoint('TOPRIGHT', header, 'BOTTOMRIGHT', -24, 0)
+				section.first:SetPoint('TOPLEFT', header, 'BOTTOMLEFT', 0, 0)
+				previous, previousHeader = section.last, nil
 			end
 		else
 			header:Hide()
 		end
+	end
+end
+
+function WF:RefreshSections() -- without an update of the client
+	for _, object in ipairs(hidden) do
+		object:Show()
+	end
+
+	WF:UpdateSections()
+end
+
+local function UpdateFonts()
+	if WF.db.retail then
+		WF:RefreshSections()
 	end
 end
 
@@ -389,6 +397,11 @@ function WF:QuestLevelToggle()
 	if WF.db.color and not WF.linksHooked then
 		hooksecurefunc('WatchFrame_Update', HookLinkButtons)
 		WF.linksHooked = true
+	end
+
+	if WF.db.retail and not WF.fontsHooked then
+		hooksecurefunc(E, 'UpdateBlizzardFonts', UpdateFonts)
+		WF.fontsHooked = true
 	end
 
 	if WF.db.level or WF.db.color or WF.db.retail then
