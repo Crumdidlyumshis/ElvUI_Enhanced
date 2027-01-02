@@ -607,6 +607,7 @@ local function ActionbarOptions()
 	bar.args.maxIcons = ACH:Range(L["Max Icons"], nil, 9, {min = 1, max = 30, step = 1}, nil, nil, nil, barDisabled)
 	bar.args.growth = ACH:Select(L["Grow direction"], nil, 10, {RIGHT = L["Right"], LEFT = L["Left"], UP = L["Up"], DOWN = L["Down"]}, nil, nil, nil, nil, barDisabled)
 	bar.args.tooltips = ACH:Toggle(L["Tooltips and Clicks"], L["Left-click tells your group, right-click hides it from the bar."], 11, nil, nil, nil, nil, nil, barDisabled)
+	bar.args.tooltipAnchor = ACH:Select(L["Tooltip Position"], nil, 11.2, {DEFAULT = L["ElvUI Default"], ANCHOR_TOP = L["TOP"], ANCHOR_RIGHT = L["RIGHT"], ANCHOR_BOTTOM = L["BOTTOM"], ANCHOR_LEFT = L["LEFT"], ANCHOR_TOPRIGHT = L["TOPRIGHT"], ANCHOR_BOTTOMRIGHT = L["BOTTOMRIGHT"], ANCHOR_TOPLEFT = L["TOPLEFT"], ANCHOR_BOTTOMLEFT = L["BOTTOMLEFT"], ANCHOR_CURSOR = L["CURSOR"]}, nil, nil, nil, nil, function() return barDisabled() or not E.db.enhanced.cooldownBar.tooltips end)
 	bar.args.test = ACH:Execute(L["Test"], L["Shows the bar with some of your spells for a few seconds."], 11.5, function() CB:Test() end, nil, nil, nil, nil, nil, barDisabled)
 	bar.args.reset = ACH:Execute(L["Show Hidden Again"], nil, 12, function() CB:ResetIgnored() end, nil, nil, nil, nil, nil, barDisabled)
 

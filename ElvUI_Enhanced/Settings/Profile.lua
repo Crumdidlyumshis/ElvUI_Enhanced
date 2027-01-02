@@ -54,6 +54,7 @@ P.enhanced = {
 		maxIcons = 12,
 		growth = "RIGHT",
 		tooltips = true,
+		tooltipAnchor = "ANCHOR_RIGHT",
 		ignored = {}
 	},
 	friendToasts = {

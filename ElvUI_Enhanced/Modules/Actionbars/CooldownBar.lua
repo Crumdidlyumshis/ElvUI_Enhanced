@@ -34,6 +34,7 @@ local SendChatMessage = SendChatMessage
 
 local BOOKTYPE_SPELL, BOOKTYPE_PET = BOOKTYPE_SPELL, BOOKTYPE_PET
 local GameTooltip = GameTooltip
+local GameTooltip_SetDefaultAnchor = GameTooltip_SetDefaultAnchor
 
 local spells, petSpells = {}, {} -- name = index in the spellbook
 local pool, active, icons, seen = {}, {}, {}, {}
@@ -150,9 +151,16 @@ local function CollectTest()
 end
 
 local function Icon_OnEnter(self)
-	if not E.db.enhanced.cooldownBar.tooltips then return end
+	local db = E.db.enhanced.cooldownBar
+	if not db.tooltips then return end
 
-	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+	if db.tooltipAnchor == "DEFAULT" then -- where ElvUI shows the others
+		GameTooltip_SetDefaultAnchor(GameTooltip, self)
+		if not GameTooltip:IsOwned(self) then return end -- hidden by its visibility options
+	else
+		GameTooltip:SetOwner(self, db.tooltipAnchor)
+	end
+
 	if self.data.link then
 		GameTooltip:SetHyperlink(self.data.link)
 	else
