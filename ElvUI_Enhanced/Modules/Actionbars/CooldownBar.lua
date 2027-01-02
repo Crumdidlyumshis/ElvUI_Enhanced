@@ -5,9 +5,9 @@ if EE:IsOff("cooldownBar") then return end
 local CB = E:NewModule("Enhanced_CooldownBar", "AceEvent-3.0")
 
 local pairs, wipe = pairs, wipe
-local abs = math.abs
+local abs, min = math.abs, math.min
 local format, match = string.format, string.match
-local tsort = table.sort
+local tremove, tsort = table.remove, table.sort
 
 local CreateFrame = CreateFrame
 local GetContainerItemCooldown = GetContainerItemCooldown
@@ -135,6 +135,20 @@ local function CollectItems()
 	end
 end
 
+-- some spells of the player, to see the bar without using them
+local function CollectTest()
+	local db = E.db.enhanced.cooldownBar
+	local count = 0
+	for name, index in pairs(spells) do
+		if not db.ignored[name] and not seen[name] then
+			count = count + 1
+			AddCooldown(name, GetSpellTexture(index, BOOKTYPE_SPELL), CB.testStart, min(db.minDuration + count * 5, db.maxDuration), index, BOOKTYPE_SPELL)
+		end
+
+		if count == 5 then break end
+	end
+end
+
 local function Icon_OnEnter(self)
 	if not E.db.enhanced.cooldownBar.tooltips then return end
 
@@ -209,6 +223,18 @@ function CB:Update()
 		CollectItems()
 	end
 
+	if self.testStart then
+		CollectTest()
+
+		for i = #active, 1, -1 do -- the ones that are over
+			if active[i].expires <= GetTime() then
+				tremove(active, i)
+			end
+		end
+
+		self.testStart = active[1] and self.testStart
+	end
+
 	tsort(active, SortByTime)
 	self.nextExpires = active[1] and active[1].expires
 
@@ -244,6 +270,11 @@ end
 
 function CB:UpdateSettings()
 	self.frame:Size(E.db.enhanced.cooldownBar.size)
+	self:Update()
+end
+
+function CB:Test()
+	self.testStart = GetTime()
 	self:Update()
 end
 

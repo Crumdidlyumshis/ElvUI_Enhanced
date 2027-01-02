@@ -594,7 +594,7 @@ local function ActionbarOptions()
 	-- Cooldown Bar
 	local CB = GetModule("Enhanced_CooldownBar")
 	local function barDisabled() return not CB.Initialized end
-	local bar = Section(L["Cooldown Bar"], 5, L["Shows everything that is on cooldown in one bar, the next one that is ready comes first. Move it with /moveui."], function(info) return E.db.enhanced.cooldownBar[info[#info]] end, function(info, value) E.db.enhanced.cooldownBar[info[#info]] = value CB:UpdateSettings() end)
+	local bar = Section(L["Cooldown Bar"], 5, L["Shows everything that is on cooldown in one bar, the next one that is ready comes first. Move it with /moveui."].." "..L["It is hidden while nothing is on cooldown."], function(info) return E.db.enhanced.cooldownBar[info[#info]] end, function(info, value) E.db.enhanced.cooldownBar[info[#info]] = value CB:UpdateSettings() end)
 	page.args.cooldownBar = bar
 	bar.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", function() return E.private.enhanced.cooldownBar end, function(_, value) E.private.enhanced.cooldownBar = value ReloadPrivate() end)
 	bar.args.spells = ACH:Toggle(L["Spells"], nil, 2, nil, nil, nil, nil, nil, barDisabled)
@@ -607,6 +607,7 @@ local function ActionbarOptions()
 	bar.args.maxIcons = ACH:Range(L["Max Icons"], nil, 9, {min = 1, max = 30, step = 1}, nil, nil, nil, barDisabled)
 	bar.args.growth = ACH:Select(L["Grow direction"], nil, 10, {RIGHT = L["Right"], LEFT = L["Left"], UP = L["Up"], DOWN = L["Down"]}, nil, nil, nil, nil, barDisabled)
 	bar.args.tooltips = ACH:Toggle(L["Tooltips and Clicks"], L["Left-click tells your group, right-click hides it from the bar."], 11, nil, nil, nil, nil, nil, barDisabled)
+	bar.args.test = ACH:Execute(L["Test"], L["Shows the bar with some of your spells for a few seconds."], 11.5, function() CB:Test() end, nil, nil, nil, nil, nil, barDisabled)
 	bar.args.reset = ACH:Execute(L["Show Hidden Again"], nil, 12, function() CB:ResetIgnored() end, nil, nil, nil, nil, nil, barDisabled)
 
 	return page
