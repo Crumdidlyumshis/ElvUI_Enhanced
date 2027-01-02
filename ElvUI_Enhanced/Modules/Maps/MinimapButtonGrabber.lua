@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local MBG = E:NewModule("Enhanced_MinimapButtonGrabber", "AceHook-3.0", "AceTimer-3.0")
+local MBG = E:NewModule('Enhanced_MinimapButtonGrabber', 'AceHook-3.0', 'AceTimer-3.0')
 
 local pairs, ipairs, pcall = pairs, ipairs, pcall
 local select = select
@@ -12,73 +12,73 @@ local UIFrameFadeIn = UIFrameFadeIn
 local UIFrameFadeOut = UIFrameFadeOut
 
 local ignoreButtons = {
-	["ElvConfigToggle"] = true,
+	['ElvConfigToggle'] = true,
 
-	["BattlefieldMinimap"] = true,
-	["ButtonCollectFrame"] = true,
-	["GameTimeFrame"] = true,
-	["MiniMapBattlefieldFrame"] = true,
-	["MiniMapLFGFrame"] = true,
-	["MiniMapMailFrame"] = true,
-	["MiniMapPing"] = true,
-	["MiniMapRecordingButton"] = true,
-	["MiniMapTracking"] = true,
-	["MiniMapTrackingButton"] = true,
-	["MiniMapVoiceChatFrame"] = true,
-	["MiniMapWorldMapButton"] = true,
-	["Minimap"] = true,
-	["MinimapBackdrop"] = true,
-	["MinimapToggleButton"] = true,
-	["MinimapZoneTextButton"] = true,
-	["MinimapZoomIn"] = true,
-	["MinimapZoomOut"] = true,
-	["TimeManagerClockButton"] = true,
+	['BattlefieldMinimap'] = true,
+	['ButtonCollectFrame'] = true,
+	['GameTimeFrame'] = true,
+	['MiniMapBattlefieldFrame'] = true,
+	['MiniMapLFGFrame'] = true,
+	['MiniMapMailFrame'] = true,
+	['MiniMapPing'] = true,
+	['MiniMapRecordingButton'] = true,
+	['MiniMapTracking'] = true,
+	['MiniMapTrackingButton'] = true,
+	['MiniMapVoiceChatFrame'] = true,
+	['MiniMapWorldMapButton'] = true,
+	['Minimap'] = true,
+	['MinimapBackdrop'] = true,
+	['MinimapToggleButton'] = true,
+	['MinimapZoneTextButton'] = true,
+	['MinimapZoomIn'] = true,
+	['MinimapZoomOut'] = true,
+	['TimeManagerClockButton'] = true,
 }
 
 local genericIgnores = {
-	"GuildInstance",
+	'GuildInstance',
 	-- GatherMate
-	"GatherMatePin",
+	'GatherMatePin',
 	-- Gatherer
-	"GatherNote",
+	'GatherNote',
 	-- GuildMap3
-	"GuildMap3Mini",
+	'GuildMap3Mini',
 	-- HandyNotes
-	"HandyNotesPin",
+	'HandyNotesPin',
 	-- LibRockConfig
-	"LibRockConfig-1.0_MinimapButton",
+	'LibRockConfig-1.0_MinimapButton',
 	-- Nauticus
-	"NauticusMiniIcon",
+	'NauticusMiniIcon',
 	-- QuestPointer
-	"QuestPointer",
+	'QuestPointer',
 	-- Questie
-	"QuestieFrame",
+	'QuestieFrame',
 	-- POI Minimap
-	"poiMinimap",
+	'poiMinimap',
 	-- Spy
-	"Spy_MapNoteList_mini",
+	'Spy_MapNoteList_mini',
 }
 
 local partialIgnores = {
-	"Node",
-	"Note",
-	"Pin",
+	'Node',
+	'Note',
+	'Pin',
 }
 
 local whiteList = {
-	"LibDBIcon",
+	'LibDBIcon',
 }
 
 local buttonFunctions = {
-	"SetParent",
-	"SetFrameStrata",
-	"SetFrameLevel",
-	"ClearAllPoints",
-	"SetPoint",
-	"SetScale",
-	"SetSize",
-	"SetWidth",
-	"SetHeight"
+	'SetParent',
+	'SetFrameStrata',
+	'SetFrameLevel',
+	'ClearAllPoints',
+	'SetPoint',
+	'SetScale',
+	'SetSize',
+	'SetWidth',
+	'SetHeight'
 }
 
 local function OnEnter()
@@ -141,7 +141,7 @@ function MBG:GrabMinimapButtons()
 		for i = 2, children[1] and #children or 0 do
 			local object = children[i]
 
-			if object and object:IsObjectType("Button") then
+			if object and object:IsObjectType('Button') then
 				self:SkinMinimapButton(object)
 			end
 		end
@@ -162,7 +162,7 @@ function MBG:SkinMinimapButton(button)
 	local name = button:GetName()
 	if not name then return end
 
-	if button:IsObjectType("Button") then
+	if button:IsObjectType('Button') then
 		local validIcon
 
 		for i = 1, #whiteList do
@@ -192,23 +192,23 @@ function MBG:SkinMinimapButton(button)
 	for i = 1, button:GetNumRegions() do
 		local region = select(i, button:GetRegions())
 
-		if region:GetObjectType() == "Texture" then
+		if region:GetObjectType() == 'Texture' then
 			local texture = region:GetTexture()
 
-			if texture and (find(texture, "Border") or find(texture, "Background") or find(texture, "AlphaMask")) then
+			if texture and (find(texture, 'Border') or find(texture, 'Background') or find(texture, 'AlphaMask')) then
 				region:SetTexture(nil)
 			else
-				if name == "BagSync_MinimapButton" then
+				if name == 'BagSync_MinimapButton' then
 					region:SetTexture([[Interface\AddOns\BagSync\media\icon]])
-				elseif name == "DBMMinimapButton" then
+				elseif name == 'DBMMinimapButton' then
 					region:SetTexture([[Interface\Icons\INV_Helmet_87]])
-				elseif name == "OutfitterMinimapButton" then
+				elseif name == 'OutfitterMinimapButton' then
 					if region:GetTexture() == [[Interface\Addons\Outfitter\Textures\MinimapButton]] then
 						region:SetTexture(nil)
 					end
-				elseif name == "SmartBuff_MiniMapButton" then
+				elseif name == 'SmartBuff_MiniMapButton' then
 					region:SetTexture([[Interface\Icons\Spell_Nature_Purge]])
-				elseif name == "VendomaticButtonFrame" then
+				elseif name == 'VendomaticButtonFrame' then
 					region:SetTexture([[Interface\Icons\INV_Misc_Rabbit_2]])
 				else
 					region:SetTexture(texture)
@@ -217,9 +217,9 @@ function MBG:SkinMinimapButton(button)
 				region:ClearAllPoints()
 				region:SetInside()
 				region:SetTexCoord(unpack(E.TexCoords))
-				button:HookScript("OnLeave", function() region:SetTexCoord(unpack(E.TexCoords)) end)
+				button:HookScript('OnLeave', function() region:SetTexCoord(unpack(E.TexCoords)) end)
 
-				region:SetDrawLayer("ARTWORK")
+				region:SetDrawLayer('ARTWORK')
 				region.SetPoint = E.noop
 			end
 		end
@@ -231,11 +231,11 @@ function MBG:SkinMinimapButton(button)
 
 	self:LockButton(button)
 
-	button:SetScript("OnDragStart", nil)
-	button:SetScript("OnDragStop", nil)
+	button:SetScript('OnDragStart', nil)
+	button:SetScript('OnDragStop', nil)
 
-	button:HookScript("OnEnter", OnEnter)
-	button:HookScript("OnLeave", OnLeave)
+	button:HookScript('OnEnter', OnEnter)
+	button:HookScript('OnLeave', OnLeave)
 
 	button.__hidden = not button:IsVisible()
 	button.isSkinned = true
@@ -278,8 +278,8 @@ function MBG:UpdateLayout()
 		self.frame.backdrop:Hide()
 	end
 
-	local verticalGrowth = (db.growFrom == "TOPLEFT" or db.growFrom == "TOPRIGHT") and "DOWN" or "UP"
-	local horizontalGrowth = (db.growFrom == "TOPLEFT" or db.growFrom == "BOTTOMLEFT") and "RIGHT" or "LEFT"
+	local verticalGrowth = (db.growFrom == 'TOPLEFT' or db.growFrom == 'TOPRIGHT') and 'DOWN' or 'UP'
+	local horizontalGrowth = (db.growFrom == 'TOPLEFT' or db.growFrom == 'BOTTOMLEFT') and 'RIGHT' or 'LEFT'
 
 	for i, button in ipairs(visibleButtons) do
 		self:UnlockButton(button)
@@ -289,11 +289,11 @@ function MBG:UpdateLayout()
 
 		if i == 1 then
 			local x, y
-			if db.growFrom == "TOPLEFT" then
+			if db.growFrom == 'TOPLEFT' then
 				x, y = spacing, -spacing
-			elseif db.growFrom == "TOPRIGHT" then
+			elseif db.growFrom == 'TOPRIGHT' then
 				x, y = -spacing, -spacing
-			elseif db.growFrom == "BOTTOMLEFT" then
+			elseif db.growFrom == 'BOTTOMLEFT' then
 				x, y = spacing, spacing
 			else
 				x, y = -spacing, spacing
@@ -301,15 +301,15 @@ function MBG:UpdateLayout()
 
 			button:Point(db.growFrom, self.frame, db.growFrom, x, y)
 		elseif (i - 1) % buttonsPerRow == 0 then
-			if verticalGrowth == "DOWN" then
-				button:Point("TOP", visibleButtons[i - buttonsPerRow], "BOTTOM", 0, -db.buttonSpacing)
+			if verticalGrowth == 'DOWN' then
+				button:Point('TOP', visibleButtons[i - buttonsPerRow], 'BOTTOM', 0, -db.buttonSpacing)
 			else
-				button:Point("BOTTOM", visibleButtons[i - buttonsPerRow], "TOP", 0, db.buttonSpacing)
+				button:Point('BOTTOM', visibleButtons[i - buttonsPerRow], 'TOP', 0, db.buttonSpacing)
 			end
-		elseif horizontalGrowth == "RIGHT" then
-			button:Point("LEFT", visibleButtons[i - 1], "RIGHT", db.buttonSpacing, 0)
-		elseif horizontalGrowth == "LEFT" then
-			button:Point("RIGHT", visibleButtons[i - 1], "LEFT", -db.buttonSpacing, 0)
+		elseif horizontalGrowth == 'RIGHT' then
+			button:Point('LEFT', visibleButtons[i - 1], 'RIGHT', db.buttonSpacing, 0)
+		elseif horizontalGrowth == 'LEFT' then
+			button:Point('RIGHT', visibleButtons[i - 1], 'LEFT', -db.buttonSpacing, 0)
 		end
 
 		self:LockButton(button)
@@ -340,9 +340,9 @@ function MBG:UpdateVisibility()
 
 	self.frame:SetFrameStrata(db.strata)
 
-	UnregisterStateDriver(self.frame, "visibility")
-	if db.visibility ~= "" and db.visibility ~= "show" then
-		RegisterStateDriver(self.frame, "visibility", db.visibility)
+	UnregisterStateDriver(self.frame, 'visibility')
+	if db.visibility ~= '' and db.visibility ~= 'show' then
+		RegisterStateDriver(self.frame, 'visibility', db.visibility)
 	else
 		self.frame:Show()
 	end
@@ -360,12 +360,12 @@ function MBG:ToggleMouseover()
 	local mouseover = E.db.enhanced.minimap.buttonGrabber.mouseover
 
 	self.frame:SetAlpha(mouseover and 0 or E.db.enhanced.minimap.buttonGrabber.alpha)
-	self.frame:SetScript("OnEnter", OnEnter)
-	self.frame:SetScript("OnLeave", OnLeave)
+	self.frame:SetScript('OnEnter', OnEnter)
+	self.frame:SetScript('OnLeave', OnLeave)
 end
 
 local addonFixes = {
-	["Atlas"] = function()
+	['Atlas'] = function()
 		function AtlasButton_Toggle()
 			if AtlasButton:IsVisible() then
 				AtlasButton:Hide()
@@ -378,55 +378,55 @@ local addonFixes = {
 			AtlasOptions_Init()
 		end
 	end,
-	["DBM-Core"] = function()
+	['DBM-Core'] = function()
 		local button = DBMMinimapButton
 		if not button then return end
 
-		if button:GetScript("OnMouseDown") then
-			button:SetScript("OnMouseDown", nil)
-			button:SetScript("OnMouseUp", nil)
+		if button:GetScript('OnMouseDown') then
+			button:SetScript('OnMouseDown', nil)
+			button:SetScript('OnMouseUp', nil)
 		end
 	end,
-	["Enchantrix"] = function()
+	['Enchantrix'] = function()
 		if not Enchantrix or EnxMiniMapIcon then return end
 
 		local settings = Enchantrix.Settings
 		local oldButton = Enchantrix.MiniIcon
 
-		local newButton = CreateFrame("Button", "EnxMiniMapIcon", Minimap)
+		local newButton = CreateFrame('Button', 'EnxMiniMapIcon', Minimap)
 		newButton:Size(20)
 		newButton:SetToplevel(true)
-		newButton:SetFrameStrata("LOW")
-		newButton:Point("RIGHT", Minimap, "LEFT", 0,0)
-		newButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+		newButton:SetFrameStrata('LOW')
+		newButton:Point('RIGHT', Minimap, 'LEFT', 0,0)
+		newButton:RegisterForClicks('LeftButtonUp', 'RightButtonUp')
 
 		newButton.icon = oldButton.icon
 		newButton.icon:SetTexCoord(0.2, 0.84, 0.13, 0.87)
 		newButton.icon:SetParent(newButton)
-		newButton.icon:SetPoint("TOPLEFT", newButton, "TOPLEFT", 0, 0)
+		newButton.icon:SetPoint('TOPLEFT', newButton, 'TOPLEFT', 0, 0)
 
 		newButton.mask = oldButton.mask
 		newButton.mask:SetParent(newButton)
-		newButton.mask:SetPoint("TOPLEFT", newButton, "TOPLEFT", -8, 8)
+		newButton.mask:SetPoint('TOPLEFT', newButton, 'TOPLEFT', -8, 8)
 
-		newButton:SetScript("OnClick", oldButton:GetScript("OnClick"))
+		newButton:SetScript('OnClick', oldButton:GetScript('OnClick'))
 
 		oldButton:SetMovable(false)
 		oldButton:SetParent(UIParent)
-		oldButton:Point("TOPRIGHT", UIParent)
+		oldButton:Point('TOPRIGHT', UIParent)
 		oldButton:Hide()
 
-		oldButton:SetScript("OnMouseDown", nil)
-		oldButton:SetScript("OnMouseUp", nil)
-		oldButton:SetScript("OnDragStart", nil)
-		oldButton:SetScript("OnDragStop", nil)
-		oldButton:SetScript("OnClick", nil)
-		oldButton:SetScript("OnUpdate", nil)
+		oldButton:SetScript('OnMouseDown', nil)
+		oldButton:SetScript('OnMouseUp', nil)
+		oldButton:SetScript('OnDragStart', nil)
+		oldButton:SetScript('OnDragStop', nil)
+		oldButton:SetScript('OnClick', nil)
+		oldButton:SetScript('OnUpdate', nil)
 
 		Enchantrix.MiniIcon = newButton
 
 		function Enchantrix.MiniIcon.Reposition()
-			if settings.GetSetting("miniicon.enable") then
+			if settings.GetSetting('miniicon.enable') then
 				newButton:Show()
 			else
 				newButton:Hide()
@@ -444,20 +444,20 @@ function MBG:Initialize()
 	self.skinnedButtons = {}
 	self.minimapFrames = {Minimap, MinimapBackdrop}
 
-	self.frame = CreateFrame("Frame", "ElvUI_MinimapButtonGrabber", UIParent)
+	self.frame = CreateFrame('Frame', 'ElvUI_MinimapButtonGrabber', UIParent)
 	self.frame:Size(db.buttonSize + (spacing * 2))
-	self.frame:Point("TOPRIGHT", ElvUI_MinimapHolder, "BOTTOMRIGHT", 0, 1)
+	self.frame:Point('TOPRIGHT', ElvUI_MinimapHolder, 'BOTTOMRIGHT', 0, 1)
 	self.frame:SetClampedToScreen(true)
 	self.frame:CreateBackdrop()
 
-	self.frame.backdrop:SetPoint("TOPLEFT", self.frame, "TOPLEFT", E.Spacing, -E.Spacing)
-	self.frame.backdrop:SetPoint("BOTTOMRIGHT", self.frame, "BOTTOMRIGHT", -E.Spacing, E.Spacing)
+	self.frame.backdrop:SetPoint('TOPLEFT', self.frame, 'TOPLEFT', E.Spacing, -E.Spacing)
+	self.frame.backdrop:SetPoint('BOTTOMRIGHT', self.frame, 'BOTTOMRIGHT', -E.Spacing, E.Spacing)
 	self.frame.backdrop:Hide()
 
-	E:CreateMover(self.frame, "MinimapButtonGrabberMover", L["Minimap Button Grabber"], nil, nil, nil, "ALL,GENERAL", nil, "enhanced,maps,minimapButtons")
+	E:CreateMover(self.frame, 'MinimapButtonGrabberMover', L["Minimap Button Grabber"], nil, nil, nil, 'ALL,GENERAL', nil, 'enhanced,maps,minimapButtons')
 
-	if self.frame.mover:GetScript("OnSizeChanged") then
-		self.frame.mover:SetScript("OnSizeChanged", nil)
+	if self.frame.mover:GetScript('OnSizeChanged') then
+		self.frame.mover:SetScript('OnSizeChanged', nil)
 	end
 
 	self.initialized = true
@@ -468,9 +468,9 @@ function MBG:Initialize()
 	self:UpdateVisibility()
 	self:GrabMinimapButtons()
 
-	self:ScheduleRepeatingTimer("GrabMinimapButtons", 3)
+	self:ScheduleRepeatingTimer('GrabMinimapButtons', 3)
 
-	local AddonsCompat = E:GetModule("Enhanced_AddonsCompat")
+	local AddonsCompat = E:GetModule('Enhanced_AddonsCompat')
 	for addon, func in pairs(addonFixes) do
 		AddonsCompat:AddAddon(addon, func)
 	end

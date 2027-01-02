@@ -1,7 +1,7 @@
 local E, L, V, P, G = unpack(ElvUI)
-if E:GetModule("ElvUI_Enhanced"):IsOff("interruptTracker", "enable") then return end
+if E:GetModule('ElvUI_Enhanced'):IsOff('interruptTracker', 'enable') then return end
 
-local IT = E:NewModule("Enhanced_InterruptTracker", "AceEvent-3.0")
+local IT = E:NewModule('Enhanced_InterruptTracker', 'AceEvent-3.0')
 
 local ipairs = ipairs
 local unpack = unpack
@@ -51,7 +51,7 @@ local function UpdateIconTimer(self, elapsed)
 	if self.expirationTime > 0 then
 		self.timerText:SetText(floor(self.expirationTime + 1))
 	else
-		self.timerText:SetText("")
+		self.timerText:SetText('')
 		IT:StopIconTimer(self)
 	end
 end
@@ -81,28 +81,28 @@ function IT:RepositionIcons()
 		icon.iconTexture = activeIcon.iconTexture
 		icon.expirationTime = activeIcon.expirationTime
 		icon.cooldown:SetCooldown(GetTime(), activeIcon.expirationTime)
-		icon:SetScript("OnUpdate", UpdateIconTimer)
+		icon:SetScript('OnUpdate', UpdateIconTimer)
 		icon:Show()
 	end
 
 	for i = total + 1, iconTotal do
 		icon = self.icons[i]
 		icon:Hide()
-		icon:SetScript("OnUpdate", nil)
+		icon:SetScript('OnUpdate', nil)
 	end
 end
 
 function IT:StopIconTimer(icon)
 	icon:Hide()
 	icon.expirationTime = nil
-	icon:SetScript("OnUpdate", nil)
+	icon:SetScript('OnUpdate', nil)
 	self:RepositionIcons()
 end
 
 function IT:StartIconTimer(icon, cooldown)
 	icon.expirationTime = cooldown
 	icon.cooldown:SetCooldown(GetTime(), cooldown)
-	icon:SetScript("OnUpdate", UpdateIconTimer)
+	icon:SetScript('OnUpdate', UpdateIconTimer)
 	icon:Show()
 end
 
@@ -114,33 +114,33 @@ function IT:UpdateIcon(index, cooldown, texture)
 end
 
 function IT:CreateIcon(i)
-	self.icons[i] = CreateFrame("Frame", "ElvUI_InterruptIcon"..i, self.header)
+	self.icons[i] = CreateFrame('Frame', 'ElvUI_InterruptIcon'..i, self.header)
 	self.icons[i]:Size(self.db.size)
 	self.icons[i]:SetTemplate()
 
-	self.icons[i].texture = self.icons[i]:CreateTexture("$parentIconTexture", "BORDER")
+	self.icons[i].texture = self.icons[i]:CreateTexture('$parentIconTexture', 'BORDER')
 	self.icons[i].texture:SetInside()
 	self.icons[i].texture:SetTexCoord(unpack(E.TexCoords))
 
-	self.icons[i].cooldown = CreateFrame("Cooldown", self.icons[i]:GetName().."Cooldown", self.icons[i], "CooldownFrameTemplate")
+	self.icons[i].cooldown = CreateFrame('Cooldown', self.icons[i]:GetName()..'Cooldown', self.icons[i], 'CooldownFrameTemplate')
 	self.icons[i].cooldown:SetInside()
 
-	self.icons[i].timerText = self.icons[i].cooldown:CreateFontString("$parentTimeText", "OVERLAY")
+	self.icons[i].timerText = self.icons[i].cooldown:CreateFontString('$parentTimeText', 'OVERLAY')
 	local x, y = E:GetXYOffset(self.db.text.position)
 	self.icons[i].timerText:ClearAllPoints()
 	self.icons[i].timerText:Point(self.db.text.position, self.icons[i], self.db.text.position, x + self.db.text.xOffset, y + self.db.text.yOffset)
-	self.icons[i].timerText:FontTemplate(E.LSM:Fetch("font", self.db.text.font), self.db.text.fontSize, self.db.text.fontOutline)
+	self.icons[i].timerText:FontTemplate(E.LSM:Fetch('font', self.db.text.font), self.db.text.fontSize, self.db.text.fontOutline)
 
 	if i == 1 then
-		self.icons[i]:Point("CENTER", self.header, "CENTER", -2, -6)
+		self.icons[i]:Point('CENTER', self.header, 'CENTER', -2, -6)
 	else
 		local row = ceil(i / column)
 
 		if numRows ~= row then
-			self.icons[i]:Point("RIGHT", self.icons[i-column], "LEFT", -6, 0)
+			self.icons[i]:Point('RIGHT', self.icons[i-column], 'LEFT', -6, 0)
 			numRows = row
 		else
-			self.icons[i]:Point("TOP", self.icons[i-1], "BOTTOM", 0, -6)
+			self.icons[i]:Point('TOP', self.icons[i-1], 'BOTTOM', 0, -6)
 		end
 	end
 
@@ -179,7 +179,7 @@ function IT:UpdateAllIconsTimers()
 
 			icon.timerText:ClearAllPoints()
 			icon.timerText:Point(self.db.text.position, icon, self.db.text.position, x + self.db.text.xOffset, y + self.db.text.yOffset)
-			icon.timerText:FontTemplate(E.LSM:Fetch("font", self.db.text.font), self.db.text.fontSize, self.db.text.fontOutline)
+			icon.timerText:FontTemplate(E.LSM:Fetch('font', self.db.text.font), self.db.text.fontSize, self.db.text.fontOutline)
 		end
 	end
 end
@@ -190,12 +190,12 @@ function IT:StopAllIconsTimers()
 	for i = 1, iconTotal do
 		icon = self.icons[i]
 		icon:Hide()
-		icon:SetScript("OnUpdate", nil)
+		icon:SetScript('OnUpdate', nil)
 	end
 end
 
 function IT:COMBAT_LOG_EVENT_UNFILTERED(event, _, subEvent, sourceGUID, _, sourceFlags, _, _, _, spellID)
-	if subEvent == "SPELL_CAST_SUCCESS" and spellList[spellID] then
+	if subEvent == 'SPELL_CAST_SUCCESS' and spellList[spellID] then
 		if sourceGUID and (band(sourceFlags, COMBATLOG_OBJECT_REACTION_HOSTILE) == COMBATLOG_OBJECT_REACTION_HOSTILE) then
 			local _, _, texture = GetSpellInfo(spellID)
 			self:Update(spellList[spellID], texture)
@@ -210,10 +210,10 @@ end
 
 function IT:UpdateState()
 	local _, zoneType = GetInstanceInfo()
-	if E.private.enhanced.interruptTracker.everywhere or (E.private.enhanced.interruptTracker.arena and zoneType == "arena") or (E.private.enhanced.interruptTracker.battleground and zoneType == "pvp") then
-		self:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
+	if E.private.enhanced.interruptTracker.everywhere or (E.private.enhanced.interruptTracker.arena and zoneType == 'arena') or (E.private.enhanced.interruptTracker.battleground and zoneType == 'pvp') then
+		self:RegisterEvent('COMBAT_LOG_EVENT_UNFILTERED')
 	else
-		self:UnregisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
+		self:UnregisterEvent('COMBAT_LOG_EVENT_UNFILTERED')
 	end
 end
 
@@ -223,14 +223,14 @@ function IT:Initialize()
 	self.db = E.db.enhanced.interruptTracker
 	self.icons = {}
 
-	self.header = CreateFrame("Frame", "ElvUI_InterruptTrackerHeader", UIParent)
+	self.header = CreateFrame('Frame', 'ElvUI_InterruptTrackerHeader', UIParent)
 	self.header:Size(50)
-	self.header:Point("CENTER", -300, 50)
+	self.header:Point('CENTER', -300, 50)
 
-	E:CreateMover(self.header, self.header:GetName().."Mover", L["Interrupt Tracker"], nil, nil, nil, nil, nil, "enhanced,combat,interruptTracker")
+	E:CreateMover(self.header, self.header:GetName()..'Mover', L["Interrupt Tracker"], nil, nil, nil, nil, nil, 'enhanced,combat,interruptTracker')
 
-	self:RegisterEvent("PLAYER_ENTERING_WORLD")
-	self:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
+	self:RegisterEvent('PLAYER_ENTERING_WORLD')
+	self:RegisterEvent('COMBAT_LOG_EVENT_UNFILTERED')
 end
 
 local function InitializeCallback()

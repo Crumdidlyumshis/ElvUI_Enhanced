@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local M = E:GetModule("Enhanced_Misc")
+local M = E:GetModule('Enhanced_Misc')
 
 local pairs = pairs
 
@@ -16,7 +16,7 @@ end
 
 local function UpdateMover(mover)
 	if not mover.EnhancedHooked then
-		mover:HookScript("OnLeave", OnLeave)
+		mover:HookScript('OnLeave', OnLeave)
 		mover.EnhancedHooked = true
 	end
 
@@ -32,7 +32,7 @@ function M:UpdateMoverTransparancy()
 end
 
 function M:LoadMoverTransparancy()
-	hooksecurefunc(E, "CreateMover", function(_, parent)
+	hooksecurefunc(E, 'CreateMover', function(_, parent)
 		if parent.mover then
 			UpdateMover(parent.mover)
 		end

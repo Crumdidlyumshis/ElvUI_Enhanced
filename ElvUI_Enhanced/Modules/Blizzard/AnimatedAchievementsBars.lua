@@ -1,27 +1,27 @@
 local E, L, V, P, G = unpack(ElvUI)
-local S = E:GetModule("Skins")
+local S = E:GetModule('Skins')
 
 local _G = _G
 local band = bit.band
 
-S:AddCallbackForAddon("Blizzard_AchievementUI", "Enhanced_AchievementUI", function()
+S:AddCallbackForAddon('Blizzard_AchievementUI', 'Enhanced_AchievementUI', function()
 	if not E.private.enhanced.animatedAchievementBars then return end
 
 	local function AnimationStatusBar(bar, noNumber)
 		bar.anim = CreateAnimationGroup(bar)
-		bar.anim.progress = bar.anim:CreateAnimation("Progress")
-		bar.anim.progress:SetSmoothing("Out")
+		bar.anim.progress = bar.anim:CreateAnimation('Progress')
+		bar.anim.progress:SetSmoothing('Out')
 		bar.anim.progress:SetDuration(1.7)
 
-		bar.anim.color = bar.anim:CreateAnimation("Color")
-		bar.anim.color:SetSmoothing("Out")
-		bar.anim.color:SetColorType("Statusbar")
+		bar.anim.color = bar.anim:CreateAnimation('Color')
+		bar.anim.color:SetSmoothing('Out')
+		bar.anim.color:SetColorType('Statusbar')
 		bar.anim.color:SetDuration(1.7)
 		bar.anim.color.StartR, bar.anim.color.StartG, bar.anim.color.StartB = 1, 0, 0
 
 		if not noNumber then
-			bar.anim2 = CreateAnimationGroup(_G[bar:GetName() .. "Text"])
-			bar.anim2.number = bar.anim2:CreateAnimation("Number")
+			bar.anim2 = CreateAnimationGroup(_G[bar:GetName() .. 'Text'])
+			bar.anim2.number = bar.anim2:CreateAnimation('Number')
 			bar.anim2.number:SetDuration(1.7)
 		end
 	end
@@ -42,7 +42,7 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Enhanced_AchievementUI", functi
 		bar.anim:Play()
 
 		if not noNumber then
-			bar.anim2.number:SetPostfix("/" .. max)
+			bar.anim2.number:SetPostfix('/' .. max)
 			bar.anim2.number:SetChange(value)
 			bar.anim2:Play()
 		end
@@ -53,13 +53,13 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Enhanced_AchievementUI", functi
 	AnimationStatusBar(AchievementFrameComparisonSummaryFriendStatusBar)
 
 	for i = 1, 8 do
-		local frame = _G["AchievementFrameSummaryCategoriesCategory" .. i]
+		local frame = _G['AchievementFrameSummaryCategoriesCategory' .. i]
 		AnimationStatusBar(frame)
 	end
 
-	hooksecurefunc("AchievementFrameCategory_StatusBarTooltip", function(self)
+	hooksecurefunc('AchievementFrameCategory_StatusBarTooltip', function(self)
 		local index = GameTooltip.shownStatusBars
-		local name = GameTooltip:GetName() .. "StatusBar" .. index
+		local name = GameTooltip:GetName() .. 'StatusBar' .. index
 		local statusBar = _G[name]
 		if not statusBar then return end
 
@@ -70,7 +70,7 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Enhanced_AchievementUI", functi
 		PlayAnimationStatusBar(statusBar, self.numAchievements, self.numCompleted)
 	end)
 
-	hooksecurefunc("AchievementFrameComparison_UpdateStatusBars", function(id)
+	hooksecurefunc('AchievementFrameComparison_UpdateStatusBars', function(id)
 		local numAchievements, numCompleted = GetCategoryNumAchievements(id)
 		local statusBar = AchievementFrameComparisonSummaryPlayerStatusBar
 		PlayAnimationStatusBar(statusBar, numAchievements, numCompleted)
@@ -80,24 +80,24 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Enhanced_AchievementUI", functi
 		PlayAnimationStatusBar(statusBar, numAchievements, friendCompleted)
 	end)
 
-	hooksecurefunc("AchievementFrameSummaryCategoriesStatusBar_Update", function()
+	hooksecurefunc('AchievementFrameSummaryCategoriesStatusBar_Update', function()
 		local total, completed = GetNumCompletedAchievements()
 		PlayAnimationStatusBar(AchievementFrameSummaryCategoriesStatusBar, total, completed)
 	end)
 
-	hooksecurefunc("AchievementFrameSummaryCategory_OnShow", function(self)
+	hooksecurefunc('AchievementFrameSummaryCategory_OnShow', function(self)
 		local totalAchievements, totalCompleted = AchievementFrame_GetCategoryTotalNumAchievements(self:GetID(), true)
 		PlayAnimationStatusBar(self, totalAchievements, totalCompleted)
 	end)
 
-	hooksecurefunc("AchievementButton_GetProgressBar", function(index)
-		local frame = _G["AchievementFrameProgressBar" .. index]
+	hooksecurefunc('AchievementButton_GetProgressBar', function(index)
+		local frame = _G['AchievementFrameProgressBar' .. index]
 		if frame and not frame.anim then
 			AnimationStatusBar(frame, true)
 		end
 	end)
 
-	hooksecurefunc("AchievementObjectives_DisplayCriteria", function(objectivesFrame, id)
+	hooksecurefunc('AchievementObjectives_DisplayCriteria', function(objectivesFrame, id)
 		local numCriteria = GetAchievementNumCriteria(id)
 		local progressBars = 0
 		for i = 1, numCriteria do

@@ -1,10 +1,10 @@
 local E, L, V, P, G = unpack(ElvUI)
-local EE = E:GetModule("ElvUI_Enhanced")
+local EE = E:GetModule('ElvUI_Enhanced')
 EE.FriendToastsFound = true
-if EE:IsStandalone("BNetToast") or EE:IsOff("friendToasts") then return end
+if EE:IsStandalone('BNetToast') or EE:IsOff('friendToasts') then return end
 
 -- Based on BNetToast by Bonho and Bunny67
-local FT = E:NewModule("Enhanced_FriendToasts", "AceEvent-3.0", "AceHook-3.0")
+local FT = E:NewModule('Enhanced_FriendToasts', 'AceEvent-3.0', 'AceHook-3.0')
 
 local _G = _G
 local format, gsub, match, trim = string.format, string.gsub, string.match, string.trim
@@ -39,7 +39,7 @@ local SHINES, SHINE_TIME, SHINE_LENGTH = 2, 1.2, 190
 local SWIPE_TIME, SWIPE_LENGTH, SWIPE_ROWS, SWIPE_ALPHA = 1, 220, 10, 0.65
 local FLASH_START, FLASH_TIME, FLASH_ALPHA = 0.85, 0.8, 0.6
 local GRADIENT = [[Interface\AddOns\ElvUI_Enhanced\Media\Textures\Shine]]
-local BORDER_KEY = "FriendToasts"
+local BORDER_KEY = 'FriendToasts'
 
 local queue, classes, whispers = {}, {}, {}
 local shown -- the toast of ours which is visible
@@ -50,10 +50,10 @@ for file, name in pairs(LOCALIZED_CLASS_NAMES_MALE) do classFiles[name] = file e
 for file, name in pairs(LOCALIZED_CLASS_NAMES_FEMALE) do classFiles[name] = file end
 
 local function GetPattern(text)
-	text = gsub(text, "%%%d?%$?s", "\001")
-	text = gsub(text, "[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0")
+	text = gsub(text, '%%%d?%$?s', '\001')
+	text = gsub(text, '[%^%$%(%)%%%.%[%]%*%+%-%?]', '%%%0')
 
-	return "^"..gsub(text, "\001", "(.+)").."$"
+	return '^'..gsub(text, '\001', '(.+)')..'$'
 end
 
 local ONLINE = GetPattern(ERR_FRIEND_ONLINE_SS)
@@ -90,9 +90,9 @@ function FT:ParseMessage(message)
 		name, online = match(message, OFFLINE), false
 	end
 
-	if not name or not db[online and "online" or "offline"] then return end
+	if not name or not db[online and 'online' or 'offline'] then return end
 	if not db.combat and InCombatLockdown() then return end
-	if not db[GetFriendInfo(name) and "friends" or "guild"] then return end
+	if not db[GetFriendInfo(name) and 'friends' or 'guild'] then return end
 
 	return name, online
 end
@@ -125,7 +125,7 @@ local function UpdateRainbow(self, elapsed)
 	end
 
 	local effects = FT.Effects
-	local lines = effects["_PixelGlow"..BORDER_KEY] or effects["_AutoCastGlow"..BORDER_KEY]
+	local lines = effects['_PixelGlow'..BORDER_KEY] or effects['_AutoCastGlow'..BORDER_KEY]
 	if lines then
 		local count = lines.info.N
 		for i, texture in ipairs(lines.textures) do
@@ -141,11 +141,11 @@ local function UpdateEffects(self)
 end
 
 local function CreateEffects(toast)
-	local effects = CreateFrame("Frame", nil, E.UIParent)
+	local effects = CreateFrame('Frame', nil, E.UIParent)
 	effects:SetFrameStrata(toast:GetFrameStrata())
 	effects:SetFrameLevel(toast:GetFrameLevel())
 	effects:SetAllPoints(toast)
-	effects:SetScript("OnUpdate", UpdateEffects)
+	effects:SetScript('OnUpdate', UpdateEffects)
 	effects:Hide()
 
 	return effects
@@ -153,7 +153,7 @@ end
 
 local function CreateGlow(effects)
 	local glow = effects:CreateShadow(8, true)
-	glow:SetScript("OnUpdate", BreatheGlow)
+	glow:SetScript('OnUpdate', BreatheGlow)
 
 	-- more on top of it, they make it brighter towards the border
 	glow.layers = {}
@@ -173,10 +173,10 @@ local function GetBorderSize()
 end
 
 local function CreateOverlay(effects, onUpdate)
-	local frame = CreateFrame("Frame", nil, effects)
+	local frame = CreateFrame('Frame', nil, effects)
 	frame:SetAllPoints()
 	frame:SetFrameLevel(effects:GetFrameLevel() + 8)
-	frame:SetScript("OnUpdate", onUpdate)
+	frame:SetScript('OnUpdate', onUpdate)
 
 	return frame
 end
@@ -231,12 +231,12 @@ end
 local function CreateShine(effects)
 	local shine = CreateOverlay(effects, MoveShine)
 
-	for name, point in pairs({top = "TOPLEFT", left = "TOPLEFT", right = "TOPRIGHT", bottom = "BOTTOMLEFT"}) do
-		local piece = shine:CreateTexture(nil, "OVERLAY")
+	for name, point in pairs({top = 'TOPLEFT', left = 'TOPLEFT', right = 'TOPRIGHT', bottom = 'BOTTOMLEFT'}) do
+		local piece = shine:CreateTexture(nil, 'OVERLAY')
 		piece:SetTexture(GRADIENT)
-		piece:SetBlendMode("ADD")
+		piece:SetBlendMode('ADD')
 		piece.point = point
-		piece.vertical = name == "left" or name == "right"
+		piece.vertical = name == 'left' or name == 'right'
 		shine[name] = piece
 	end
 
@@ -245,7 +245,7 @@ end
 
 local function StartShine(shine, color)
 	local size = GetBorderSize()
-	for _, name in ipairs({"top", "left", "right", "bottom"}) do
+	for _, name in ipairs({'top', 'left', 'right', 'bottom'}) do
 		local piece = shine[name]
 		if piece.vertical then
 			piece:SetWidth(size)
@@ -274,10 +274,10 @@ local function MoveRainbow(self, elapsed)
 end
 
 local rainbowSides = {
-	{point = "TOPLEFT", x = 1, y = 0},
-	{point = "TOPRIGHT", x = 0, y = -1},
-	{point = "BOTTOMRIGHT", x = -1, y = 0},
-	{point = "BOTTOMLEFT", x = 0, y = 1}
+	{point = 'TOPLEFT', x = 1, y = 0},
+	{point = 'TOPRIGHT', x = 0, y = -1},
+	{point = 'BOTTOMRIGHT', x = -1, y = 0},
+	{point = 'BOTTOMLEFT', x = 0, y = 1}
 }
 
 local function StartRainbow(frame, effects)
@@ -296,7 +296,7 @@ local function StartRainbow(frame, effects)
 
 			local piece = frame.pieces[index]
 			if not piece then
-				piece = frame:CreateTexture(nil, "OVERLAY")
+				piece = frame:CreateTexture(nil, 'OVERLAY')
 				piece:SetTexture(E.media.blankTex)
 				frame.pieces[index] = piece
 			end
@@ -355,16 +355,16 @@ end
 local function CreateSwipe(frame)
 	frame.rows = {}
 	for i = 1, SWIPE_ROWS do
-		local row = frame:CreateTexture(nil, "OVERLAY")
+		local row = frame:CreateTexture(nil, 'OVERLAY')
 		row:SetTexture(GRADIENT)
-		row:SetBlendMode("ADD")
-		row.point = "TOPLEFT"
+		row:SetBlendMode('ADD')
+		row.point = 'TOPLEFT'
 		frame.rows[i] = row
 	end
 
-	frame.flash = frame:CreateTexture(nil, "OVERLAY")
+	frame.flash = frame:CreateTexture(nil, 'OVERLAY')
 	frame.flash:SetTexture(E.media.blankTex)
-	frame.flash:SetBlendMode("ADD")
+	frame.flash:SetBlendMode('ADD')
 	frame.flash:SetAllPoints()
 end
 
@@ -405,48 +405,48 @@ function FT:StartAnimation()
 
 	local db = E.db.enhanced.friendToasts
 	local effects, animation, speed = self.Effects, db.animation, db.animationSpeed
-	if animation == "NONE" then return end
+	if animation == 'NONE' then return end
 
 	UpdateEffects(effects)
 	effects:Show()
 
 	local color = db.animationClassColor and shown.color or db.animationColor
-	if animation == "SHINE" or animation == "SHINEGLOW" then
+	if animation == 'SHINE' or animation == 'SHINEGLOW' then
 		self.Shine = self.Shine or CreateShine(effects)
 		StartShine(self.Shine, color)
-	elseif animation == "RAINBOW" then
+	elseif animation == 'RAINBOW' then
 		if not self.RainbowBorder then
 			self.RainbowBorder = CreateOverlay(effects, MoveRainbow)
 			self.RainbowBorder.pieces = {}
 		end
 		StartRainbow(self.RainbowBorder, effects)
-	elseif animation == "SWIPE" then
+	elseif animation == 'SWIPE' then
 		if not self.Swipe then
 			self.Swipe = CreateOverlay(effects, MoveSwipe)
 			CreateSwipe(self.Swipe)
 		end
 		StartSwipe(self.Swipe, effects, color)
-	elseif animation == "SPARKLES" then
+	elseif animation == 'SPARKLES' then
 		LCG.AutoCastGlow_Start(effects, {color.r, color.g, color.b, 1}, 8, 0.2 * speed, 1.2, 0, 0, BORDER_KEY)
-	elseif animation == "BORDER" then
+	elseif animation == 'BORDER' then
 		LCG.PixelGlow_Start(effects, {color.r, color.g, color.b, 1}, 8, 0.25 * speed, nil, GetBorderSize(), 0, 0, false, BORDER_KEY)
 	end
 
-	if animation == "GLOW" or animation == "SOLIDGLOW" or animation == "SHINEGLOW" then
+	if animation == 'GLOW' or animation == 'SOLIDGLOW' or animation == 'SHINEGLOW' then
 		self.Glow = self.Glow or CreateGlow(effects)
 
 		local glow = self.Glow
 		glow.timer = 0
-		glow.solid = animation == "SOLIDGLOW"
+		glow.solid = animation == 'SOLIDGLOW'
 		glow.r, glow.g, glow.b = color.r, color.g, color.b
 		BreatheGlow(glow, 0)
 		glow:Show()
 	end
 
-	if db.animationRainbow and (animation == "GLOW" or animation == "SOLIDGLOW" or animation == "SHINEGLOW" or animation == "BORDER" or animation == "SPARKLES") then
+	if db.animationRainbow and (animation == 'GLOW' or animation == 'SOLIDGLOW' or animation == 'SHINEGLOW' or animation == 'BORDER' or animation == 'SPARKLES') then
 		if not self.Rainbow then
-			self.Rainbow = CreateFrame("Frame", nil, effects)
-			self.Rainbow:SetScript("OnUpdate", UpdateRainbow)
+			self.Rainbow = CreateFrame('Frame', nil, effects)
+			self.Rainbow:SetScript('OnUpdate', UpdateRainbow)
 		end
 
 		self.Rainbow.timer = 0
@@ -480,10 +480,10 @@ function FT:UpdateText()
 
 	top:SetText(name)
 	if db.details and online and level and level > 0 then
-		top:SetFormattedText("%s |cff00ff00%s|r", name, FRIENDS_LIST_ONLINE)
-		text = format("%s %d", LEVEL, level)
-		if zone and zone ~= "" then
-			text = format("%s - %s", text, zone)
+		top:SetFormattedText('%s |cff00ff00%s|r', name, FRIENDS_LIST_ONLINE)
+		text = format('%s %d', LEVEL, level)
+		if zone and zone ~= '' then
+			text = format('%s - %s', text, zone)
 		end
 	end
 	top:SetTextColor(color.r, color.g, color.b)
@@ -568,7 +568,7 @@ function FT:CHAT_MSG_SYSTEM(_, message)
 end
 
 function FT:UpdateInfo(event)
-	if event == "FRIENDLIST_UPDATE" then -- the class is unknown once they are offline
+	if event == 'FRIENDLIST_UPDATE' then -- the class is unknown once they are offline
 		for i = 1, GetNumFriends() do
 			local name, _, class, _, connected = GetFriendInfo(i)
 			if name and connected then
@@ -610,7 +610,7 @@ local function OnClick(self, button)
 	end
 
 	local name, online = shown.name, shown.online
-	if button == "RightButton" then
+	if button == 'RightButton' then
 		_G.FriendsFrame_ShowDropdown(name, online, nil, nil, nil, GetFriendInfo(name) and 1)
 
 		menuOpen = _G.DropDownList1:IsShown()
@@ -651,7 +651,7 @@ local function SendNext()
 	local data = tremove(whispers, 1)
 	if not data then return end
 
-	SendChatMessage(data.message, "WHISPER", nil, data.name)
+	SendChatMessage(data.message, 'WHISPER', nil, data.name)
 
 	if whispers[1] then -- not all at once, servers mute for that
 		E:Delay(0.5, SendNext)
@@ -663,9 +663,9 @@ local function OnEnterPressed(self)
 		return _G.FriendsFrameBroadcastInput_OnEnterPressed(self)
 	end
 
-	local message = trim(self:GetText() or "")
+	local message = trim(self:GetText() or '')
 	local sending = whispers[1]
-	if message ~= "" and not sending then
+	if message ~= '' and not sending then
 		for i = 1, GetNumFriends() do
 			local name, _, _, _, connected = GetFriendInfo(i)
 			if name and connected then
@@ -676,7 +676,7 @@ local function OnEnterPressed(self)
 		SendNext()
 	end
 
-	_G.FriendsFrameBroadcastInput_UpdateDisplay(self, sending and message or "")
+	_G.FriendsFrameBroadcastInput_UpdateDisplay(self, sending and message or '')
 end
 
 function FT:UpdateBroadcast()
@@ -693,31 +693,31 @@ end
 function FT:Initialize()
 	if not E.private.enhanced.friendToasts then return end
 
-	self:RegisterEvent("CHAT_MSG_SYSTEM")
-	self:RegisterEvent("FRIENDLIST_UPDATE", "UpdateInfo")
-	self:RegisterEvent("GUILD_ROSTER_UPDATE", "UpdateInfo")
-	ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", ChatFilter)
+	self:RegisterEvent('CHAT_MSG_SYSTEM')
+	self:RegisterEvent('FRIENDLIST_UPDATE', 'UpdateInfo')
+	self:RegisterEvent('GUILD_ROSTER_UPDATE', 'UpdateInfo')
+	ChatFrame_AddMessageEventFilter('CHAT_MSG_SYSTEM', ChatFilter)
 
 	-- the game leaves no space between the icon and the text
 	_G.BNToastFrameIconTexture:Size(ICON_SIZE)
-	_G.BNToastFrameIconTexture:Point("LEFT", ICON_SPACING, 0)
-	_G.BNToastFrameTopLine:Point("TOPLEFT", TEXT_OFFSET, -10)
-	_G.BNToastFrameDoubleLine:Point("TOPLEFT", TEXT_OFFSET, 0)
+	_G.BNToastFrameIconTexture:Point('LEFT', ICON_SPACING, 0)
+	_G.BNToastFrameTopLine:Point('TOPLEFT', TEXT_OFFSET, -10)
+	_G.BNToastFrameDoubleLine:Point('TOPLEFT', TEXT_OFFSET, 0)
 
-	_G.BNToastFrameClickFrame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-	_G.BNToastFrameClickFrame:SetScript("OnClick", OnClick)
-	_G.BNToastFrameClickFrame:HookScript("OnLeave", KeepWhileMenu)
-	_G.BNToastFrameCloseButton:HookScript("OnLeave", KeepWhileMenu)
-	_G.BNToastFrame:HookScript("OnHide", OnHide)
-	_G.DropDownList1:HookScript("OnHide", OnMenuHide)
-	self:SecureHook("BNToastFrame_Show", BlizzardToast)
+	_G.BNToastFrameClickFrame:RegisterForClicks('LeftButtonUp', 'RightButtonUp')
+	_G.BNToastFrameClickFrame:SetScript('OnClick', OnClick)
+	_G.BNToastFrameClickFrame:HookScript('OnLeave', KeepWhileMenu)
+	_G.BNToastFrameCloseButton:HookScript('OnLeave', KeepWhileMenu)
+	_G.BNToastFrame:HookScript('OnHide', OnHide)
+	_G.DropDownList1:HookScript('OnHide', OnMenuHide)
+	self:SecureHook('BNToastFrame_Show', BlizzardToast)
 
-	_G.FriendsFrameBroadcastInput:SetScript("OnEnterPressed", OnEnterPressed)
-	self:SecureHook("FriendsFrame_CheckBattlenetStatus", "UpdateBroadcast")
+	_G.FriendsFrameBroadcastInput:SetScript('OnEnterPressed', OnEnterPressed)
+	self:SecureHook('FriendsFrame_CheckBattlenetStatus', 'UpdateBroadcast')
 	self:UpdateBroadcast()
 
 	self.Effects = CreateEffects(_G.BNToastFrame)
-	self:UpdateInfo("FRIENDLIST_UPDATE")
+	self:UpdateInfo('FRIENDLIST_UPDATE')
 
 	self.Initialized = true
 end

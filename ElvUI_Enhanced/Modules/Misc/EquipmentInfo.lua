@@ -1,6 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
-local EI = E:NewModule("Enhanced_EquipmentInfo", "AceHook-3.0", "AceEvent-3.0")
-local Misc = E:GetModule("Misc")
+local EI = E:NewModule('Enhanced_EquipmentInfo', 'AceHook-3.0', 'AceEvent-3.0')
+local Misc = E:GetModule('Misc')
 
 local _G = _G
 local format = string.format
@@ -14,25 +14,25 @@ local GetItemQualityColor = GetItemQualityColor
 local InCombatLockdown = InCombatLockdown
 
 local slots = {
-	["HeadSlot"] = true,
-	["NeckSlot"] = false,
-	["ShoulderSlot"] = true,
-	["BackSlot"] = false,
-	["ChestSlot"] = true,
+	['HeadSlot'] = true,
+	['NeckSlot'] = false,
+	['ShoulderSlot'] = true,
+	['BackSlot'] = false,
+	['ChestSlot'] = true,
 --	["ShirtSlot"] = false,
 --	["TabardSlot"] = false,
-	["WristSlot"] = true,
-	["HandsSlot"] = true,
-	["WaistSlot"] = true,
-	["LegsSlot"] = true,
-	["FeetSlot"] = true,
-	["Finger0Slot"] = false,
-	["Finger1Slot"] = false,
-	["Trinket0Slot"] = false,
-	["Trinket1Slot"] = false,
-	["MainHandSlot"] = true,
-	["SecondaryHandSlot"] = true,
-	["RangedSlot"] = true,
+	['WristSlot'] = true,
+	['HandsSlot'] = true,
+	['WaistSlot'] = true,
+	['LegsSlot'] = true,
+	['FeetSlot'] = true,
+	['Finger0Slot'] = false,
+	['Finger1Slot'] = false,
+	['Trinket0Slot'] = false,
+	['Trinket1Slot'] = false,
+	['MainHandSlot'] = true,
+	['SecondaryHandSlot'] = true,
+	['RangedSlot'] = true,
 --	["AmmoSlot"] = false,
 }
 
@@ -40,16 +40,16 @@ local slots = {
 function EI:HasItemLevel(unit)
 	if not E.private.enhanced.character.enable then return end
 
-	return E.db.general.itemLevel[unit == "player" and "displayCharacterInfo" or "displayInspectInfo"]
+	return E.db.general.itemLevel[unit == 'player' and 'displayCharacterInfo' or 'displayInspectInfo']
 end
 
 function EI:UpdatePaperDoll(unit)
 	if not self.initialized then return end
 
-	if unit == "player" and InCombatLockdown() then
-		self:RegisterEvent("PLAYER_REGEN_ENABLED", "OnEvent")
+	if unit == 'player' and InCombatLockdown() then
+		self:RegisterEvent('PLAYER_REGEN_ENABLED', 'OnEvent')
 		return
-	elseif unit ~= "player" then
+	elseif unit ~= 'player' then
 		if InspectFrame then
 			unit = InspectFrame.unit
 
@@ -59,14 +59,14 @@ function EI:UpdatePaperDoll(unit)
 		end
 	end
 
-	local baseName = unit == "player" and "Character" or "Inspect"
+	local baseName = unit == 'player' and 'Character' or 'Inspect'
 	local frame, slotID, itemID
 	local _, rarity, itemLevel
 	local current, maximum, r, g, b
 	local showItemLevel = E.db.enhanced.equipment.itemlevel.enable and not self:HasItemLevel(unit)
 
 	for slotName, durability in pairs(slots) do
-		frame = _G[format("%s%s", baseName, slotName)]
+		frame = _G[format('%s%s', baseName, slotName)]
 
 		if frame then
 			slotID = GetInventorySlotInfo(slotName)
@@ -96,7 +96,7 @@ function EI:UpdatePaperDoll(unit)
 				end
 			end
 
-			if unit == "player" and durability then
+			if unit == 'player' and durability then
 				frame.DurabilityInfo:SetText()
 
 				if E.db.enhanced.equipment.durability.enable then
@@ -104,7 +104,7 @@ function EI:UpdatePaperDoll(unit)
 
 					if current and maximum and (not E.db.enhanced.equipment.durability.onlydamaged or current < maximum) then
 						r, g, b = E:ColorGradient((current / maximum), 1, 0, 0, 1, 1, 0, 0, 1, 0)
-						frame.DurabilityInfo:SetFormattedText("%s%.0f%%|r", E:RGBToHex(r, g, b), (current / maximum) * 100)
+						frame.DurabilityInfo:SetFormattedText('%s%.0f%%|r', E:RGBToHex(r, g, b), (current / maximum) * 100)
 					end
 				end
 			end
@@ -116,12 +116,12 @@ function EI:BuildInfoText(name)
 	local frame
 
 	for slotName, durability in pairs(slots) do
-		frame = _G[format("%s%s", name, slotName)]
+		frame = _G[format('%s%s', name, slotName)]
 
-		frame.ItemLevel = frame:CreateFontString(nil, "OVERLAY")
+		frame.ItemLevel = frame:CreateFontString(nil, 'OVERLAY')
 
-		if name == "Character" and durability then
-			frame.DurabilityInfo = frame:CreateFontString(nil, "OVERLAY")
+		if name == 'Character' and durability then
+			frame.DurabilityInfo = frame:CreateFontString(nil, 'OVERLAY')
 		end
 	end
 
@@ -133,17 +133,17 @@ function EI:UpdateInfoText(name)
 	local frame
 
 	for slotName, durability in pairs(slots) do
-		frame = _G[format("%s%s", name, slotName)]
+		frame = _G[format('%s%s', name, slotName)]
 
 		if frame then
 			frame.ItemLevel:ClearAllPoints()
 			frame.ItemLevel:Point(db.itemlevel.position, frame, db.itemlevel.xOffset, db.itemlevel.yOffset)
-			frame.ItemLevel:FontTemplate(E.LSM:Fetch("font", db.font), db.fontSize, db.fontOutline)
+			frame.ItemLevel:FontTemplate(E.LSM:Fetch('font', db.font), db.fontSize, db.fontOutline)
 
-			if name == "Character" and durability then
+			if name == 'Character' and durability then
 				frame.DurabilityInfo:ClearAllPoints()
 				frame.DurabilityInfo:Point(db.durability.position, frame, db.durability.xOffset, db.durability.yOffset)
-				frame.DurabilityInfo:FontTemplate(E.LSM:Fetch("font", db.font), db.fontSize, db.fontOutline)
+				frame.DurabilityInfo:FontTemplate(E.LSM:Fetch('font', db.font), db.fontSize, db.fontOutline)
 			end
 		end
 	end
@@ -154,26 +154,26 @@ local function InspectFrameUpdate()
 end
 
 function EI:OnEvent(event, unit)
-	if event == "UPDATE_INVENTORY_DURABILITY" then
-		self:UpdatePaperDoll("player")
-	elseif event == "UNIT_INVENTORY_CHANGED" then
-		if unit ~= "player" and InspectFrame and unit == InspectFrame.unit then
+	if event == 'UPDATE_INVENTORY_DURABILITY' then
+		self:UpdatePaperDoll('player')
+	elseif event == 'UNIT_INVENTORY_CHANGED' then
+		if unit ~= 'player' and InspectFrame and unit == InspectFrame.unit then
 			self:UpdatePaperDoll(unit)
 		end
-	elseif event == "PLAYER_REGEN_ENABLED" then
-		self:UnregisterEvent("PLAYER_REGEN_ENABLED")
-		self:UpdatePaperDoll("player")
-	elseif event == "ADDON_LOADED" and unit == "Blizzard_InspectUI" then
-		self:UnregisterEvent("ADDON_LOADED")
+	elseif event == 'PLAYER_REGEN_ENABLED' then
+		self:UnregisterEvent('PLAYER_REGEN_ENABLED')
+		self:UpdatePaperDoll('player')
+	elseif event == 'ADDON_LOADED' and unit == 'Blizzard_InspectUI' then
+		self:UnregisterEvent('ADDON_LOADED')
 
 		if not self.initializedInspect then
 			self.initializedInspect = true
-			self:BuildInfoText("Inspect")
+			self:BuildInfoText('Inspect')
 		end
 
-		if not self:IsHooked(InspectFrame, "OnShow") then
-			self:HookScript(InspectFrame, "OnShow", InspectFrameUpdate)
-			self:SecureHook("InspectFrame_UnitChanged", InspectFrameUpdate)
+		if not self:IsHooked(InspectFrame, 'OnShow') then
+			self:HookScript(InspectFrame, 'OnShow', InspectFrameUpdate)
+			self:SecureHook('InspectFrame_UnitChanged', InspectFrameUpdate)
 		end
 	end
 end
@@ -181,14 +181,14 @@ end
 function EI:InitialUpdatePaperDoll()
 	if self.initialized then return end
 
-	self:UnregisterEvent("PLAYER_ENTERING_WORLD")
-	self:BuildInfoText("Character")
+	self:UnregisterEvent('PLAYER_ENTERING_WORLD')
+	self:BuildInfoText('Character')
 
 	self.initialized = true
 end
 
 function EI:UpdateText()
-	self:UpdatePaperDoll("player")
+	self:UpdatePaperDoll('player')
 
 	if self.initializedInspect and InspectFrame and InspectFrame.unit then
 		self:UpdatePaperDoll()
@@ -196,10 +196,10 @@ function EI:UpdateText()
 end
 
 function EI:UpdateTextSettings()
-	self:UpdateInfoText("Character")
+	self:UpdateInfoText('Character')
 
 	if self.initializedInspect then
-		self:UpdateInfoText("Inspect")
+		self:UpdateInfoText('Inspect')
 	end
 end
 
@@ -207,40 +207,40 @@ function EI:ToggleState(init)
 	if E.db.enhanced.equipment.enable then
 		if not self.initialized then
 			if init then
-				self:RegisterEvent("PLAYER_ENTERING_WORLD", "InitialUpdatePaperDoll")
+				self:RegisterEvent('PLAYER_ENTERING_WORLD', 'InitialUpdatePaperDoll')
 			else
 				self:InitialUpdatePaperDoll()
 			end
 		end
 
 		if InspectFrame then
-			self:OnEvent("ADDON_LOADED", "Blizzard_InspectUI")
+			self:OnEvent('ADDON_LOADED', 'Blizzard_InspectUI')
 		else
-			self:RegisterEvent("ADDON_LOADED", "OnEvent")
+			self:RegisterEvent('ADDON_LOADED', 'OnEvent')
 		end
 
-		if not self:IsHooked(Misc, "ToggleItemLevelInfo") then
-			self:SecureHook(Misc, "ToggleItemLevelInfo", "UpdateText")
+		if not self:IsHooked(Misc, 'ToggleItemLevelInfo') then
+			self:SecureHook(Misc, 'ToggleItemLevelInfo', 'UpdateText')
 		end
 
 		self:UpdateText()
 
-		self:RegisterEvent("UPDATE_INVENTORY_DURABILITY", "OnEvent")
-		self:RegisterEvent("UNIT_INVENTORY_CHANGED", "OnEvent")
+		self:RegisterEvent('UPDATE_INVENTORY_DURABILITY', 'OnEvent')
+		self:RegisterEvent('UNIT_INVENTORY_CHANGED', 'OnEvent')
 	elseif self.initialized then
 		self:UnhookAll()
 		self:UnregisterAllEvents()
 
 		for slotName, durability in pairs(slots) do
-			_G["Character"..slotName].ItemLevel:SetText()
+			_G['Character'..slotName].ItemLevel:SetText()
 
 			if durability then
-				_G["Character"..slotName].DurabilityInfo:SetText()
+				_G['Character'..slotName].DurabilityInfo:SetText()
 			end
 
 			if self.initializedInspect then
-				if _G["Inspect"..slotName].ItemLevel then
-					_G["Inspect"..slotName].ItemLevel:SetText()
+				if _G['Inspect'..slotName].ItemLevel then
+					_G['Inspect'..slotName].ItemLevel:SetText()
 				end
 			end
 		end

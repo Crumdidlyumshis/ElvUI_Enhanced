@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local AK = E:NewModule("Enhanced_AlreadyKnown", "AceHook-3.0", "AceEvent-3.0")
+local AK = E:NewModule('Enhanced_AlreadyKnown', 'AceHook-3.0', 'AceEvent-3.0')
 
 local _G = _G
 local match = string.match
@@ -36,7 +36,7 @@ local function MerchantFrame_UpdateMerchantInfo()
 		local index = (MerchantFrame.page - 1) * MERCHANT_ITEMS_PER_PAGE + i
 		if index > numItems then return end
 
-		local button = _G["MerchantItem"..i.."ItemButton"]
+		local button = _G['MerchantItem'..i..'ItemButton']
 
 		if button and button:IsShown() then
 			local _, _, _, _, numAvailable, isUsable = GetMerchantItemInfo(index)
@@ -60,7 +60,7 @@ local function MerchantFrame_UpdateBuybackInfo()
 	for i = 1, BUYBACK_ITEMS_PER_PAGE do
 		if i > numItems then return end
 
-		local button = _G["MerchantItem"..i.."ItemButton"]
+		local button = _G['MerchantItem'..i..'ItemButton']
 
 		if button and button:IsShown() then
 			local _, _, _, _, _, isUsable = GetBuybackItemInfo(i)
@@ -73,19 +73,19 @@ local function MerchantFrame_UpdateBuybackInfo()
 end
 
 local function AuctionFrameBrowse_Update()
-	local numItems = GetNumAuctionItems("list")
+	local numItems = GetNumAuctionItems('list')
 	local offset = FauxScrollFrame_GetOffset(BrowseScrollFrame)
 
 	for i = 1, NUM_BROWSE_TO_DISPLAY do
 		local index = offset + i
 		if index > numItems then return end
 
-		local texture = _G["BrowseButton"..i.."ItemIconTexture"]
+		local texture = _G['BrowseButton'..i..'ItemIconTexture']
 
 		if texture and texture:IsShown() then
-			local _, _, _, _, canUse = GetAuctionItemInfo("list", index)
+			local _, _, _, _, canUse = GetAuctionItemInfo('list', index)
 
-			if canUse and AK:IsAlreadyKnown(GetAuctionItemLink("list", index)) then
+			if canUse and AK:IsAlreadyKnown(GetAuctionItemLink('list', index)) then
 				texture:SetVertexColor(knownColor.r, knownColor.g, knownColor.b)
 			end
 		end
@@ -93,19 +93,19 @@ local function AuctionFrameBrowse_Update()
 end
 
 local function AuctionFrameBid_Update()
-	local numItems = GetNumAuctionItems("bidder")
+	local numItems = GetNumAuctionItems('bidder')
 	local offset = FauxScrollFrame_GetOffset(BidScrollFrame)
 
 	for i = 1, NUM_BIDS_TO_DISPLAY do
 		local index = offset + i
 		if index > numItems then return end
 
-		local texture = _G["BidButton"..i.."ItemIconTexture"]
+		local texture = _G['BidButton'..i..'ItemIconTexture']
 
 		if texture and texture:IsShown() then
-			local _, _, _, _, canUse = GetAuctionItemInfo("bidder", index)
+			local _, _, _, _, canUse = GetAuctionItemInfo('bidder', index)
 
-			if canUse and AK:IsAlreadyKnown(GetAuctionItemLink("bidder", index)) then
+			if canUse and AK:IsAlreadyKnown(GetAuctionItemLink('bidder', index)) then
 				texture:SetVertexColor(knownColor.r, knownColor.g, knownColor.b)
 			end
 		end
@@ -113,19 +113,19 @@ local function AuctionFrameBid_Update()
 end
 
 local function AuctionFrameAuctions_Update()
-	local numItems = GetNumAuctionItems("owner")
+	local numItems = GetNumAuctionItems('owner')
 	local offset = FauxScrollFrame_GetOffset(AuctionsScrollFrame)
 
 	for i = 1, NUM_AUCTIONS_TO_DISPLAY do
 		local index = offset + i
 		if index > numItems then return end
 
-		local texture = _G["AuctionsButton"..i.."ItemIconTexture"]
+		local texture = _G['AuctionsButton'..i..'ItemIconTexture']
 
 		if texture and texture:IsShown() then
-			local _, _, _, _, canUse, _, _, _, _, _, _, _, saleStatus = GetAuctionItemInfo("owner", index)
+			local _, _, _, _, canUse, _, _, _, _, _, _, _, saleStatus = GetAuctionItemInfo('owner', index)
 
-			if canUse and AK:IsAlreadyKnown(GetAuctionItemLink("owner", index)) then
+			if canUse and AK:IsAlreadyKnown(GetAuctionItemLink('owner', index)) then
 				local r, g, b = knownColor.r, knownColor.g, knownColor.b
 				if saleStatus == 1 then
 					r, g, b = r * 0.5, g * 0.5, b * 0.5
@@ -138,12 +138,12 @@ local function AuctionFrameAuctions_Update()
 end
 
 local function GuildBankFrame_Update()
-	if GuildBankFrame.mode ~= "bank" then return end
+	if GuildBankFrame.mode ~= 'bank' then return end
 
 	local tab = GetCurrentGuildBankTab()
 
 	for i = 1, MAX_GUILDBANK_SLOTS_PER_TAB do
-		local button = _G["GuildBankColumn"..ceil((i - 0.5) / NUM_SLOTS_PER_GUILDBANK_GROUP).."Button"..fmod(i, NUM_SLOTS_PER_GUILDBANK_GROUP)]
+		local button = _G['GuildBankColumn'..ceil((i - 0.5) / NUM_SLOTS_PER_GUILDBANK_GROUP)..'Button'..fmod(i, NUM_SLOTS_PER_GUILDBANK_GROUP)]
 
 		if button and button:IsShown() then
 			local texture, _, locked = GetGuildBankItemInfo(tab, i)
@@ -162,7 +162,7 @@ end
 function AK:IsAlreadyKnown(itemLink)
 	if not itemLink then return end
 
-	local itemID = match(itemLink, "item:(%d+):")
+	local itemID = match(itemLink, 'item:(%d+):')
 	if self.knownTable[itemID] then return true end
 
 	local _, _, _, _, _, itemType = GetItemInfo(itemLink)
@@ -172,7 +172,7 @@ function AK:IsAlreadyKnown(itemLink)
 	self.scantip:SetHyperlink(itemLink)
 
 	for i = 2, self.scantip:NumLines() do
-		local text = _G["ElvUI_MerchantAlreadyKnownTextLeft"..i]:GetText()
+		local text = _G['ElvUI_MerchantAlreadyKnownTextLeft'..i]:GetText()
 
 		if text == ITEM_SPELL_KNOWN then
 			self.knownTable[itemID] = true
@@ -182,42 +182,42 @@ function AK:IsAlreadyKnown(itemLink)
 end
 
 function AK:ADDON_LOADED(_, addon)
-	if addon == "Blizzard_AuctionUI" and not self.auctionHooked then
+	if addon == 'Blizzard_AuctionUI' and not self.auctionHooked then
 		self:SetHooks()
-	elseif addon == "Blizzard_GuildBankUI" and not self.guildBankHooked then
+	elseif addon == 'Blizzard_GuildBankUI' and not self.guildBankHooked then
 		self:SetHooks()
 	end
 
 	if self.auctionHooked and self.guildBankHooked then
-		self:UnregisterEvent("ADDON_LOADED")
+		self:UnregisterEvent('ADDON_LOADED')
 	end
 end
 
 function AK:SetHooks()
-	if not self:IsHooked("MerchantFrame_UpdateMerchantInfo") then
-		self:SecureHook("MerchantFrame_UpdateMerchantInfo", MerchantFrame_UpdateMerchantInfo)
+	if not self:IsHooked('MerchantFrame_UpdateMerchantInfo') then
+		self:SecureHook('MerchantFrame_UpdateMerchantInfo', MerchantFrame_UpdateMerchantInfo)
 	end
-	if not self:IsHooked("MerchantFrame_UpdateBuybackInfo") then
-		self:SecureHook("MerchantFrame_UpdateBuybackInfo", MerchantFrame_UpdateBuybackInfo)
+	if not self:IsHooked('MerchantFrame_UpdateBuybackInfo') then
+		self:SecureHook('MerchantFrame_UpdateBuybackInfo', MerchantFrame_UpdateBuybackInfo)
 	end
 
-	if not self.auctionHooked and IsAddOnLoaded("Blizzard_AuctionUI") then
-		if not self:IsHooked("AuctionFrameBrowse_Update") then
-			self:SecureHook("AuctionFrameBrowse_Update", AuctionFrameBrowse_Update)
+	if not self.auctionHooked and IsAddOnLoaded('Blizzard_AuctionUI') then
+		if not self:IsHooked('AuctionFrameBrowse_Update') then
+			self:SecureHook('AuctionFrameBrowse_Update', AuctionFrameBrowse_Update)
 		end
-		if not self:IsHooked("AuctionFrameBid_Update") then
-			self:SecureHook("AuctionFrameBid_Update", AuctionFrameBid_Update)
+		if not self:IsHooked('AuctionFrameBid_Update') then
+			self:SecureHook('AuctionFrameBid_Update', AuctionFrameBid_Update)
 		end
-		if not self:IsHooked("AuctionFrameAuctions_Update") then
-			self:SecureHook("AuctionFrameAuctions_Update", AuctionFrameAuctions_Update)
+		if not self:IsHooked('AuctionFrameAuctions_Update') then
+			self:SecureHook('AuctionFrameAuctions_Update', AuctionFrameAuctions_Update)
 		end
 
 		self.auctionHooked = true
 	end
 
-	if not self.guildBankHooked and IsAddOnLoaded("Blizzard_GuildBankUI") then
-		if not self:IsHooked("GuildBankFrame_Update") then
-			self:SecureHook("GuildBankFrame_Update", GuildBankFrame_Update)
+	if not self.guildBankHooked and IsAddOnLoaded('Blizzard_GuildBankUI') then
+		if not self:IsHooked('GuildBankFrame_Update') then
+			self:SecureHook('GuildBankFrame_Update', GuildBankFrame_Update)
 		end
 
 		self.guildBankHooked = true
@@ -225,15 +225,15 @@ function AK:SetHooks()
 end
 
 function AK:IsLoadeble()
-	return not (IsAddOnLoaded("RecipeKnown") or IsAddOnLoaded("AlreadyKnown"))
+	return not (IsAddOnLoaded('RecipeKnown') or IsAddOnLoaded('AlreadyKnown'))
 end
 
 function AK:ToggleState()
 	if not self:IsLoadeble() then return end
 
 	if not self.initialized then
-		self.scantip = CreateFrame("GameTooltip", "ElvUI_MerchantAlreadyKnown", nil, "GameTooltipTemplate")
-		self.scantip:SetOwner(UIParent, "ANCHOR_NONE")
+		self.scantip = CreateFrame('GameTooltip', 'ElvUI_MerchantAlreadyKnown', nil, 'GameTooltipTemplate')
+		self.scantip:SetOwner(UIParent, 'ANCHOR_NONE')
 
 		self.knownTable = {}
 
@@ -251,8 +251,8 @@ function AK:ToggleState()
 	if E.db.enhanced.general.alreadyKnown then
 		self:SetHooks()
 
-		if not (IsAddOnLoaded("Blizzard_AuctionUI") and IsAddOnLoaded("Blizzard_GuildBankUI")) then
-			self:RegisterEvent("ADDON_LOADED")
+		if not (IsAddOnLoaded('Blizzard_AuctionUI') and IsAddOnLoaded('Blizzard_GuildBankUI')) then
+			self:RegisterEvent('ADDON_LOADED')
 		end
 	else
 		self:UnhookAll()

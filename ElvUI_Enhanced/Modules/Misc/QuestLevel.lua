@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local M = E:GetModule("Enhanced_Misc")
+local M = E:GetModule('Enhanced_Misc')
 
 local ipairs = ipairs
 
@@ -22,9 +22,9 @@ local function ShowLevel()
 			if not isHeader then
 				if questLogTitle.groupMates:IsShown() then
 					questLogTitle.groupMates:Hide()
-					questLogTitle:SetFormattedText("|cff4F8CC9%s|r[%d] %s", questLogTitle.groupMates:GetText() or "", level, title)
+					questLogTitle:SetFormattedText('|cff4F8CC9%s|r[%d] %s', questLogTitle.groupMates:GetText() or '', level, title)
 				else
-					questLogTitle:SetFormattedText("[%d] %s", level, title)
+					questLogTitle:SetFormattedText('[%d] %s', level, title)
 				end
 
 				QuestLogTitleButton_Resize(questLogTitle)
@@ -34,24 +34,24 @@ local function ShowLevel()
 end
 
 function M:QuestLevelToggle()
-	if IsAddOnLoaded("QuestGuru") then return end
+	if IsAddOnLoaded('QuestGuru') then return end
 
 	local enabled = E.db.enhanced.general.showQuestLevel
 
 	for _, questLogTitle in ipairs(QuestLogScrollFrame.buttons) do
 		if enabled then
-			questLogTitle.check:Point("LEFT", 5, 0)
+			questLogTitle.check:Point('LEFT', 5, 0)
 		else
-			questLogTitle.check:Point("LEFT", questLogTitle.normalText, "RIGHT", 2, 0)
+			questLogTitle.check:Point('LEFT', questLogTitle.normalText, 'RIGHT', 2, 0)
 		end
 	end
 
 	if enabled then
-		self:SecureHook("QuestLog_Update", ShowLevel)
-		self:SecureHookScript(QuestLogScrollFrameScrollBar, "OnValueChanged", ShowLevel)
+		self:SecureHook('QuestLog_Update', ShowLevel)
+		self:SecureHookScript(QuestLogScrollFrameScrollBar, 'OnValueChanged', ShowLevel)
 	else
-		self:Unhook("QuestLog_Update")
-		self:Unhook(QuestLogScrollFrameScrollBar, "OnValueChanged")
+		self:Unhook('QuestLog_Update')
+		self:Unhook(QuestLogScrollFrameScrollBar, 'OnValueChanged')
 	end
 
 	QuestLog_Update()

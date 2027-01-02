@@ -28,7 +28,7 @@ V.enhanced = {
 		modelFrames = false,
 		collapsed = false,
 		player = {
-			orderName = "",
+			orderName = '',
 			collapsedName = {
 				ITEM_LEVEL = false,
 				BASE_STATS = false,
@@ -40,7 +40,7 @@ V.enhanced = {
 			}
 		},
 		pet = {
-			orderName = "",
+			orderName = '',
 			collapsedName = {
 				ITEM_LEVEL = false,
 				BASE_STATS = false,

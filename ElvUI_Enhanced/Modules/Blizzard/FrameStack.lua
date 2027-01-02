@@ -1,9 +1,9 @@
 local E, L, V, P, G = unpack(ElvUI)
-if E:GetModule("ElvUI_Enhanced"):IsOffInGlobal("frameStack") then return end
+if E:GetModule('ElvUI_Enhanced'):IsOffInGlobal('frameStack') then return end
 
-local BL = E:GetModule("Enhanced_Blizzard")
-local S = E:GetModule("Skins")
-local CH = E:GetModule("Chat")
+local BL = E:GetModule('Enhanced_Blizzard')
+local S = E:GetModule('Skins')
+local CH = E:GetModule('Chat')
 
 local _G = _G
 local ipairs, next, pcall, rawget, select, tostring, type = ipairs, next, pcall, rawget, select, tostring, type
@@ -32,10 +32,10 @@ local ROW_HEIGHT = 18
 local strataOrder = {WORLD = 0, BACKGROUND = 1, LOW = 2, MEDIUM = 3, HIGH = 4, DIALOG = 5, FULLSCREEN = 6, FULLSCREEN_DIALOG = 7, TOOLTIP = 8}
 
 -- names which were found in the parent, kept as long as the frame has no other one
-local names = setmetatable({}, {__mode = "k"})
+local names = setmetatable({}, {__mode = 'k'})
 
 local function IsObject(object)
-	return type(object) == "table" and type(rawget(object, 0)) == "userdata" and object.GetObjectType ~= nil
+	return type(object) == 'table' and type(rawget(object, 0)) == 'userdata' and object.GetObjectType ~= nil
 end
 
 local function GetObjectName(object)
@@ -48,8 +48,8 @@ local function GetObjectName(object)
 	local parent = object.GetParent and object:GetParent()
 	if parent then
 		for key, value in next, parent do
-			if value == object and type(key) == "string" then
-				name = format("%s.%s", GetObjectName(parent), key)
+			if value == object and type(key) == 'string' then
+				name = format('%s.%s', GetObjectName(parent), key)
 				names[object] = name
 
 				return name
@@ -57,7 +57,7 @@ local function GetObjectName(object)
 		end
 	end
 
-	return match(tostring(object), "table: (.+)") or tostring(object)
+	return match(tostring(object), 'table: (.+)') or tostring(object)
 end
 
 local stack, order, lines = {}, {}, {}
@@ -108,16 +108,16 @@ function FrameStack:Highlight()
 	end
 
 	highlight:ClearAllPoints()
-	highlight:SetPoint("BOTTOMLEFT", focus)
-	highlight:SetPoint("TOPRIGHT", focus)
+	highlight:SetPoint('BOTTOMLEFT', focus)
+	highlight:SetPoint('TOPRIGHT', focus)
 	highlight:Show()
 
 	local left, right, top, bottom = focus:GetHitRectInsets()
 	if left ~= 0 or right ~= 0 or top ~= 0 or bottom ~= 0 then
 		local scale = focus:GetEffectiveScale()
 		hitRect:ClearAllPoints()
-		hitRect:SetPoint("TOPLEFT", focus, left * scale, -top * scale)
-		hitRect:SetPoint("BOTTOMRIGHT", focus, -right * scale, bottom * scale)
+		hitRect:SetPoint('TOPLEFT', focus, left * scale, -top * scale)
+		hitRect:SetPoint('BOTTOMRIGHT', focus, -right * scale, bottom * scale)
 		hitRect:Show()
 	else
 		hitRect:Hide()
@@ -127,19 +127,19 @@ end
 function FrameStack:AddTextures()
 	local found
 	for _, region in ipairs({focus:GetRegions()}) do
-		if region:IsObjectType("Texture") and region:IsShown() and region:IsMouseOver() then
+		if region:IsObjectType('Texture') and region:IsShown() and region:IsMouseOver() then
 			if not found then
 				found = true
-				tooltip:AddLine(" ")
+				tooltip:AddLine(' ')
 				tooltip:AddLine(L["Textures"], 1, .82, 0)
 			end
 
-			tooltip:AddDoubleLine(format("%s  |cff808080%s|r", GetObjectName(region), region:GetDrawLayer() or ""), tostring(region:GetTexture()), 1, 1, 1, .4, .8, 1)
+			tooltip:AddDoubleLine(format('%s  |cff808080%s|r', GetObjectName(region), region:GetDrawLayer() or ''), tostring(region:GetTexture()), 1, 1, 1, .4, .8, 1)
 		end
 	end
 
 	if not found then
-		tooltip:AddLine(" ")
+		tooltip:AddLine(' ')
 		tooltip:AddLine(L["No textures here"], .5, .5, .5)
 	end
 end
@@ -171,31 +171,31 @@ function FrameStack:Update()
 	tooltip:AddLine(L["Frame Stack"], 1, 1, 1)
 
 	if first > 1 then
-		tooltip:AddLine("...", .5, .5, .5)
+		tooltip:AddLine('...', .5, .5, .5)
 	end
 
 	for i = first, last do
 		local line = lines[i]
-		if type(line) == "string" then
+		if type(line) == 'string' then
 			tooltip:AddLine(line, 1, .82, 0)
 		elseif line == focus then
-			tooltip:AddLine(format("-> <%d> %s", line:GetFrameLevel(), GetObjectName(line)), 0, 1, 0)
+			tooltip:AddLine(format('-> <%d> %s', line:GetFrameLevel(), GetObjectName(line)), 0, 1, 0)
 		elseif line:IsVisible() then
-			tooltip:AddLine(format("   <%d> %s", line:GetFrameLevel(), GetObjectName(line)), 1, 1, 1)
+			tooltip:AddLine(format('   <%d> %s', line:GetFrameLevel(), GetObjectName(line)), 1, 1, 1)
 		else
-			tooltip:AddLine(format("   <%d> %s", line:GetFrameLevel(), GetObjectName(line)), .5, .5, .5)
+			tooltip:AddLine(format('   <%d> %s', line:GetFrameLevel(), GetObjectName(line)), .5, .5, .5)
 		end
 	end
 
 	if last < #lines then
-		tooltip:AddLine("...", .5, .5, .5)
+		tooltip:AddLine('...', .5, .5, .5)
 	end
 
 	if showTextures and focus then
 		self:AddTextures()
 	end
 
-	tooltip:AddLine(" ")
+	tooltip:AddLine(' ')
 	tooltip:AddLine(L["ALT: next frame, SHIFT: textures, CTRL: inspect"], .4, .8, 1)
 	tooltip:Show()
 end
@@ -218,12 +218,12 @@ end
 function FrameStack:OnKey(key, state)
 	if state ~= 1 then return end
 
-	if key == "LALT" or key == "RALT" then
-		self:Cycle(key == "LALT" and 1 or -1)
-	elseif key == "LSHIFT" or key == "RSHIFT" then
+	if key == 'LALT' or key == 'RALT' then
+		self:Cycle(key == 'LALT' and 1 or -1)
+	elseif key == 'LSHIFT' or key == 'RSHIFT' then
 		showTextures = not showTextures
 		self:Update()
-	elseif (key == "LCTRL" or key == "RCTRL") and focus then
+	elseif (key == 'LCTRL' or key == 'RCTRL') and focus then
 		Inspector:Inspect(focus)
 	end
 end
@@ -240,25 +240,25 @@ end
 
 -- Inspector
 local entries, filtered, history, rows = {}, {}, {}, {}
-local target, filter, window = nil, ""
+local target, filter, window = nil, ''
 
 local function ValueText(value)
 	local kind = type(value)
-	if kind == "string" then
-		return format('|cffce9178"%s"|r', (gsub(value, "|", "||")))
-	elseif kind == "number" then
-		return format("|cffb5cea8%s|r", tostring(value))
+	if kind == 'string' then
+		return format('|cffce9178"%s"|r', (gsub(value, '|', '||')))
+	elseif kind == 'number' then
+		return format('|cffb5cea8%s|r', tostring(value))
 	elseif IsObject(value) then
-		return format("|cff66c3d1%s|r |cff808080%s|r", GetObjectName(value), value:GetObjectType())
-	elseif kind == "table" then
-		return format("|cffffd100%s|r", tostring(value))
+		return format('|cff66c3d1%s|r |cff808080%s|r', GetObjectName(value), value:GetObjectType())
+	elseif kind == 'table' then
+		return format('|cffffd100%s|r', tostring(value))
 	end
 
-	return format("|cff569cd6%s|r", tostring(value))
+	return format('|cff569cd6%s|r', tostring(value))
 end
 
 local function Round(value)
-	return type(value) == "number" and E:Round(value, 2) or value
+	return type(value) == 'number' and E:Round(value, 2) or value
 end
 
 function Inspector:AddHeader(text)
@@ -285,29 +285,29 @@ function Inspector:AddList(header, method)
 	local list = {target[method](target)}
 	if #list == 0 then return end
 
-	self:AddHeader(format("%s (%d)", header, #list))
+	self:AddHeader(format('%s (%d)', header, #list))
 	for i, object in ipairs(list) do
 		self:Add(i, object)
 	end
 end
 
-local scripts = {"OnLoad", "OnShow", "OnHide", "OnUpdate", "OnEvent", "OnClick", "PreClick", "PostClick", "OnDoubleClick", "OnEnter", "OnLeave", "OnMouseDown", "OnMouseUp", "OnMouseWheel", "OnDragStart", "OnDragStop", "OnReceiveDrag", "OnSizeChanged", "OnValueChanged", "OnTextChanged", "OnAttributeChanged"}
+local scripts = {'OnLoad', 'OnShow', 'OnHide', 'OnUpdate', 'OnEvent', 'OnClick', 'PreClick', 'PostClick', 'OnDoubleClick', 'OnEnter', 'OnLeave', 'OnMouseDown', 'OnMouseUp', 'OnMouseWheel', 'OnDragStart', 'OnDragStop', 'OnReceiveDrag', 'OnSizeChanged', 'OnValueChanged', 'OnTextChanged', 'OnAttributeChanged'}
 
 function Inspector:AddObject()
 	self:AddHeader(L["Attributes"])
-	self:AddMethod(L["Type"], "GetObjectType")
-	self:AddMethod(L["Parent"], "GetParent")
-	self:AddMethod(L["Frame Strata"], "GetFrameStrata")
-	self:AddMethod(L["Frame Level"], "GetFrameLevel")
-	self:AddMethod(L["Draw Layer"], "GetDrawLayer")
-	self:AddMethod(L["Texture"], "GetTexture")
-	self:AddMethod(L["Text"], "GetText")
-	self:AddMethod(L["Width"], "GetWidth")
-	self:AddMethod(L["Height"], "GetHeight")
-	self:AddMethod(L["Scale"], "GetEffectiveScale")
-	self:AddMethod(L["Alpha"], "GetAlpha")
+	self:AddMethod(L["Type"], 'GetObjectType')
+	self:AddMethod(L["Parent"], 'GetParent')
+	self:AddMethod(L["Frame Strata"], 'GetFrameStrata')
+	self:AddMethod(L["Frame Level"], 'GetFrameLevel')
+	self:AddMethod(L["Draw Layer"], 'GetDrawLayer')
+	self:AddMethod(L["Texture"], 'GetTexture')
+	self:AddMethod(L["Text"], 'GetText')
+	self:AddMethod(L["Width"], 'GetWidth')
+	self:AddMethod(L["Height"], 'GetHeight')
+	self:AddMethod(L["Scale"], 'GetEffectiveScale')
+	self:AddMethod(L["Alpha"], 'GetAlpha')
 
-	for _, method in ipairs({"IsShown", "IsVisible", "IsMouseEnabled", "IsProtected"}) do
+	for _, method in ipairs({'IsShown', 'IsVisible', 'IsMouseEnabled', 'IsProtected'}) do
 		if target[method] then
 			self:Add(method, target[method](target) and true or false)
 		end
@@ -315,11 +315,11 @@ function Inspector:AddObject()
 
 	for i = 1, target.GetNumPoints and target:GetNumPoints() or 0 do
 		local point, relativeTo, relativePoint, x, y = target:GetPoint(i)
-		self:Add(L["Point"].." "..i, relativeTo, format("%s, %s, %s, %s, %s", point, relativeTo and GetObjectName(relativeTo) or "nil", relativePoint or point, tostring(Round(x)), tostring(Round(y))))
+		self:Add(L["Point"]..' '..i, relativeTo, format('%s, %s, %s, %s, %s', point, relativeTo and GetObjectName(relativeTo) or 'nil', relativePoint or point, tostring(Round(x)), tostring(Round(y))))
 	end
 
-	self:AddList(L["Children"], "GetChildren")
-	self:AddList(L["Regions"], "GetRegions")
+	self:AddList(L["Children"], 'GetChildren')
+	self:AddList(L["Regions"], 'GetRegions')
 
 	if target.HasScript then
 		local first = true
@@ -339,8 +339,8 @@ end
 
 local function SortKeys(a, b)
 	local typeA, typeB = type(a), type(b)
-	if typeA == "number" and typeB == "number" then return a < b end
-	if typeA ~= typeB then return typeA == "number" or typeB ~= "number" and typeA < typeB end
+	if typeA == 'number' and typeB == 'number' then return a < b end
+	if typeA ~= typeB then return typeA == 'number' or typeB ~= 'number' and typeA < typeB end
 
 	return tostring(a) < tostring(b)
 end
@@ -363,7 +363,7 @@ function Inspector:Refresh()
 	if #keys > 0 then
 		tsort(keys, SortKeys)
 
-		self:AddHeader(format("%s (%d)", L["Values"], #keys))
+		self:AddHeader(format('%s (%d)', L["Values"], #keys))
 		for _, key in ipairs(keys) do
 			self:Add(key, rawget(target, key))
 		end
@@ -381,9 +381,9 @@ function Inspector:SetFilter(text)
 	wipe(filtered)
 
 	for _, entry in ipairs(entries) do
-		if filter == "" then
+		if filter == '' then
 			filtered[#filtered + 1] = entry
-		elseif not entry.header and (find(lower(entry.name), filter, 1, true) or find(lower(entry.text or type(entry.value) == "string" and entry.value or IsObject(entry.value) and GetObjectName(entry.value) or ""), filter, 1, true)) then
+		elseif not entry.header and (find(lower(entry.name), filter, 1, true) or find(lower(entry.text or type(entry.value) == 'string' and entry.value or IsObject(entry.value) and GetObjectName(entry.value) or ''), filter, 1, true)) then
 			filtered[#filtered + 1] = entry
 		end
 	end
@@ -393,7 +393,7 @@ function Inspector:SetFilter(text)
 end
 
 function Inspector:Inspect(value, name, isBack)
-	if type(value) ~= "table" then return end
+	if type(value) ~= 'table' then return end
 
 	if not window then
 		self:Create()
@@ -406,7 +406,7 @@ function Inspector:Inspect(value, name, isBack)
 	target, self.name = value, name
 
 	window:Show()
-	window.search:SetText("")
+	window.search:SetText('')
 	self:Refresh()
 end
 
@@ -431,8 +431,8 @@ function Inspector:UpdateRows()
 			row.entry = entry
 
 			if entry.header then
-				row.name:SetText(format("|cffffd100%s|r", entry.header))
-				row.value:SetText("")
+				row.name:SetText(format('|cffffd100%s|r', entry.header))
+				row.value:SetText('')
 			else
 				row.name:SetText(entry.name)
 				row.value:SetText(entry.text or ValueText(entry.value))
@@ -451,15 +451,15 @@ local function Row_OnClick(row, button)
 	if entry.header then return end
 
 	local value = entry.value
-	if button == "RightButton" then
+	if button == 'RightButton' then
 		CH:SetChatEditBoxMessage(IsObject(value) and GetObjectName(value) or tostring(value))
-	elseif button == "MiddleButton" then
+	elseif button == 'MiddleButton' then
 		if IsObject(value) then
-			local key = value:IsObjectType("Texture") and "TEX" or "FRAME"
+			local key = value:IsObjectType('Texture') and 'TEX' or 'FRAME'
 			_G[key] = value
-			E:Print(format("_G.%s set to: ", key), GetObjectName(value))
+			E:Print(format('_G.%s set to: ', key), GetObjectName(value))
 		end
-	elseif type(value) == "table" then
+	elseif type(value) == 'table' then
 		Inspector:Inspect(value, entry.name)
 	end
 end
@@ -469,8 +469,8 @@ local function Row_OnEnter(row)
 	local value = row.entry and row.entry.value
 	if IsObject(value) and value.IsVisible and value:IsVisible() and value ~= _G.WorldFrame then
 		highlight:ClearAllPoints()
-		highlight:SetPoint("BOTTOMLEFT", value)
-		highlight:SetPoint("TOPRIGHT", value)
+		highlight:SetPoint('BOTTOMLEFT', value)
+		highlight:SetPoint('TOPRIGHT', value)
 		hitRect:Hide()
 		highlight:Show()
 	end
@@ -481,32 +481,32 @@ local function Row_OnLeave()
 end
 
 function Inspector:CreateRow(index)
-	local row = CreateFrame("Button", nil, window.list)
+	local row = CreateFrame('Button', nil, window.list)
 	row:Height(ROW_HEIGHT)
-	row:Point("TOPLEFT", 4, -(index - 1) * ROW_HEIGHT - 2)
-	row:Point("RIGHT", -4, 0)
-	row:RegisterForClicks("LeftButtonUp", "RightButtonUp", "MiddleButtonUp")
-	row:SetScript("OnClick", Row_OnClick)
-	row:SetScript("OnEnter", Row_OnEnter)
-	row:SetScript("OnLeave", Row_OnLeave)
+	row:Point('TOPLEFT', 4, -(index - 1) * ROW_HEIGHT - 2)
+	row:Point('RIGHT', -4, 0)
+	row:RegisterForClicks('LeftButtonUp', 'RightButtonUp', 'MiddleButtonUp')
+	row:SetScript('OnClick', Row_OnClick)
+	row:SetScript('OnEnter', Row_OnEnter)
+	row:SetScript('OnLeave', Row_OnLeave)
 
-	local texture = row:CreateTexture(nil, "HIGHLIGHT")
+	local texture = row:CreateTexture(nil, 'HIGHLIGHT')
 	texture:SetTexture(1, 1, 1, .1)
 	texture:SetAllPoints()
 
-	row.name = row:CreateFontString(nil, "OVERLAY")
+	row.name = row:CreateFontString(nil, 'OVERLAY')
 	row.name:FontTemplate(nil, 12)
-	row.name:SetJustifyH("LEFT")
+	row.name:SetJustifyH('LEFT')
 	row.name:Height(ROW_HEIGHT) -- only one line
 	row.name:Width(170)
-	row.name:Point("LEFT")
+	row.name:Point('LEFT')
 
-	row.value = row:CreateFontString(nil, "OVERLAY")
+	row.value = row:CreateFontString(nil, 'OVERLAY')
 	row.value:FontTemplate(nil, 12)
-	row.value:SetJustifyH("LEFT")
+	row.value:SetJustifyH('LEFT')
 	row.value:Height(ROW_HEIGHT)
-	row.value:Point("LEFT", row.name, "RIGHT", 6, 0)
-	row.value:Point("RIGHT")
+	row.value:Point('LEFT', row.name, 'RIGHT', 6, 0)
+	row.value:Point('RIGHT')
 
 	rows[index] = row
 
@@ -514,105 +514,105 @@ function Inspector:CreateRow(index)
 end
 
 local function CreateButton(text, width, func)
-	local button = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
+	local button = CreateFrame('Button', nil, window, 'UIPanelButtonTemplate')
 	button:Size(width, 20)
 	button:SetText(text)
-	button:SetScript("OnClick", func)
+	button:SetScript('OnClick', func)
 	S:HandleButton(button)
 
 	return button
 end
 
 function Inspector:Create()
-	window = CreateFrame("Frame", "EnhancedInspector", E.UIParent)
+	window = CreateFrame('Frame', 'EnhancedInspector', E.UIParent)
 	self.window = window
 	window:Hide()
 	window:Size(500, 420)
-	window:Point("CENTER")
-	window:SetFrameStrata("DIALOG")
+	window:Point('CENTER')
+	window:SetFrameStrata('DIALOG')
 	window:SetToplevel(true)
 	window:SetClampedToScreen(true)
 	window:EnableMouse(true)
 	window:SetMovable(true)
 	window:SetResizable(true)
 	window:SetMinResize(400, 200)
-	window:RegisterForDrag("LeftButton")
-	window:SetScript("OnDragStart", window.StartMoving)
-	window:SetScript("OnDragStop", window.StopMovingOrSizing)
-	window:SetTemplate("Transparent")
+	window:RegisterForDrag('LeftButton')
+	window:SetScript('OnDragStart', window.StartMoving)
+	window:SetScript('OnDragStop', window.StopMovingOrSizing)
+	window:SetTemplate('Transparent')
 
-	window.title = window:CreateFontString(nil, "OVERLAY")
+	window.title = window:CreateFontString(nil, 'OVERLAY')
 	window.title:FontTemplate(nil, 14)
 	window.title:SetTextColor(1, .82, 0)
 	window.title:Height(16)
-	window.title:Point("TOPLEFT", 10, -8)
-	window.title:Point("TOPRIGHT", -30, -8)
+	window.title:Point('TOPLEFT', 10, -8)
+	window.title:Point('TOPRIGHT', -30, -8)
 
-	local close = CreateFrame("Button", nil, window, "UIPanelCloseButton")
-	close:SetScript("OnClick", function() window:Hide() end)
+	local close = CreateFrame('Button', nil, window, 'UIPanelCloseButton')
+	close:SetScript('OnClick', function() window:Hide() end)
 	S:HandleCloseButton(close, window)
 
 	window.back = CreateButton(BACK, 70, function() Inspector:Back() end)
-	window.back:Point("TOPLEFT", 8, -30)
+	window.back:Point('TOPLEFT', 8, -30)
 	window.parent = CreateButton(L["Parent"], 70, function() Inspector:Inspect(target:GetParent()) end)
-	window.parent:Point("LEFT", window.back, "RIGHT", 4, 0)
+	window.parent:Point('LEFT', window.back, 'RIGHT', 4, 0)
 	local refresh = CreateButton(L["Refresh"], 70, function() Inspector:Refresh() end)
-	refresh:Point("LEFT", window.parent, "RIGHT", 4, 0)
+	refresh:Point('LEFT', window.parent, 'RIGHT', 4, 0)
 
-	local editBox = CreateFrame("EditBox", "EnhancedInspectorSearch", window, "InputBoxTemplate")
+	local editBox = CreateFrame('EditBox', 'EnhancedInspectorSearch', window, 'InputBoxTemplate')
 	window.search = editBox
 	editBox:SetAutoFocus(false)
 	editBox:Height(18)
-	editBox:Point("LEFT", refresh, "RIGHT", 10, 0)
-	editBox:Point("RIGHT", -13, 0)
+	editBox:Point('LEFT', refresh, 'RIGHT', 10, 0)
+	editBox:Point('RIGHT', -13, 0)
 	S:HandleEditBox(editBox)
 
-	local hint = editBox:CreateFontString(nil, "OVERLAY")
+	local hint = editBox:CreateFontString(nil, 'OVERLAY')
 	hint:FontTemplate(nil, 12)
 	hint:SetTextColor(.5, .5, .5)
-	hint:Point("LEFT", 2, 0)
+	hint:Point('LEFT', 2, 0)
 	hint:SetText(SEARCH)
 
-	window.list = CreateFrame("Frame", nil, window)
-	window.list:Point("TOPLEFT", 8, -56)
-	window.list:Point("BOTTOMRIGHT", -26, 20)
+	window.list = CreateFrame('Frame', nil, window)
+	window.list:Point('TOPLEFT', 8, -56)
+	window.list:Point('BOTTOMRIGHT', -26, 20)
 	window.list:SetTemplate()
 	window.list:EnableMouseWheel(true)
-	window.list:SetScript("OnMouseWheel", function(_, delta)
+	window.list:SetScript('OnMouseWheel', function(_, delta)
 		window.scroll:SetValue(window.scroll:GetValue() - delta * 3)
 	end)
 
-	window.scroll = CreateFrame("Slider", nil, window)
-	window.scroll:SetOrientation("VERTICAL")
+	window.scroll = CreateFrame('Slider', nil, window)
+	window.scroll:SetOrientation('VERTICAL')
 	window.scroll:SetMinMaxValues(0, 0)
 	window.scroll:SetValueStep(1)
 	window.scroll:SetValue(0)
-	window.scroll:Point("TOPLEFT", window.list, "TOPRIGHT", 4, 0)
-	window.scroll:Point("BOTTOMLEFT", window.list, "BOTTOMRIGHT", 4, 0)
+	window.scroll:Point('TOPLEFT', window.list, 'TOPRIGHT', 4, 0)
+	window.scroll:Point('BOTTOMLEFT', window.list, 'BOTTOMRIGHT', 4, 0)
 	S:HandleSliderFrame(window.scroll)
 
-	local resize = CreateFrame("Button", nil, window)
+	local resize = CreateFrame('Button', nil, window)
 	resize:Size(16)
-	resize:Point("BOTTOMRIGHT", -1, 1)
+	resize:Point('BOTTOMRIGHT', -1, 1)
 	resize:SetNormalTexture([[Interface\ChatFrame\UI-ChatIM-SizeGrabber-Up]])
 	resize:SetHighlightTexture([[Interface\ChatFrame\UI-ChatIM-SizeGrabber-Highlight]])
 	resize:SetPushedTexture([[Interface\ChatFrame\UI-ChatIM-SizeGrabber-Down]])
-	resize:SetScript("OnMouseDown", function() window:StartSizing("BOTTOMRIGHT") end)
-	resize:SetScript("OnMouseUp", function() window:StopMovingOrSizing() end)
+	resize:SetScript('OnMouseDown', function() window:StartSizing('BOTTOMRIGHT') end)
+	resize:SetScript('OnMouseUp', function() window:StopMovingOrSizing() end)
 
-	editBox:SetScript("OnEscapePressed", function(box) box:SetText("") box:ClearFocus() end)
-	editBox:SetScript("OnEnterPressed", editBox.ClearFocus)
-	editBox:SetScript("OnTextChanged", function(box)
+	editBox:SetScript('OnEscapePressed', function(box) box:SetText('') box:ClearFocus() end)
+	editBox:SetScript('OnEnterPressed', editBox.ClearFocus)
+	editBox:SetScript('OnTextChanged', function(box)
 		local text = box:GetText()
-		if text == "" then hint:Show() else hint:Hide() end
+		if text == '' then hint:Show() else hint:Hide() end
 		if lower(text) ~= filter then
 			Inspector:SetFilter(text)
 		end
 	end)
 
-	window.scroll:SetScript("OnValueChanged", function() Inspector:UpdateRows() end)
-	window:SetScript("OnSizeChanged", function() Inspector:UpdateRows() end)
-	window:SetScript("OnHide", function() -- do not keep what was looked at in the memory
+	window.scroll:SetScript('OnValueChanged', function() Inspector:UpdateRows() end)
+	window:SetScript('OnSizeChanged', function() Inspector:UpdateRows() end)
+	window:SetScript('OnHide', function() -- do not keep what was looked at in the memory
 		wipe(entries)
 		wipe(filtered)
 		wipe(history)
@@ -622,28 +622,28 @@ function Inspector:Create()
 end
 
 function Inspector:HandleSlashCmd(msg)
-	msg = match(msg or "", "^%s*(.-)%s*$")
+	msg = match(msg or '', '^%s*(.-)%s*$')
 
 	local value
-	if msg == "" then
+	if msg == '' then
 		value = GetMouseFocus()
 	else
-		local func = loadstring("return "..msg)
+		local func = loadstring('return '..msg)
 		if func then
 			value = select(2, pcall(func))
 		end
 	end
 
-	if type(value) == "table" then
-		self:Inspect(value, msg ~= "" and msg or nil)
+	if type(value) == 'table' then
+		self:Inspect(value, msg ~= '' and msg or nil)
 	else
-		E:Print(format("%s: %s", msg, tostring(value)))
+		E:Print(format('%s: %s', msg, tostring(value)))
 	end
 end
 
 function BL:FrameStackInitialize()
-	if not IsAddOnLoaded("Blizzard_DebugTools") then
-		LoadAddOn("Blizzard_DebugTools")
+	if not IsAddOnLoaded('Blizzard_DebugTools') then
+		LoadAddOn('Blizzard_DebugTools')
 	end
 
 	-- the tooltip of the game and the highlight of ElvUI, only filled in another way
@@ -651,13 +651,13 @@ function BL:FrameStackInitialize()
 	highlight = _G.FrameStackHighlight
 	hitRect = _G.FrameStackHighlightHitRectTexture
 
-	tooltip:SetScript("OnUpdate", FrameStack_OnUpdate)
+	tooltip:SetScript('OnUpdate', FrameStack_OnUpdate)
 
-	local listener = CreateFrame("Frame")
-	listener:SetScript("OnEvent", function(_, _, key, state) FrameStack:OnKey(key, state) end)
-	tooltip:HookScript("OnShow", function() listener:RegisterEvent("MODIFIER_STATE_CHANGED") end)
-	tooltip:HookScript("OnHide", function()
-		listener:UnregisterEvent("MODIFIER_STATE_CHANGED")
+	local listener = CreateFrame('Frame')
+	listener:SetScript('OnEvent', function(_, _, key, state) FrameStack:OnKey(key, state) end)
+	tooltip:HookScript('OnShow', function() listener:RegisterEvent('MODIFIER_STATE_CHANGED') end)
+	tooltip:HookScript('OnHide', function()
+		listener:UnregisterEvent('MODIFIER_STATE_CHANGED')
 		highlight:Hide()
 
 		wipe(stack)
@@ -666,8 +666,8 @@ function BL:FrameStackInitialize()
 		selected, focus, lastMouse = nil, nil, nil
 	end)
 
-	_G.SLASH_ENHANCED_TINSPECT1 = "/tinspect"
-	_G.SLASH_ENHANCED_TINSPECT2 = "/tableinspect"
+	_G.SLASH_ENHANCED_TINSPECT1 = '/tinspect'
+	_G.SLASH_ENHANCED_TINSPECT2 = '/tableinspect'
 	_G.SlashCmdList.ENHANCED_TINSPECT = function(msg)
 		Inspector:HandleSlashCmd(msg)
 	end

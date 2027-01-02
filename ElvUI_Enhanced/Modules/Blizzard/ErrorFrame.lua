@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local BL = E:GetModule("Enhanced_Blizzard")
+local BL = E:GetModule('Enhanced_Blizzard')
 
 local max = math.max
 
@@ -17,23 +17,23 @@ end
 
 function BL:ErrorFrameToggle()
 	if E.db.enhanced.blizzard.errorFrame.enable then
-		if not self:IsHooked(E, "UpdateBlizzardFonts") then
-			self:SecureHook(E, "UpdateBlizzardFonts", "ErrorFrameSize")
+		if not self:IsHooked(E, 'UpdateBlizzardFonts') then
+			self:SecureHook(E, 'UpdateBlizzardFonts', 'ErrorFrameSize')
 		end
 
 		self:ErrorFrameSize()
 
 		if not UIErrorsFrame.mover then
-			E:CreateMover(UIErrorsFrame, "UIErrorsFrameMover", L["Error Frame"], nil, nil, nil, "ALL,GENERAL", nil, "enhanced,blizzard,errorFrame")
+			E:CreateMover(UIErrorsFrame, 'UIErrorsFrameMover', L["Error Frame"], nil, nil, nil, 'ALL,GENERAL', nil, 'enhanced,blizzard,errorFrame')
 		else
 			E:EnableMover(UIErrorsFrame.mover:GetName())
 		end
 	elseif UIErrorsFrame.mover then
-		self:Unhook(E, "UpdateBlizzardFonts")
+		self:Unhook(E, 'UpdateBlizzardFonts')
 		E:DisableMover(UIErrorsFrame.mover:GetName())
 
 		UIErrorsFrame:ClearAllPoints()
-		UIErrorsFrame:Point("TOP", 0, -122)
+		UIErrorsFrame:Point('TOP', 0, -122)
 
 		E:UpdateBlizzardFonts()
 	end

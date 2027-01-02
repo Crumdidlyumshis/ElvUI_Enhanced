@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local BL = E:GetModule("Enhanced_Blizzard")
+local BL = E:GetModule('Enhanced_Blizzard')
 
 local _G = _G
 local ipairs, pairs, select, unpack = ipairs, pairs, select, unpack
@@ -29,18 +29,18 @@ local NUM_ROWS = 17
 local ROW_HEIGHT = 24
 
 local list, categories, collapsed, rows = {}, {}, {}, {}
-local search = ""
+local search = ''
 
 local function AddonList_HasAnyChanged()
 	local status = ElvUI_AddonList.startStatus
-	if GetCVar("checkAddonVersion") ~= status.versionCheck then return true end
+	if GetCVar('checkAddonVersion') ~= status.versionCheck then return true end
 
 	for i = 1, GetNumAddOns() do
 		local _, _, _, enabled, _, reason = GetAddOnInfo(i)
 
 		if not ((enabled == status[i].enabled and not status[i].lod)
-		or reason == "DEP_DISABLED"
-		or status[i].reason == "DEP_DISABLED"
+		or reason == 'DEP_DISABLED'
+		or status[i].reason == 'DEP_DISABLED'
 		or (enabled and status[i].lod and not IsAddOnLoaded(i))
 		or (not enabled and status[i].lod and not IsAddOnLoaded(i)))
 		then
@@ -56,7 +56,7 @@ local function AddonList_IsAddOnLoadOnDemand(index)
 end
 
 local function AddonList_IsDepsLoaded(...)
-	local depsCount = select("#", ...)
+	local depsCount = select('#', ...)
 	if depsCount == 0 then return end
 
 	for i = 1, depsCount do
@@ -76,10 +76,10 @@ end
 
 -- without the color codes and icons, to sort and search
 local function AddonList_PlainText(text)
-	text = gsub(text, "|c%x%x%x%x%x%x%x%x", "")
-	text = gsub(text, "|T.-|t", "")
+	text = gsub(text, '|c%x%x%x%x%x%x%x%x', '')
+	text = gsub(text, '|T.-|t', '')
 
-	return lower((gsub(text, "|r", "")))
+	return lower((gsub(text, '|r', '')))
 end
 
 -- most addons have no category of their own, then the one of the addon they belong to counts
@@ -87,14 +87,14 @@ local function AddonList_FindCategory(name, indexes, depth)
 	local index = indexes[lower(name)]
 	if not index or depth > 5 then return end
 
-	if find(name, "^ElvUI") then
+	if find(name, '^ElvUI') then
 		return L["UI Overhaul"]
 	end
 
-	local category = match(GetAddOnMetadata(index, "X-Category") or "", "^%s*([^,/;]*[^,/;%s])")
+	local category = match(GetAddOnMetadata(index, 'X-Category') or '', '^%s*([^,/;]*[^,/;%s])')
 	if category then return category end
 
-	for i = 1, select("#", GetAddOnDependencies(index)) do
+	for i = 1, select('#', GetAddOnDependencies(index)) do
 		category = AddonList_FindCategory(select(i, GetAddOnDependencies(index)), indexes, depth + 1)
 		if category then return category end
 	end
@@ -139,13 +139,13 @@ local function AddonList_BuildList()
 		local header
 
 		for _, addon in ipairs(category.addons) do
-			if search == "" or find(addon.sort, search, 1, true) or find(addon.name, search, 1, true) then
+			if search == '' or find(addon.sort, search, 1, true) or find(addon.name, search, 1, true) then
 				if not header then
 					header = true
 					tinsert(list, category)
 				end
 
-				if search == "" and collapsed[category.name] then break end
+				if search == '' and collapsed[category.name] then break end
 				tinsert(list, addon)
 			end
 		end
@@ -153,13 +153,13 @@ local function AddonList_BuildList()
 end
 
 local function AddonList_UpdateCategory(entry, category)
-	local S = E:GetModule("Skins")
+	local S = E:GetModule('Skins')
 
 	entry.id = nil
 	entry.category = category.name
 	entry.Category:SetText(category.name)
 	entry.Category:Show()
-	entry.Arrow:SetRotation(S.ArrowRotation[search == "" and collapsed[category.name] and "right" or "down"])
+	entry.Arrow:SetRotation(S.ArrowRotation[search == '' and collapsed[category.name] and 'right' or 'down'])
 	entry.Arrow:Show()
 
 	entry.Enabled:Hide()
@@ -181,23 +181,23 @@ local function AddonList_UpdateAddon(entry, addonIndex)
 	entry.Enabled:Show()
 
 	local checked = entry.Enabled:GetCheckedTexture()
-	if reason == "DEP_DISABLED" then
+	if reason == 'DEP_DISABLED' then
 		checked:SetVertexColor(.6, .6, .6)
 	else
 		checked:SetVertexColor(unpack(E.media.rgbvaluecolor))
 	end
 
-	if find(name, "^ElvUI") then
+	if find(name, '^ElvUI') then
 		entry.Logo:Show()
-		entry.Title:Point("LEFT", 66, 0)
+		entry.Title:Point('LEFT', 66, 0)
 	else
 		entry.Logo:Hide()
-		entry.Title:Point("LEFT", 44, 0)
+		entry.Title:Point('LEFT', 44, 0)
 	end
 
-	if loadable or (enabled and (reason == "DEP_DEMAND_LOADED" or reason == "DEMAND_LOADED")) then
+	if loadable or (enabled and (reason == 'DEP_DEMAND_LOADED' or reason == 'DEMAND_LOADED')) then
 		entry.Title:SetTextColor(1.0, 0.78, 0.0)
-	elseif enabled and reason ~= "DEP_DISABLED" then
+	elseif enabled and reason ~= 'DEP_DISABLED' then
 		entry.Title:SetTextColor(1.0, 0.1, 0.1)
 	else
 		entry.Title:SetTextColor(0.5, 0.5, 0.5)
@@ -211,9 +211,9 @@ local function AddonList_UpdateAddon(entry, addonIndex)
 	else
 		entry.Status:SetTextColor(.4, .4, .4)
 	end
-	entry.Status:SetText(not loadable and reason and _G["ADDON_"..reason] or "")
+	entry.Status:SetText(not loadable and reason and _G['ADDON_'..reason] or '')
 
-	if enabled ~= startStatus.enabled and reason ~= "DEP_DISABLED" and startStatus.reason ~= "DEP_DISABLED" then
+	if enabled ~= startStatus.enabled and reason ~= 'DEP_DISABLED' and startStatus.reason ~= 'DEP_DISABLED' then
 		if enabled then
 			if AddonList_IsAddOnLoadOnDemand(addonIndex) then
 				AddonList_SetStatus(entry, AddonList_IsDepsLoaded(GetAddOnDependencies(addonIndex)))
@@ -252,7 +252,7 @@ local function AddonList_Update()
 
 	FauxScrollFrame_Update(ElvUI_AddonListScrollFrame, #list, NUM_ROWS, ROW_HEIGHT, nil, nil, nil, nil, nil, nil, true)
 
-	addonList.ForceLoad:SetChecked(GetCVar("checkAddonVersion") == "0")
+	addonList.ForceLoad:SetChecked(GetCVar('checkAddonVersion') == '0')
 
 	if AddonList_HasAnyChanged() then
 		ElvUI_AddonListOkayButton:SetText(L["Reload UI"])
@@ -270,7 +270,7 @@ end
 
 -- what was ticked when the window opened, closing it without Okay goes back to that
 local function AddonList_Save(addonList)
-	addonList.before = {versionCheck = GetCVar("checkAddonVersion")}
+	addonList.before = {versionCheck = GetCVar('checkAddonVersion')}
 
 	for i = 1, GetNumAddOns() do
 		addonList.before[i] = select(4, GetAddOnInfo(i)) or false
@@ -290,8 +290,8 @@ local function AddonList_Revert(addonList)
 		end
 	end
 
-	if GetCVar("checkAddonVersion") ~= before.versionCheck then
-		SetCVar("checkAddonVersion", before.versionCheck)
+	if GetCVar('checkAddonVersion') ~= before.versionCheck then
+		SetCVar('checkAddonVersion', before.versionCheck)
 	end
 end
 
@@ -307,7 +307,7 @@ local function AddonList_UpdateUsage(addonList, elapsed)
 		value = max(total - usage.cpu, 0) / (usage.time * 10) -- ms of the last seconds in percent
 		usage.cpu = total
 	else
-		value = collectgarbage("count") / 1024
+		value = collectgarbage('count') / 1024
 	end
 
 	usage.time = 0
@@ -315,7 +315,7 @@ local function AddonList_UpdateUsage(addonList, elapsed)
 	usage.sum = usage.sum + value
 	usage.peak = max(usage.peak, value)
 
-	local text = usage.cpu and "%.0f%%" or "%.1f MB"
+	local text = usage.cpu and '%.0f%%' or '%.1f MB'
 	usage.current:SetFormattedText(usage.cpu and L["Current CPU: %s"] or L["Current Memory: %s"], format(text, value))
 	usage.average:SetFormattedText(usage.cpu and L["Average CPU: %s"] or L["Average Memory: %s"], format(text, usage.sum / usage.count))
 	usage.highest:SetFormattedText(usage.cpu and L["Peak CPU: %s"] or L["Peak Memory: %s"], format(text, usage.peak))
@@ -323,7 +323,7 @@ end
 
 local function AddonList_StartUsage(addonList)
 	local usage = addonList.usage
-	usage.cpu = GetCVar("scriptProfile") == "1" and GetScriptCPUUsage() or nil
+	usage.cpu = GetCVar('scriptProfile') == '1' and GetScriptCPUUsage() or nil
 	usage.count, usage.sum, usage.peak, usage.time = 0, 0, 0, 0
 
 	AddonList_UpdateUsage(addonList, 1)
@@ -335,10 +335,10 @@ end
 
 -- an addon does not load without the ones it needs
 local function AddonList_EnableDeps(...)
-	for i = 1, select("#", ...) do
+	for i = 1, select('#', ...) do
 		local name = select(i, ...)
 		local _, _, _, enabled, _, reason = GetAddOnInfo(name)
-		if not enabled and reason ~= "MISSING" then
+		if not enabled and reason ~= 'MISSING' then
 			EnableAddOn(name)
 			AddonList_EnableDeps(GetAddOnDependencies(name))
 		end
@@ -370,7 +370,7 @@ local function AddonList_LoadAddOn(index)
 end
 
 local function AddonTooltip_BuildDeps(...)
-	local depsCount = select("#", ...)
+	local depsCount = select('#', ...)
 	if depsCount == 0 then return end
 
 	local deps
@@ -378,7 +378,7 @@ local function AddonTooltip_BuildDeps(...)
 	if depsCount == 1 then
 		deps = ...
 	elseif depsCount > 1 then
-		deps = tconcat({...}, ", ")
+		deps = tconcat({...}, ', ')
 	end
 
 	return L["Dependencies: "] .. deps
@@ -395,7 +395,7 @@ local function AddonTooltip_Update(self)
 
 	GameTooltip:SetOwner(self)
 
-	if security == "BANNED" then
+	if security == 'BANNED' then
 		GameTooltip:SetText(L["This addon has been disabled. You should install an updated version."])
 	else
 		if title then
@@ -446,7 +446,7 @@ end
 
 local function SaveNewProfile(popup)
 	local name = strtrim(popup.editBox:GetText())
-	if name ~= "" then
+	if name ~= '' then
 		AddonList_SaveProfile(name)
 	end
 end
@@ -458,7 +458,7 @@ local function AddonList_NewProfile()
 		button2 = CANCEL,
 		hasEditBox = 1,
 		OnShow = function(self)
-			self.editBox:SetText("")
+			self.editBox:SetText('')
 			self.editBox:SetFocus()
 		end,
 		OnAccept = SaveNewProfile,
@@ -474,7 +474,7 @@ local function AddonList_NewProfile()
 		hideOnEscape = 1
 	}
 
-	E:StaticPopup_Show("ENHANCED_ADDON_PROFILE")
+	E:StaticPopup_Show('ENHANCED_ADDON_PROFILE')
 end
 
 local function AddonList_ProfileMenu()
@@ -494,82 +494,82 @@ local function AddonList_ProfileMenu()
 	end
 	menu[#menu + 1] = {text = L["Save as New Profile"], notCheckable = true, func = AddonList_NewProfile}
 
-	EasyMenu(menu, E.EasyMenu, "cursor", nil, nil, "MENU")
+	EasyMenu(menu, E.EasyMenu, 'cursor', nil, nil, 'MENU')
 end
 
 local function CreateAddonList(startStatus)
-	local S = E:GetModule("Skins")
+	local S = E:GetModule('Skins')
 
-	local addonList = CreateFrame("Frame", "ElvUI_AddonList", UIParent)
-	addonList:SetFrameStrata("HIGH")
+	local addonList = CreateFrame('Frame', 'ElvUI_AddonList', UIParent)
+	addonList:SetFrameStrata('HIGH')
 	addonList:Size(600, 568)
-	addonList:Point("CENTER", 0, 0)
-	addonList:SetTemplate("Transparent")
+	addonList:Point('CENTER', 0, 0)
+	addonList:SetTemplate('Transparent')
 	addonList:SetClampedToScreen(true)
 	addonList:SetMovable(true)
 	addonList:EnableMouse(true)
-	addonList:RegisterForDrag("LeftButton")
+	addonList:RegisterForDrag('LeftButton')
 	addonList:Hide()
 	tinsert(UISpecialFrames, addonList:GetName())
 
 	addonList.offset = 0
 	addonList.startStatus = startStatus
 
-	addonList:SetScript("OnDragStart", function(self)
+	addonList:SetScript('OnDragStart', function(self)
 		if IsShiftKeyDown() then
 			self:StartMoving()
 		end
 	end)
-	addonList:SetScript("OnDragStop", function(self)
+	addonList:SetScript('OnDragStop', function(self)
 		self:StopMovingOrSizing()
 	end)
 
 	local function CreateText(size, ...)
-		local text = addonList:CreateFontString(nil, "OVERLAY")
+		local text = addonList:CreateFontString(nil, 'OVERLAY')
 		text:FontTemplate(nil, size)
 		text:Point(...)
 
 		return text
 	end
 
-	local addonTitle = CreateText(14, "TOP", 0, -7)
+	local addonTitle = CreateText(14, 'TOP', 0, -7)
 	addonTitle:SetTextColor(1, .82, 0)
 	addonTitle:SetText(L["AddOn List"])
 
-	local close = CreateFrame("Button", nil, addonList, "UIPanelCloseButton")
-	close:SetScript("OnClick", function() addonList:Hide() end)
+	local close = CreateFrame('Button', nil, addonList, 'UIPanelCloseButton')
+	close:SetScript('OnClick', function() addonList:Hide() end)
 	S:HandleCloseButton(close, addonList)
 
 	-- retail has a list of the characters here, in game 3.3.5a only changes the addons of this one
-	local character = CreateText(13, "LEFT", addonList, "TOPLEFT", 24, -42)
+	local character = CreateText(13, 'LEFT', addonList, 'TOPLEFT', 24, -42)
 	character:SetText(E.myname)
 
-	local forceLoad = CreateFrame("CheckButton", "$parentForceLoad", addonList, "UICheckButtonTemplate")
+	local forceLoad = CreateFrame('CheckButton', '$parentForceLoad', addonList, 'UICheckButtonTemplate')
 	forceLoad:Size(26)
-	forceLoad:Point("LEFT", addonList, "TOPLEFT", 192, -42)
+	forceLoad:Point('LEFT', addonList, 'TOPLEFT', 192, -42)
 	S:HandleCheckBox(forceLoad)
-	forceLoad:SetScript("OnClick", function(self)
-		SetCVar("checkAddonVersion", self:GetChecked() and "0" or "1")
-		PlaySound("igMainMenuOptionCheckBoxOn")
+	forceLoad:SetScript('OnClick', function(self)
+		SetCVar('checkAddonVersion', self:GetChecked() and '0' or '1')
+		PlaySound('igMainMenuOptionCheckBoxOn')
 		AddonList_Update()
 	end)
 	addonList.ForceLoad = forceLoad
 
-	local forceText = CreateText(12, "LEFT", forceLoad, "RIGHT", 4, 0)
+	local forceText = CreateText(12, 'LEFT', forceLoad, 'RIGHT', 4, 0)
 	forceText:SetTextColor(1, .82, 0)
 	forceText:SetText(L["Load out of date AddOns"])
 
-	local searchBox = CreateFrame("EditBox", "$parentSearchBox", addonList, "InputBoxTemplate")
+	local searchBox = CreateFrame('EditBox', '$parentSearchBox', addonList, 'InputBoxTemplate')
 	searchBox:SetAutoFocus(false)
 	searchBox:Size(160, 20)
-	searchBox:Point("TOPRIGHT", -16, -32)
+	searchBox:Point('TOPRIGHT', -16, -32)
 	S:HandleEditBox(searchBox, nil, true)
-	searchBox:SetScript("OnEnterPressed", searchBox.ClearFocus)
-	searchBox:SetScript("OnEscapePressed", function(self)
-		self:SetText("")
+	searchBox:SetScript('OnEnterPressed', searchBox.ClearFocus)
+	searchBox:SetScript('OnEscapePressed', function(self)
+		self:SetText('')
 		self:ClearFocus()
 	end)
-	searchBox:HookScript("OnTextChanged", function(self)
+	searchBox:HookScript('OnTextChanged', function(self)
 		local text = lower(self:GetText())
 		if text == search then return end
 
@@ -579,37 +579,37 @@ local function CreateAddonList(startStatus)
 		AddonList_Rebuild()
 	end)
 
-	local usageTitle = CreateText(13, "TOPLEFT", 24, -66)
+	local usageTitle = CreateText(13, 'TOPLEFT', 24, -66)
 	usageTitle:SetTextColor(1, .82, 0)
 	usageTitle:SetText(L["AddOn Usage"])
 
 	addonList.usage = {
-		current = CreateText(12, "TOPLEFT", 24, -84),
-		average = CreateText(12, "TOP", 0, -84),
-		highest = CreateText(12, "TOPRIGHT", -24, -84)
+		current = CreateText(12, 'TOPLEFT', 24, -84),
+		average = CreateText(12, 'TOP', 0, -84),
+		highest = CreateText(12, 'TOPRIGHT', -24, -84)
 	}
 
-	local line = addonList:CreateTexture(nil, "ARTWORK")
+	local line = addonList:CreateTexture(nil, 'ARTWORK')
 	line:SetTexture(1, 1, 1, .25)
 	line:Height(E.mult)
-	line:Point("TOPLEFT", 24, -104)
-	line:Point("TOPRIGHT", -24, -104)
+	line:Point('TOPLEFT', 24, -104)
+	line:Point('TOPRIGHT', -24, -104)
 
-	local cancelButton = CreateFrame("Button", "$parentCancelButton", addonList, "UIPanelButtonTemplate")
+	local cancelButton = CreateFrame('Button', '$parentCancelButton', addonList, 'UIPanelButtonTemplate')
 	cancelButton:Size(80, 22)
-	cancelButton:Point("BOTTOMRIGHT", -4, 4)
+	cancelButton:Point('BOTTOMRIGHT', -4, 4)
 	cancelButton:SetText(CANCEL)
 	S:HandleButton(cancelButton)
-	cancelButton:SetScript("OnClick", function()
+	cancelButton:SetScript('OnClick', function()
 		ElvUI_AddonList:Hide()
 	end)
 
-	local okayButton = CreateFrame("Button", "$parentOkayButton", addonList, "UIPanelButtonTemplate")
+	local okayButton = CreateFrame('Button', '$parentOkayButton', addonList, 'UIPanelButtonTemplate')
 	okayButton:Size(80, 22)
-	okayButton:Point("RIGHT", cancelButton, "LEFT", -1, 0)
+	okayButton:Point('RIGHT', cancelButton, 'LEFT', -1, 0)
 	okayButton:SetText(OKAY)
 	S:HandleButton(okayButton)
-	okayButton:SetScript("OnClick", function()
+	okayButton:SetScript('OnClick', function()
 		addonList.before = nil -- keep the changes
 
 		if ElvUI_AddonList.shouldReload then
@@ -619,43 +619,43 @@ local function CreateAddonList(startStatus)
 		end
 	end)
 
-	local enableAllButton = CreateFrame("Button", "$parentEnableAllButton", addonList, "UIPanelButtonTemplate")
+	local enableAllButton = CreateFrame('Button', '$parentEnableAllButton', addonList, 'UIPanelButtonTemplate')
 	enableAllButton:Size(120, 22)
-	enableAllButton:Point("BOTTOMLEFT", 4, 4)
+	enableAllButton:Point('BOTTOMLEFT', 4, 4)
 	enableAllButton:SetText(L["Enable All"])
 	S:HandleButton(enableAllButton)
-	enableAllButton:SetScript("OnClick", function()
+	enableAllButton:SetScript('OnClick', function()
 		EnableAllAddOns()
 		AddonList_Update()
 	end)
 
-	local disableAllButton = CreateFrame("Button", "$parentDisableAllButton", addonList, "UIPanelButtonTemplate")
+	local disableAllButton = CreateFrame('Button', '$parentDisableAllButton', addonList, 'UIPanelButtonTemplate')
 	disableAllButton:Size(120, 22)
-	disableAllButton:Point("LEFT", enableAllButton, "RIGHT", 1, 0)
+	disableAllButton:Point('LEFT', enableAllButton, 'RIGHT', 1, 0)
 	disableAllButton:SetText(L["Disable All"])
 	S:HandleButton(disableAllButton)
-	disableAllButton:SetScript("OnClick", function()
+	disableAllButton:SetScript('OnClick', function()
 		DisableAllAddOns()
 		AddonList_Update()
 	end)
 
-	local profilesButton = CreateFrame("Button", "$parentProfilesButton", addonList, "UIPanelButtonTemplate")
+	local profilesButton = CreateFrame('Button', '$parentProfilesButton', addonList, 'UIPanelButtonTemplate')
 	profilesButton:Size(120, 22)
-	profilesButton:Point("LEFT", disableAllButton, "RIGHT", 1, 0)
+	profilesButton:Point('LEFT', disableAllButton, 'RIGHT', 1, 0)
 	profilesButton:SetText(L["Addon Profiles"])
 	S:HandleButton(profilesButton)
-	profilesButton:SetScript("OnClick", AddonList_ProfileMenu)
+	profilesButton:SetScript('OnClick', AddonList_ProfileMenu)
 
-	addonList:SetScript("OnShow", function(self)
+	addonList:SetScript('OnShow', function(self)
 		if not self.before then -- it also shows again together with the whole interface
 			AddonList_Save(self)
 		end
 
 		AddonList_StartUsage(self)
 		AddonList_Rebuild()
-		PlaySound("igMainMenuOption")
+		PlaySound('igMainMenuOption')
 	end)
-	addonList:SetScript("OnHide", function(self)
+	addonList:SetScript('OnHide', function(self)
 		if self:IsShown() then return end -- only the whole interface got hidden
 
 		if self.before then
@@ -663,20 +663,20 @@ local function CreateAddonList(startStatus)
 			self.before = nil
 		end
 
-		PlaySound("igMainMenuOptionCheckBoxOn")
+		PlaySound('igMainMenuOptionCheckBoxOn')
 	end)
-	addonList:SetScript("OnUpdate", AddonList_UpdateUsage)
+	addonList:SetScript('OnUpdate', AddonList_UpdateUsage)
 
-	local scrollFrame = CreateFrame("ScrollFrame", "$parentScrollFrame", addonList, "FauxScrollFrameTemplate")
-	scrollFrame:Point("TOPLEFT", 20, -112)
-	scrollFrame:Point("BOTTOMRIGHT", -32, 34)
-	scrollFrame.scrollBar = _G[scrollFrame:GetName().."ScrollBar"]
+	local scrollFrame = CreateFrame('ScrollFrame', '$parentScrollFrame', addonList, 'FauxScrollFrameTemplate')
+	scrollFrame:Point('TOPLEFT', 20, -112)
+	scrollFrame:Point('BOTTOMRIGHT', -32, 34)
+	scrollFrame.scrollBar = _G[scrollFrame:GetName()..'ScrollBar']
 	S:HandleScrollBar(scrollFrame.scrollBar)
 
-	scrollFrame.scrollBar:Point("TOPLEFT", scrollFrame, "TOPRIGHT", 3, -19)
-	scrollFrame.scrollBar:Point("BOTTOMLEFT", scrollFrame, "BOTTOMRIGHT", 3, 19)
+	scrollFrame.scrollBar:Point('TOPLEFT', scrollFrame, 'TOPRIGHT', 3, -19)
+	scrollFrame.scrollBar:Point('BOTTOMLEFT', scrollFrame, 'BOTTOMRIGHT', 3, 19)
 
-	scrollFrame:SetScript("OnVerticalScroll", function(self, offset)
+	scrollFrame:SetScript('OnVerticalScroll', function(self, offset)
 		self.scrollBar:SetValue(offset)
 		addonList.offset = floor((offset / ROW_HEIGHT) + 0.5)
 		AddonList_Update()
@@ -690,7 +690,7 @@ local function CreateAddonList(startStatus)
 
 	local function Enable_OnClick(self)
 		AddonList_Enable(self:GetParent().id, self:GetChecked())
-		PlaySound("igMainMenuOptionCheckBoxOn")
+		PlaySound('igMainMenuOptionCheckBoxOn')
 	end
 
 	local function Load_OnClick(self)
@@ -698,70 +698,70 @@ local function CreateAddonList(startStatus)
 	end
 
 	local function Entry_OnClick(self)
-		if not self.category or search ~= "" then return end
+		if not self.category or search ~= '' then return end
 
 		collapsed[self.category] = not collapsed[self.category] or nil
-		PlaySound("igMainMenuOptionCheckBoxOn")
+		PlaySound('igMainMenuOptionCheckBoxOn')
 		AddonList_Rebuild()
 	end
 
 	for i = 1, NUM_ROWS do
-		local entry = CreateFrame("Button", "ElvUI_AddonListEntry"..i, scrollFrame)
+		local entry = CreateFrame('Button', 'ElvUI_AddonListEntry'..i, scrollFrame)
 		entry:Height(ROW_HEIGHT)
-		entry:Point("TOPLEFT", 0, -(i - 1) * ROW_HEIGHT)
-		entry:Point("TOPRIGHT", -4, -(i - 1) * ROW_HEIGHT)
+		entry:Point('TOPLEFT', 0, -(i - 1) * ROW_HEIGHT)
+		entry:Point('TOPRIGHT', -4, -(i - 1) * ROW_HEIGHT)
 
-		entry.Arrow = entry:CreateTexture(nil, "ARTWORK")
+		entry.Arrow = entry:CreateTexture(nil, 'ARTWORK')
 		entry.Arrow:SetTexture(E.Media.Textures.ArrowUp)
 		entry.Arrow:SetVertexColor(1, .82, 0)
 		entry.Arrow:Size(12)
-		entry.Arrow:Point("LEFT", 2, 0)
+		entry.Arrow:Point('LEFT', 2, 0)
 
-		entry.Category = entry:CreateFontString(nil, "OVERLAY")
+		entry.Category = entry:CreateFontString(nil, 'OVERLAY')
 		entry.Category:FontTemplate(nil, 13)
 		entry.Category:SetTextColor(1, .82, 0)
-		entry.Category:Point("LEFT", 20, 0)
+		entry.Category:Point('LEFT', 20, 0)
 
-		entry.Enabled = CreateFrame("CheckButton", "$parentEnabled", entry)
+		entry.Enabled = CreateFrame('CheckButton', '$parentEnabled', entry)
 		entry.Enabled:Size(24)
-		entry.Enabled:Point("LEFT", 16, 0)
+		entry.Enabled:Point('LEFT', 16, 0)
 		S:HandleCheckBox(entry.Enabled)
 
-		entry.Logo = entry:CreateTexture(nil, "ARTWORK")
+		entry.Logo = entry:CreateTexture(nil, 'ARTWORK')
 		entry.Logo:SetTexture([[Interface\AddOns\ElvUI\Game\Shared\Media\Textures\LogoAddon]])
 		entry.Logo:Size(16)
-		entry.Logo:Point("LEFT", 44, 0)
+		entry.Logo:Point('LEFT', 44, 0)
 
-		entry.Status = entry:CreateFontString(nil, "OVERLAY")
+		entry.Status = entry:CreateFontString(nil, 'OVERLAY')
 		entry.Status:FontTemplate(nil, 11)
-		entry.Status:SetJustifyH("RIGHT")
-		entry.Status:Point("RIGHT", -4, 0)
+		entry.Status:SetJustifyH('RIGHT')
+		entry.Status:Point('RIGHT', -4, 0)
 
-		entry.Reload = entry:CreateFontString(nil, "OVERLAY")
+		entry.Reload = entry:CreateFontString(nil, 'OVERLAY')
 		entry.Reload:FontTemplate(nil, 11)
 		entry.Reload:SetTextColor(1, .3, .3)
-		entry.Reload:SetJustifyH("RIGHT")
-		entry.Reload:Point("RIGHT", -4, 0)
+		entry.Reload:SetJustifyH('RIGHT')
+		entry.Reload:Point('RIGHT', -4, 0)
 		entry.Reload:SetText(L["Requires Reload"])
 
-		entry.LoadButton = CreateFrame("Button", "$parentLoad", entry, "UIPanelButtonTemplate")
+		entry.LoadButton = CreateFrame('Button', '$parentLoad', entry, 'UIPanelButtonTemplate')
 		entry.LoadButton:Size(100, 20)
-		entry.LoadButton:Point("RIGHT", -4, 0)
+		entry.LoadButton:Point('RIGHT', -4, 0)
 		entry.LoadButton:SetText(L["Load AddOn"])
 		S:HandleButton(entry.LoadButton)
 
-		entry.Title = entry:CreateFontString(nil, "OVERLAY")
+		entry.Title = entry:CreateFontString(nil, 'OVERLAY')
 		entry.Title:FontTemplate(nil, 13)
-		entry.Title:SetJustifyH("LEFT")
+		entry.Title:SetJustifyH('LEFT')
 		entry.Title:Height(ROW_HEIGHT) -- only one line
-		entry.Title:Point("LEFT", 44, 0)
-		entry.Title:Point("RIGHT", -190, 0)
+		entry.Title:Point('LEFT', 44, 0)
+		entry.Title:Point('RIGHT', -190, 0)
 
-		entry:SetScript("OnClick", Entry_OnClick)
-		entry:SetScript("OnEnter", AddonTooltip_Update)
-		entry:SetScript("OnLeave", GameTooltip_Hide)
-		entry.Enabled:SetScript("OnClick", Enable_OnClick)
-		entry.LoadButton:SetScript("OnClick", Load_OnClick)
+		entry:SetScript('OnClick', Entry_OnClick)
+		entry:SetScript('OnEnter', AddonTooltip_Update)
+		entry:SetScript('OnLeave', GameTooltip_Hide)
+		entry.Enabled:SetScript('OnClick', Enable_OnClick)
+		entry.LoadButton:SetScript('OnClick', Load_OnClick)
 
 		rows[i] = entry
 	end
@@ -770,10 +770,10 @@ local function CreateAddonList(startStatus)
 end
 
 function BL:AddonList()
-	if IsAddOnLoaded("ACP") then return end
+	if IsAddOnLoaded('ACP') then return end
 
 	-- how the addons were at login, to know when a reload is needed
-	local startStatus = {versionCheck = GetCVar("checkAddonVersion")}
+	local startStatus = {versionCheck = GetCVar('checkAddonVersion')}
 
 	for i = 1, GetNumAddOns() do
 		local _, _, _, enabled, _, reason = GetAddOnInfo(i)
@@ -784,13 +784,13 @@ function BL:AddonList()
 		}
 	end
 
-	local S = E:GetModule("Skins")
-	local buttonAddons = CreateFrame("Button", "ElvUI_AddonListButton", GameMenuFrame, "GameMenuButtonTemplate")
+	local S = E:GetModule('Skins')
+	local buttonAddons = CreateFrame('Button', 'ElvUI_AddonListButton', GameMenuFrame, 'GameMenuButtonTemplate')
 	buttonAddons:SetText(_G.ADDONS)
 
 	S:HandleButton(buttonAddons)
 
-	buttonAddons:SetScript("OnClick", function()
+	buttonAddons:SetScript('OnClick', function()
 		HideUIPanel(GameMenuFrame)
 
 		if not ElvUI_AddonList then -- built when it is opened for the first time
@@ -806,8 +806,8 @@ function BL:AddonList()
 	end
 
 	local btnFilter = {
-		["GameMenuButtonLogout"] = true,
-		["GameMenuButtonContinue"] = true
+		['GameMenuButtonLogout'] = true,
+		['GameMenuButtonContinue'] = true
 	}
 
 	-- Cache frequently used values
@@ -819,7 +819,7 @@ function BL:AddonList()
 	-- Pre-allocate table to avoid repeated allocations
 	local buttons = {}
 
-	hooksecurefunc(GameMenuFrame, "Show", function(self)
+	hooksecurefunc(GameMenuFrame, 'Show', function(self)
 		-- Clear previous buttons (reuse table)
 		for i = #buttons, 1, -1 do
 			buttons[i] = nil
@@ -827,7 +827,7 @@ function BL:AddonList()
 
 		local buttonCount = 0
 		for _, button in ipairs({self:GetChildren()}) do
-			if button:IsShown() and button:GetObjectType() == "Button" then
+			if button:IsShown() and button:GetObjectType() == 'Button' then
 				buttonCount = buttonCount + 1
 				buttons[buttonCount] = button
 			end
@@ -855,11 +855,11 @@ function BL:AddonList()
 			btn:ClearAllPoints()
 
 			if i == 1 then
-				btn:SetPoint("TOP", self, "TOP", 0, TOP_PADDING)
+				btn:SetPoint('TOP', self, 'TOP', 0, TOP_PADDING)
 				firstTop = btn:GetTop()
 			else
 				local spacing = btnFilter[btnName] and -btnHeight or SPACING
-				btn:SetPoint("TOP", buttons[i-1], "BOTTOM", 0, spacing)
+				btn:SetPoint('TOP', buttons[i-1], 'BOTTOM', 0, spacing)
 			end
 
 			-- Update lastBottom for final button

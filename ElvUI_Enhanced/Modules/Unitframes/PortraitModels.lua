@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UFPM = E:GetModule("Enhanced_PortraitHDModelFix")
+local UFPM = E:GetModule('Enhanced_PortraitHDModelFix')
 
 -- SetCamera uses the first camera of a model for portraits. These have another camera there, their portrait camera is the second one.
 -- Generated from the model files of the client and the HD patches, addons have no way to see the cameras ingame.

@@ -1,7 +1,7 @@
 local E, L, V, P, G = unpack(ElvUI)
-if E:GetModule("ElvUI_Enhanced"):IsOff("deathRecap") then return end
+if E:GetModule('ElvUI_Enhanced'):IsOff('deathRecap') then return end
 
-local BL = E:GetModule("Enhanced_Blizzard")
+local BL = E:GetModule('Enhanced_Blizzard')
 
 local _G = _G
 local select = select
@@ -73,8 +73,8 @@ local function AddEvent(timestamp, event, sourceName, spellId, spellName, enviro
 	eventList[index].resisted = resisted
 	eventList[index].blocked = blocked
 	eventList[index].absorbed = absorbed
-	eventList[index].currentHP = UnitHealth("player")
-	eventList[index].maxHP = UnitHealthMax("player")
+	eventList[index].currentHP = UnitHealth('player')
+	eventList[index].maxHP = UnitHealthMax('player')
 end
 
 local function HasEvents()
@@ -99,7 +99,7 @@ local function AddDeath()
 		deathList[deathIndex] = CopyTable(eventList)
 		EraseEvents()
 
-		DEFAULT_CHAT_FRAME:AddMessage("|cff71d5ff|Hdeath:"..deathIndex.."|h["..L["You died."].."]|h|r")
+		DEFAULT_CHAT_FRAME:AddMessage('|cff71d5ff|Hdeath:'..deathIndex..'|h['..L["You died."]..']|h|r')
 
 		return true
 	end
@@ -121,39 +121,39 @@ local function GetTableInfo(data)
 	local spellId = data.spellId
 	local spellName = data.spellName
 
-	if event == "SWING_DAMAGE" then
+	if event == 'SWING_DAMAGE' then
 		spellId = 6603
 		spellName = ACTION_SWING
 
 		nameIsNotSpell = true
-	elseif event == "RANGE_DAMAGE" then
+	elseif event == 'RANGE_DAMAGE' then
 		nameIsNotSpell = true
 --	elseif sub(event, 1, 5) == "SPELL" then
-	elseif event == "ENVIRONMENTAL_DAMAGE" then
+	elseif event == 'ENVIRONMENTAL_DAMAGE' then
 		local environmentalType = data.environmentalType
 		environmentalType = upper(environmentalType)
-		spellName = _G["ACTION_ENVIRONMENTAL_DAMAGE_"..environmentalType]
+		spellName = _G['ACTION_ENVIRONMENTAL_DAMAGE_'..environmentalType]
 		nameIsNotSpell = true
 
-		if environmentalType == "DROWNING" then
-			texture = "spell_shadow_demonbreath"
-		elseif environmentalType == "FALLING" then
-			texture = "ability_rogue_quickrecovery"
-		elseif environmentalType == "FIRE" or environmentalType == "LAVA" then
-			texture = "spell_fire_fire"
-		elseif environmentalType == "SLIME" then
-			texture = "inv_misc_slime_01"
-		elseif environmentalType == "FATIGUE" then
-			texture = "ability_creature_cursed_05"
+		if environmentalType == 'DROWNING' then
+			texture = 'spell_shadow_demonbreath'
+		elseif environmentalType == 'FALLING' then
+			texture = 'ability_rogue_quickrecovery'
+		elseif environmentalType == 'FIRE' or environmentalType == 'LAVA' then
+			texture = 'spell_fire_fire'
+		elseif environmentalType == 'SLIME' then
+			texture = 'inv_misc_slime_01'
+		elseif environmentalType == 'FATIGUE' then
+			texture = 'ability_creature_cursed_05'
 		else
-			texture = "ability_creature_cursed_05"
+			texture = 'ability_creature_cursed_05'
 		end
 
-		texture = "Interface\\Icons\\" .. texture
+		texture = 'Interface\\Icons\\' .. texture
 	end
 
 	if spellName and nameIsNotSpell then
-		spellName = format("|Haction:%s|h%s|h", event, spellName)
+		spellName = format('|Haction:%s|h%s|h', event, spellName)
 	end
 
 	if spellId and not texture then
@@ -207,21 +207,21 @@ local function OpenRecap(recapID)
 			dmgInfo.AmountLarge:SetText(amountStr)
 			dmgInfo.amount = evtData.amount
 
-			dmgInfo.dmgExtraStr = ""
+			dmgInfo.dmgExtraStr = ''
 			if evtData.overkill and evtData.overkill > 0 then
 				dmgInfo.dmgExtraStr = format(L["(%d Overkill)"], evtData.overkill)
 				dmgInfo.amount = evtData.amount - evtData.overkill
 			end
 			if evtData.absorbed and evtData.absorbed > 0 then
-				dmgInfo.dmgExtraStr = dmgInfo.dmgExtraStr.." "..format(L["(%d Absorbed)"], evtData.absorbed)
+				dmgInfo.dmgExtraStr = dmgInfo.dmgExtraStr..' '..format(L["(%d Absorbed)"], evtData.absorbed)
 				dmgInfo.amount = evtData.amount - evtData.absorbed
 			end
 			if evtData.resisted and evtData.resisted > 0 then
-				dmgInfo.dmgExtraStr = dmgInfo.dmgExtraStr.." "..format(L["(%d Resisted)"], evtData.resisted)
+				dmgInfo.dmgExtraStr = dmgInfo.dmgExtraStr..' '..format(L["(%d Resisted)"], evtData.resisted)
 				dmgInfo.amount = evtData.amount - evtData.resisted
 			end
 			if evtData.blocked and evtData.blocked > 0 then
-				dmgInfo.dmgExtraStr = dmgInfo.dmgExtraStr.." "..format(L["(%d Blocked)"], evtData.blocked)
+				dmgInfo.dmgExtraStr = dmgInfo.dmgExtraStr..' '..format(L["(%d Blocked)"], evtData.blocked)
 				dmgInfo.amount = evtData.amount - evtData.blocked
 			end
 
@@ -233,8 +233,8 @@ local function OpenRecap(recapID)
 			dmgInfo.Amount:Show()
 			dmgInfo.AmountLarge:Hide()
 		else
-			dmgInfo.Amount:SetText("")
-			dmgInfo.AmountLarge:SetText("")
+			dmgInfo.Amount:SetText('')
+			dmgInfo.AmountLarge:SetText('')
 			dmgInfo.amount = nil
 			dmgInfo.dmgExtraStr = nil
 		end
@@ -276,20 +276,20 @@ local function OpenRecap(recapID)
 	local deathEntry = self.DeathRecapEntry[1]
 	local tombstoneIcon = deathEntry.tombstone
 	if entry == deathEntry then
-		tombstoneIcon:Point("RIGHT", deathEntry.DamageInfo.AmountLarge, "LEFT", -10, 0)
+		tombstoneIcon:Point('RIGHT', deathEntry.DamageInfo.AmountLarge, 'LEFT', -10, 0)
 	end
 end
 
 local function Spell_OnEnter(self)
 	if self.spellId then
-		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:SetOwner(self, 'ANCHOR_RIGHT')
 		GameTooltip:SetHyperlink(GetSpellLink(self.spellId))
 		GameTooltip:Show()
 	end
 end
 
 local function Amount_OnEnter(self)
-	GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+	GameTooltip:SetOwner(self, 'ANCHOR_LEFT')
 	GameTooltip:ClearLines()
 
 	if self.amount then
@@ -307,7 +307,7 @@ local function Amount_OnEnter(self)
 
 	local seconds = ElvUI_DeathRecapFrame.DeathTimeStamp - self.timestamp
 	if seconds > 0 then
-		GameTooltip:AddLine(format(L["%s sec before death at %s%% health."], format("%.1F", seconds), self.hpPercent), 1, 0.824, 0, true)
+		GameTooltip:AddLine(format(L["%s sec before death at %s%% health."], format('%.1F', seconds), self.hpPercent), 1, 0.824, 0, true)
 	else
 		GameTooltip:AddLine(format(L["Killing blow at %s%% health."], self.hpPercent), 1, 0.824, 0, true)
 	end
@@ -316,41 +316,41 @@ local function Amount_OnEnter(self)
 end
 
 function BL:HideDeathPopup()
-	E:StaticPopup_Hide("DEATH")
+	E:StaticPopup_Hide('DEATH')
 end
 
 function BL:PLAYER_DEAD()
-	if StaticPopup_FindVisible("DEATH") then
+	if StaticPopup_FindVisible('DEATH') then
 		if AddDeath() then
 			lastDeathEvents = true
 		else
 			lastDeathEvents = false
 		end
 
-		StaticPopup_Hide("DEATH")
-		E:StaticPopup_Show("DEATH", GetReleaseTimeRemaining(), SECONDS)
+		StaticPopup_Hide('DEATH')
+		E:StaticPopup_Show('DEATH', GetReleaseTimeRemaining(), SECONDS)
 	end
 end
 
 function BL:COMBAT_LOG_EVENT_UNFILTERED(_, timestamp, event, _, sourceName, sourceFlags, destGUID, destName, destFlags, ...)
 	if (band(destFlags, COMBATLOG_FILTER_ME) ~= COMBATLOG_FILTER_ME) or (band(sourceFlags, COMBATLOG_FILTER_ME) == COMBATLOG_FILTER_ME) then return end
-	if event ~= "ENVIRONMENTAL_DAMAGE"
-	and event ~= "RANGE_DAMAGE"
-	and event ~= "SPELL_DAMAGE"
-	and event ~= "SPELL_EXTRA_ATTACKS"
-	and event ~= "SPELL_INSTAKILL"
-	and event ~= "SPELL_PERIODIC_DAMAGE"
-	and event ~= "SWING_DAMAGE"
+	if event ~= 'ENVIRONMENTAL_DAMAGE'
+	and event ~= 'RANGE_DAMAGE'
+	and event ~= 'SPELL_DAMAGE'
+	and event ~= 'SPELL_EXTRA_ATTACKS'
+	and event ~= 'SPELL_INSTAKILL'
+	and event ~= 'SPELL_PERIODIC_DAMAGE'
+	and event ~= 'SWING_DAMAGE'
 	then return end
 
 	local subVal = sub(event, 1, 5)
 	local environmentalType, spellId, spellName, amount, overkill, school, resisted, blocked, absorbed
 
-	if event == "SWING_DAMAGE" then
+	if event == 'SWING_DAMAGE' then
 		amount, overkill, school, resisted, blocked, absorbed = ...
-	elseif subVal == "SPELL" or subVal == "RANGE" then
+	elseif subVal == 'SPELL' or subVal == 'RANGE' then
 		spellId, spellName, _, amount, overkill, school, resisted, blocked, absorbed = ...
-	elseif event == "ENVIRONMENTAL_DAMAGE" then
+	elseif event == 'ENVIRONMENTAL_DAMAGE' then
 		environmentalType, amount, overkill, school, resisted, blocked, absorbed = ...
 	end
 
@@ -360,8 +360,8 @@ function BL:COMBAT_LOG_EVENT_UNFILTERED(_, timestamp, event, _, sourceName, sour
 end
 
 function BL:SetItemRef(link, ...)
-	if sub(link, 1, 5) == "death" then
-		local _, id = split(":", link)
+	if sub(link, 1, 5) == 'death' then
+		local _, id = split(':', link)
 		OpenRecap(tonumber(id))
 		return
 	else
@@ -373,124 +373,124 @@ function BL:DeathRecap()
 	if DeathRecapFrame then return end
 	if not E.private.enhanced.deathRecap then return end
 
-	local S = E:GetModule("Skins")
+	local S = E:GetModule('Skins')
 
-	local frame = CreateFrame("Frame", "ElvUI_DeathRecapFrame", UIParent)
-	frame:SetFrameStrata("HIGH")
+	local frame = CreateFrame('Frame', 'ElvUI_DeathRecapFrame', UIParent)
+	frame:SetFrameStrata('HIGH')
 	frame:Size(340, 326)
-	frame:Point("CENTER")
-	frame:SetTemplate("Transparent")
+	frame:Point('CENTER')
+	frame:SetTemplate('Transparent')
 	frame:SetMovable(true)
 	frame:Hide()
-	frame:SetScript("OnHide", function(self) self.recapID = nil end)
+	frame:SetScript('OnHide', function(self) self.recapID = nil end)
 	tinsert(UISpecialFrames, frame:GetName())
 
-	frame.Title = frame:CreateFontString("ARTWORK", nil, "GameFontNormal")
-	frame.Title:Point("TOPLEFT", 12, -9)
+	frame.Title = frame:CreateFontString('ARTWORK', nil, 'GameFontNormal')
+	frame.Title:Point('TOPLEFT', 12, -9)
 	frame.Title:SetText(L["Death Recap"])
 
-	frame.Unavailable = frame:CreateFontString("ARTWORK", nil, "GameFontNormal")
-	frame.Unavailable:Point("CENTER")
+	frame.Unavailable = frame:CreateFontString('ARTWORK', nil, 'GameFontNormal')
+	frame.Unavailable:Point('CENTER')
 	frame.Unavailable:SetText(L["Death Recap unavailable."])
 
-	frame.CloseXButton = CreateFrame("Button", "$parentCloseXButton", frame)
+	frame.CloseXButton = CreateFrame('Button', '$parentCloseXButton', frame)
 	frame.CloseXButton:Size(32, 32)
-	frame.CloseXButton:Point("TOPRIGHT", 2, 1)
-	frame.CloseXButton:SetScript("OnClick", function(self) self:GetParent():Hide() end)
+	frame.CloseXButton:Point('TOPRIGHT', 2, 1)
+	frame.CloseXButton:SetScript('OnClick', function(self) self:GetParent():Hide() end)
 	S:HandleCloseButton(frame.CloseXButton)
 
-	frame.DragButton = CreateFrame("Button", "$parentDragButton", frame)
-	frame.DragButton:Point("TOPLEFT", 0, 0)
-	frame.DragButton:Point("BOTTOMRIGHT", frame, "TOPRIGHT", 0, -32)
-	frame.DragButton:RegisterForDrag("LeftButton")
-	frame.DragButton:SetScript("OnDragStart", function(self) self:GetParent():StartMoving() end)
-	frame.DragButton:SetScript("OnDragStop", function(self) self:GetParent():StopMovingOrSizing() end)
+	frame.DragButton = CreateFrame('Button', '$parentDragButton', frame)
+	frame.DragButton:Point('TOPLEFT', 0, 0)
+	frame.DragButton:Point('BOTTOMRIGHT', frame, 'TOPRIGHT', 0, -32)
+	frame.DragButton:RegisterForDrag('LeftButton')
+	frame.DragButton:SetScript('OnDragStart', function(self) self:GetParent():StartMoving() end)
+	frame.DragButton:SetScript('OnDragStop', function(self) self:GetParent():StopMovingOrSizing() end)
 
 	frame.DeathRecapEntry = {}
 
 	for i = 1, 5 do
-		local button = CreateFrame("Frame", nil, frame)
+		local button = CreateFrame('Frame', nil, frame)
 		button:Size(308, 32)
 		frame.DeathRecapEntry[i] = button
 
-		button.DamageInfo = CreateFrame("Button", nil, button)
-		button.DamageInfo:Point("TOPLEFT", 0, 0)
-		button.DamageInfo:Point("BOTTOMRIGHT", button, "BOTTOMLEFT", 80, 0)
-		button.DamageInfo:SetScript("OnEnter", Amount_OnEnter)
-		button.DamageInfo:SetScript("OnLeave", GameTooltip_Hide)
+		button.DamageInfo = CreateFrame('Button', nil, button)
+		button.DamageInfo:Point('TOPLEFT', 0, 0)
+		button.DamageInfo:Point('BOTTOMRIGHT', button, 'BOTTOMLEFT', 80, 0)
+		button.DamageInfo:SetScript('OnEnter', Amount_OnEnter)
+		button.DamageInfo:SetScript('OnLeave', GameTooltip_Hide)
 
-		button.DamageInfo.Amount = button.DamageInfo:CreateFontString("ARTWORK", nil, "GameFontNormalRight")
-		button.DamageInfo.Amount:SetJustifyH("RIGHT")
-		button.DamageInfo.Amount:SetJustifyV("CENTER")
+		button.DamageInfo.Amount = button.DamageInfo:CreateFontString('ARTWORK', nil, 'GameFontNormalRight')
+		button.DamageInfo.Amount:SetJustifyH('RIGHT')
+		button.DamageInfo.Amount:SetJustifyV('CENTER')
 		button.DamageInfo.Amount:Size(0, 32)
-		button.DamageInfo.Amount:Point("TOPRIGHT", 0, 0)
+		button.DamageInfo.Amount:Point('TOPRIGHT', 0, 0)
 		button.DamageInfo.Amount:SetTextColor(0.75, 0.05, 0.05, 1)
 
-		button.DamageInfo.AmountLarge = button.DamageInfo:CreateFontString("ARTWORK", nil, "NumberFont_Outline_Large")
-		button.DamageInfo.AmountLarge:SetJustifyH("RIGHT")
-		button.DamageInfo.AmountLarge:SetJustifyV("CENTER")
+		button.DamageInfo.AmountLarge = button.DamageInfo:CreateFontString('ARTWORK', nil, 'NumberFont_Outline_Large')
+		button.DamageInfo.AmountLarge:SetJustifyH('RIGHT')
+		button.DamageInfo.AmountLarge:SetJustifyV('CENTER')
 		button.DamageInfo.AmountLarge:Size(0, 32)
-		button.DamageInfo.AmountLarge:Point("TOPRIGHT", 0, 0)
+		button.DamageInfo.AmountLarge:Point('TOPRIGHT', 0, 0)
 		button.DamageInfo.AmountLarge:SetTextColor(1, 0.07, 0.07, 1)
 
-		button.SpellInfo = CreateFrame("Button", nil, button)
-		button.SpellInfo:Point("TOPLEFT", button.DamageInfo, "TOPRIGHT", 16, 0)
-		button.SpellInfo:Point("BOTTOMRIGHT", 0, 0)
-		button.SpellInfo:SetScript("OnEnter", Spell_OnEnter)
-		button.SpellInfo:SetScript("OnLeave", GameTooltip_Hide)
+		button.SpellInfo = CreateFrame('Button', nil, button)
+		button.SpellInfo:Point('TOPLEFT', button.DamageInfo, 'TOPRIGHT', 16, 0)
+		button.SpellInfo:Point('BOTTOMRIGHT', 0, 0)
+		button.SpellInfo:SetScript('OnEnter', Spell_OnEnter)
+		button.SpellInfo:SetScript('OnLeave', GameTooltip_Hide)
 
-		button.SpellInfo.FrameIcon = CreateFrame("Button", nil, button.SpellInfo)
+		button.SpellInfo.FrameIcon = CreateFrame('Button', nil, button.SpellInfo)
 		button.SpellInfo.FrameIcon:Size(34, 34)
-		button.SpellInfo.FrameIcon:Point("LEFT", 0, 0)
-		button.SpellInfo.FrameIcon:SetTemplate("Default")
+		button.SpellInfo.FrameIcon:Point('LEFT', 0, 0)
+		button.SpellInfo.FrameIcon:SetTemplate('Default')
 
-		button.SpellInfo.Icon = button.SpellInfo:CreateTexture("ARTWORK")
+		button.SpellInfo.Icon = button.SpellInfo:CreateTexture('ARTWORK')
 		button.SpellInfo.Icon:SetParent(button.SpellInfo.FrameIcon)
 		button.SpellInfo.Icon:SetTexCoord(unpack(E.TexCoords))
 		button.SpellInfo.Icon:SetInside()
 
-		button.SpellInfo.Name = button.SpellInfo:CreateFontString("ARTWORK", nil, "GameFontNormal")
-		button.SpellInfo.Name:SetJustifyH("LEFT")
-		button.SpellInfo.Name:SetJustifyV("BOTTOM")
-		button.SpellInfo.Name:Point("BOTTOMLEFT", button.SpellInfo.Icon, "RIGHT", 8, 1)
-		button.SpellInfo.Name:Point("TOPRIGHT", 0, 0)
+		button.SpellInfo.Name = button.SpellInfo:CreateFontString('ARTWORK', nil, 'GameFontNormal')
+		button.SpellInfo.Name:SetJustifyH('LEFT')
+		button.SpellInfo.Name:SetJustifyV('BOTTOM')
+		button.SpellInfo.Name:Point('BOTTOMLEFT', button.SpellInfo.Icon, 'RIGHT', 8, 1)
+		button.SpellInfo.Name:Point('TOPRIGHT', 0, 0)
 
-		button.SpellInfo.Caster = button.SpellInfo:CreateFontString("ARTWORK", nil, "SystemFont_Shadow_Small")
-		button.SpellInfo.Caster:SetJustifyH("LEFT")
-		button.SpellInfo.Caster:SetJustifyV("TOP")
-		button.SpellInfo.Caster:Point("TOPLEFT", button.SpellInfo.Icon, "RIGHT", 8, -2)
-		button.SpellInfo.Caster:Point("BOTTOMRIGHT", 0, 0)
+		button.SpellInfo.Caster = button.SpellInfo:CreateFontString('ARTWORK', nil, 'SystemFont_Shadow_Small')
+		button.SpellInfo.Caster:SetJustifyH('LEFT')
+		button.SpellInfo.Caster:SetJustifyV('TOP')
+		button.SpellInfo.Caster:Point('TOPLEFT', button.SpellInfo.Icon, 'RIGHT', 8, -2)
+		button.SpellInfo.Caster:Point('BOTTOMRIGHT', 0, 0)
 		button.SpellInfo.Caster:SetTextColor(0.5, 0.5, 0.5, 1)
 
 		if i == 1 then
-			button:Point("BOTTOMLEFT", 16, 64)
-			button.tombstone = button:CreateTexture("ARTWORK")
+			button:Point('BOTTOMLEFT', 16, 64)
+			button.tombstone = button:CreateTexture('ARTWORK')
 			button.tombstone:Size(15, 20)
-			button.tombstone:Point("RIGHT", button.DamageInfo.Amount, "LEFT", -10, 0)
+			button.tombstone:Point('RIGHT', button.DamageInfo.Amount, 'LEFT', -10, 0)
 			button.tombstone:SetTexCoord(0.658203125, 0.6875, 0.00390625, 0.08203125)
-			button.tombstone:SetTexture("Interface\\AddOns\\ElvUI_Enhanced\\media\\textures\\DeathRecap")
+			button.tombstone:SetTexture('Interface\\AddOns\\ElvUI_Enhanced\\media\\textures\\DeathRecap')
 		else
-			button:Point("BOTTOM", frame.DeathRecapEntry[i - 1], "TOP", 0, 14)
+			button:Point('BOTTOM', frame.DeathRecapEntry[i - 1], 'TOP', 0, 14)
 		end
 	end
 
-	frame.CloseButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+	frame.CloseButton = CreateFrame('Button', nil, frame, 'UIPanelButtonTemplate')
 	frame.CloseButton:Size(144, 21)
-	frame.CloseButton:Point("BOTTOM", 0, 15)
+	frame.CloseButton:Point('BOTTOM', 0, 15)
 	frame.CloseButton:SetText(CLOSE)
-	frame.CloseButton:SetScript("OnClick", function(self) ElvUI_DeathRecapFrame:Hide() end)
+	frame.CloseButton:SetScript('OnClick', function(self) ElvUI_DeathRecapFrame:Hide() end)
 	S:HandleButton(frame.CloseButton)
 
-	self:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
-	self:RegisterEvent("PLAYER_DEAD")
-	self:RegisterEvent("PLAYER_ENTERING_WORLD", "HideDeathPopup")
-	self:RegisterEvent("RESURRECT_REQUEST", "HideDeathPopup")
-	self:RegisterEvent("PLAYER_ALIVE", "HideDeathPopup")
-	self:RegisterEvent("RAISED_AS_GHOUL", "HideDeathPopup")
+	self:RegisterEvent('COMBAT_LOG_EVENT_UNFILTERED')
+	self:RegisterEvent('PLAYER_DEAD')
+	self:RegisterEvent('PLAYER_ENTERING_WORLD', 'HideDeathPopup')
+	self:RegisterEvent('RESURRECT_REQUEST', 'HideDeathPopup')
+	self:RegisterEvent('PLAYER_ALIVE', 'HideDeathPopup')
+	self:RegisterEvent('RAISED_AS_GHOUL', 'HideDeathPopup')
 
-	self:RawHook("SetItemRef", true)
+	self:RawHook('SetItemRef', true)
 
-	E.PopupDialogs["DEATH"] = {
+	E.PopupDialogs['DEATH'] = {
 		text = DEATH_RELEASE_TIMER,
 		button1 = DEATH_RELEASE,
 		button2 = USE_SOULSTONE,
@@ -511,29 +511,29 @@ function BL:DeathRecap()
 				local _, recapID = HasEvents()
 
 				self.button3:Enable()
-				self.button3:SetScript("OnEnter", S.SetModifiedBackdrop)
-				self.button3:SetScript("OnLeave", S.SetOriginalBackdrop)
-				self.button3:SetScript("OnClick", function()
+				self.button3:SetScript('OnEnter', S.SetModifiedBackdrop)
+				self.button3:SetScript('OnLeave', S.SetOriginalBackdrop)
+				self.button3:SetScript('OnClick', function()
 					OpenRecap(recapID)
 				end)
 			else
 				self.button3:Disable()
-				self.button3:SetScript("OnEnter", function(self)
-					GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+				self.button3:SetScript('OnEnter', function(self)
+					GameTooltip:SetOwner(self, 'ANCHOR_BOTTOMRIGHT')
 					GameTooltip:SetText(L["Death Recap unavailable."])
 					GameTooltip:Show()
 				end)
-				self.button3:SetScript("OnLeave", GameTooltip_Hide)
+				self.button3:SetScript('OnLeave', GameTooltip_Hide)
 			end
 		end,
 		OnHide = function(self)
-			self.button3:SetScript("OnEnter", nil)
-			self.button3:SetScript("OnLeave", nil)
+			self.button3:SetScript('OnEnter', nil)
+			self.button3:SetScript('OnLeave', nil)
 			ElvUI_DeathRecapFrame:Hide()
 		end,
 		OnAccept = function(self)
 			if IsActiveBattlefieldArena() then
-				local info = ChatTypeInfo["SYSTEM"]
+				local info = ChatTypeInfo['SYSTEM']
 				DEFAULT_CHAT_FRAME:AddMessage(ARENA_SPECTATOR, info.r, info.g, info.b, info.id)
 			end
 			RepopMe()
@@ -542,14 +542,14 @@ function BL:DeathRecap()
 			end
 		end,
 		OnCancel = function(self, data, reason)
-			if reason == "override" then
-				StaticPopup_Show("RECOVER_CORPSE")
+			if reason == 'override' then
+				StaticPopup_Show('RECOVER_CORPSE')
 				return
 			end
-			if reason == "timeout" then
+			if reason == 'timeout' then
 				return
 			end
-			if reason == "clicked" then
+			if reason == 'clicked' then
 				if HasSoulstone() then
 					UseSoulstone()
 				else
@@ -566,7 +566,7 @@ function BL:DeathRecap()
 		end,
 		OnUpdate = function(self, elapsed)
 			if self.timeleft > 0 then
-				local text = _G[self:GetName().."Text"]
+				local text = _G[self:GetName()..'Text']
 				local timeleft = self.timeleft
 				if timeleft < 60 then
 					text:SetFormattedText(DEATH_RELEASE_TIMER, timeleft, SECONDS)

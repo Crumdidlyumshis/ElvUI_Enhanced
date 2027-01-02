@@ -1,7 +1,7 @@
 local E, L, V, P, G = unpack(ElvUI)
-if E:GetModule("ElvUI_Enhanced"):IsOff("actionbar", "keyPressAnimation") then return end
+if E:GetModule('ElvUI_Enhanced'):IsOff('actionbar', 'keyPressAnimation') then return end
 
-local KPA = E:NewModule("Enhanced_KeyPressAnimation")
+local KPA = E:NewModule('Enhanced_KeyPressAnimation')
 local LAB = E.Libs.LAB
 
 local ipairs = ipairs
@@ -18,40 +18,40 @@ end
 local function CreateAnimationFrame()
 	local db = E.db.enhanced.actionbar.keyPressAnimation
 
-	local frame = CreateFrame("Frame", "Enhanced_KeyPressAnimation"..(#KPA.frames + 1), UIParent)
+	local frame = CreateFrame('Frame', 'Enhanced_KeyPressAnimation'..(#KPA.frames + 1), UIParent)
 
 	local texture = frame:CreateTexture()
 	texture:SetTexture([[Interface\Cooldown\star4]])
 	texture:SetAlpha(0)
 	texture:SetAllPoints()
-	texture:SetBlendMode("ADD")
+	texture:SetBlendMode('ADD')
 	texture:SetVertexColor(db.color.r, db.color.g, db.color.b)
 	frame.texture = texture
 
 	local animationGroup = texture:CreateAnimationGroup()
-	animationGroup:SetScript("OnFinished", OnFinished)
+	animationGroup:SetScript('OnFinished', OnFinished)
 	animationGroup.parent = frame
 	frame.animationGroup = animationGroup
 
-	local alpha1 = animationGroup:CreateAnimation("Alpha")
+	local alpha1 = animationGroup:CreateAnimation('Alpha')
 	alpha1:SetChange(1)
 	alpha1:SetDuration(0)
 	alpha1:SetOrder(1)
 	frame.alpha1 = alpha1
 
-	local scale1 = animationGroup:CreateAnimation("Scale")
+	local scale1 = animationGroup:CreateAnimation('Scale')
 	scale1:SetScale(1.0, 1.0)
 	scale1:SetDuration(0)
 	scale1:SetOrder(1)
 	frame.scale1 = scale1
 
-	local scale2 = animationGroup:CreateAnimation("Scale")
+	local scale2 = animationGroup:CreateAnimation('Scale')
 	scale2:SetScale(db.scale, db.scale)
 	scale2:SetDuration(0.2)
 	scale2:SetOrder(2)
 	frame.scale2 = scale2
 
-	local rotation = animationGroup:CreateAnimation("Rotation")
+	local rotation = animationGroup:CreateAnimation('Rotation')
 	rotation:SetDegrees(db.rotation)
 	rotation:SetDuration(0.2)
 	rotation:SetOrder(2)
@@ -100,12 +100,12 @@ function KPA:Initialize()
 		tinsert(framePool, CreateAnimationFrame())
 	end
 
-	LAB.RegisterCallback(KPA, "OnButtonCreated", function(_, button)
-		button:HookScript("PreClick", StartAnimation)
+	LAB.RegisterCallback(KPA, 'OnButtonCreated', function(_, button)
+		button:HookScript('PreClick', StartAnimation)
 	end)
 
 	for button in pairs(LAB.buttonRegistry) do
-		button:HookScript("PreClick", StartAnimation)
+		button:HookScript('PreClick', StartAnimation)
 	end
 end
 

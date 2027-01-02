@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local AC = E:NewModule("Enhanced_AddonsCompat", "AceEvent-3.0")
+local AC = E:NewModule('Enhanced_AddonsCompat', 'AceEvent-3.0')
 
 local pairs, ipairs = pairs, ipairs
 local type = type
@@ -14,7 +14,7 @@ local externalFixes = {}
 
 local addonFixes = {
 	-- Cromulent 1.5.2
-	["Cromulent"] = function()
+	['Cromulent'] = function()
 		local WORLDMAP_SETTINGS = WORLDMAP_SETTINGS
 		local WORLDMAP_WINDOWED_SIZE = WORLDMAP_WINDOWED_SIZE
 		local WORLDMAP_QUESTLIST_SIZE = WORLDMAP_QUESTLIST_SIZE
@@ -26,27 +26,27 @@ local addonFixes = {
 		local function UpdateFontSize()
 			if CromulentZoneInfo:IsShown() then
 				if WORLDMAP_SETTINGS.size == WORLDMAP_WINDOWED_SIZE then
-					CromulentZoneInfo.text:FontTemplate(nil, fontSizeWindowed, "OUTLINE")
+					CromulentZoneInfo.text:FontTemplate(nil, fontSizeWindowed, 'OUTLINE')
 				elseif WORLDMAP_SETTINGS.size == WORLDMAP_QUESTLIST_SIZE then
-					CromulentZoneInfo.text:FontTemplate(nil, fontSizeQuestlist, "OUTLINE")
+					CromulentZoneInfo.text:FontTemplate(nil, fontSizeQuestlist, 'OUTLINE')
 				else
-					CromulentZoneInfo.text:FontTemplate(nil, fontSize, "OUTLINE")
+					CromulentZoneInfo.text:FontTemplate(nil, fontSize, 'OUTLINE')
 				end
 			end
 		end
 
 		UpdateFontSize()
-		hooksecurefunc(WorldMapFrameAreaFrame, "SetScale", UpdateFontSize)
+		hooksecurefunc(WorldMapFrameAreaFrame, 'SetScale', UpdateFontSize)
 	end,
 
 	-- GroupCalendar 4.6.1
-	["GroupCalendar"] = function()
-		local DT = E:GetModule("DataTexts")
-		if DT.RegisteredDataTexts and DT.RegisteredDataTexts["Time"] then
-			DT.RegisteredDataTexts["Time"].onClick = function(_, btn)
-				if btn == "RightButton" then
-					if not IsAddOnLoaded("Blizzard_TimeManager") then
-						LoadAddOn("Blizzard_TimeManager")
+	['GroupCalendar'] = function()
+		local DT = E:GetModule('DataTexts')
+		if DT.RegisteredDataTexts and DT.RegisteredDataTexts['Time'] then
+			DT.RegisteredDataTexts['Time'].onClick = function(_, btn)
+				if btn == 'RightButton' then
+					if not IsAddOnLoaded('Blizzard_TimeManager') then
+						LoadAddOn('Blizzard_TimeManager')
 					end
 					TimeManagerClockButton_OnClick(TimeManagerClockButton)
 				elseif GroupCalendar and GroupCalendar.ToggleCalendarDisplay then
@@ -60,7 +60,7 @@ local addonFixes = {
 
 	-- CLCRet 1.3.03.025
 	-- https://www.curseforge.com/wow/addons/clcret/files/439502
-	["CLCRet"] = function()
+	['CLCRet'] = function()
 		local UnitAffectingCombat = UnitAffectingCombat
 		local UnitCanAttack = UnitCanAttack
 		local UnitClassification = UnitClassification
@@ -89,28 +89,28 @@ local addonFixes = {
 		function clcret:PLAYER_TARGET_CHANGED()
 			if not self.addonEnabled then return end
 
-			if db.show == "boss" then
-				if UnitClassification("target") ~= "worldboss" then
+			if db.show == 'boss' then
+				if UnitClassification('target') ~= 'worldboss' then
 					self.frame:Hide()
 					return
 				end
 			end
 
-			if UnitExists("target") and UnitCanAttack("player", "target") and (not UnitIsDead("target")) then
+			if UnitExists('target') and UnitCanAttack('player', 'target') and (not UnitIsDead('target')) then
 				self.frame:Show()
 			else
 				self.frame:Hide()
 			end
 		end
 
-		hooksecurefunc(clcret, "UpdateShowMethod", function(self)
-			if db.show == "combat" and self.addonEnabled then
-				if UnitAffectingCombat("player") then
+		hooksecurefunc(clcret, 'UpdateShowMethod', function(self)
+			if db.show == 'combat' and self.addonEnabled then
+				if UnitAffectingCombat('player') then
 					self.frame:Show()
 				else
 					self.frame:Hide()
 				end
-			elseif db.show ~= "valid" and db.show ~= "boss" and self.addonEnabled then
+			elseif db.show ~= 'valid' and db.show ~= 'boss' and self.addonEnabled then
 				self.frame:Show()
 			end
 		end)
@@ -118,14 +118,14 @@ local addonFixes = {
 
 	-- DrDamage 1.7.8
 	-- https://www.wowace.com/projects/dr-damage/files/426084
-	["DrDamage"] = function()
+	['DrDamage'] = function()
 		if not E.private.actionbar.enable then return end
 
 		local HasAction = HasAction
 		local SecureButton_GetEffectiveButton = SecureButton_GetEffectiveButton
 		local SecureButton_GetModifiedAttribute = SecureButton_GetModifiedAttribute
 
-		local AB = E:GetModule("ActionBars")
+		local AB = E:GetModule('ActionBars')
 
 		local DrD_ProcessButton = function(button, func, spell, uid, mana, disable)
 			if not button then return end
@@ -144,10 +144,10 @@ local addonFixes = {
 		end
 
 		local updateFunc = function(button)
-			return SecureButton_GetModifiedAttribute(button, "action", SecureButton_GetEffectiveButton(button))
+			return SecureButton_GetModifiedAttribute(button, 'action', SecureButton_GetEffectiveButton(button))
 		end
 
-		hooksecurefunc(DrDamage, "UpdateAB", function(self, spell, uid, disable, mana)
+		hooksecurefunc(DrDamage, 'UpdateAB', function(self, spell, uid, disable, mana)
 			for _, bar in pairs(AB.handledBars) do
 				for _, button in ipairs(bar.buttons) do
 					DrD_ProcessButton(button, updateFunc, spell, uid, mana, disable)
@@ -158,15 +158,15 @@ local addonFixes = {
 
 	-- All Stats 1.1
 	-- https://www.curseforge.com/wow/addons/all-stats/files/430951
-	["AllStats"] = function()
+	['AllStats'] = function()
 		if E.private.enhanced.character.modelFrames and not E.private.enhanced.character.enable then
 			CharacterModelFrame:Size(237, 324)
 		end
 	end,
 
 	-- https://github.com/ElvUI-WotLK/ElvUI_Enhanced/issues/100
-	["OmniBar"] = function()
-		hooksecurefunc("OmniBar_CreateIcon", function(self)
+	['OmniBar'] = function()
+		hooksecurefunc('OmniBar_CreateIcon', function(self)
 			E:RegisterCooldown(self.icons[#self.icons].cooldown)
 		end)
 
@@ -178,7 +178,7 @@ local addonFixes = {
 	-- BlizzMove r18
 	-- https://www.curseforge.com/wow/addons/blizzmove/files/456128
 	-- https://github.com/ElvUI-WotLK/ElvUI_Enhanced/issues/96
-	["BlizzMove"] = function()
+	['BlizzMove'] = function()
 		if E.private.enhanced.character.enable then
 			local MouseIsOver = MouseIsOver
 
@@ -186,33 +186,33 @@ local addonFixes = {
 
 			local function onMouseWheel(self, delta)
 				if CharacterStatsPane:IsShown() and MouseIsOver(CharacterStatsPane) then
-					CharacterStatsPane:GetScript("OnMouseWheel")(CharacterStatsPane, delta)
+					CharacterStatsPane:GetScript('OnMouseWheel')(CharacterStatsPane, delta)
 				elseif PaperDollTitlesPane:IsShown() and MouseIsOver(PaperDollTitlesPane) then
-					PaperDollTitlesPane:GetScript("OnMouseWheel")(PaperDollTitlesPane, delta)
+					PaperDollTitlesPane:GetScript('OnMouseWheel')(PaperDollTitlesPane, delta)
 				elseif PaperDollEquipmentManagerPane:IsShown() and MouseIsOver(PaperDollEquipmentManagerPane) then
-					PaperDollEquipmentManagerPane:GetScript("OnMouseWheel")(PaperDollEquipmentManagerPane, delta)
+					PaperDollEquipmentManagerPane:GetScript('OnMouseWheel')(PaperDollEquipmentManagerPane, delta)
 				else
 					origOnMouseWheel(self, delta)
 				end
 			end
 
-			local f = CreateFrame("Frame")
-			f:RegisterEvent("PLAYER_ENTERING_WORLD")
-			f:SetScript("OnEvent", function(self)
-				self:UnregisterEvent("PLAYER_ENTERING_WORLD")
+			local f = CreateFrame('Frame')
+			f:RegisterEvent('PLAYER_ENTERING_WORLD')
+			f:SetScript('OnEvent', function(self)
+				self:UnregisterEvent('PLAYER_ENTERING_WORLD')
 
-				origOnMouseWheel = PaperDollFrame:GetScript("OnMouseWheel")
+				origOnMouseWheel = PaperDollFrame:GetScript('OnMouseWheel')
 
 				if PaperDollFrame.frameToMove and PaperDollFrame.frameToMove.EnableMouse then
-					PaperDollFrame:SetScript("OnMouseWheel", onMouseWheel)
+					PaperDollFrame:SetScript('OnMouseWheel', onMouseWheel)
 				end
 
-				hooksecurefunc(BlizzMove, "Toggle", function(self, handler)
+				hooksecurefunc(BlizzMove, 'Toggle', function(self, handler)
 					if handler == PaperDollFrame then
-						if not handler:GetScript("OnDragStart") then
-							PaperDollFrame:SetScript("OnMouseWheel", nil)
+						if not handler:GetScript('OnDragStart') then
+							PaperDollFrame:SetScript('OnMouseWheel', nil)
 						else
-							PaperDollFrame:SetScript("OnMouseWheel", onMouseWheel)
+							PaperDollFrame:SetScript('OnMouseWheel', onMouseWheel)
 						end
 					end
 				end)
@@ -221,19 +221,19 @@ local addonFixes = {
 	end,
 
 	-- InspectEquip 1.7.7
-	["InspectEquip"] = function()
+	['InspectEquip'] = function()
 		if E.private.enhanced.character.enable then
-			PaperDollFrame:HookScript("OnShow", InspectEquip.PaperDollFrame_OnShow)
-			PaperDollFrame:HookScript("OnHide", InspectEquip.PaperDollFrame_OnHide)
+			PaperDollFrame:HookScript('OnShow', InspectEquip.PaperDollFrame_OnShow)
+			PaperDollFrame:HookScript('OnHide', InspectEquip.PaperDollFrame_OnHide)
 		end
 	end,
 }
 
 function AC:AddAddon(addon, func)
-	if type(addon) ~= "string" then
-		error(string.format("bad argument #1 to 'AddAddon' (string expected, got %s)", addon ~= nil and type(addon) or "no value"), 2)
-	elseif func and type(func) ~= "function" then
-		error(string.format("bad argument #2 to 'AddAddon' (function expected, got %s)", func ~= nil and type(func) or "no value"), 2)
+	if type(addon) ~= 'string' then
+		error(string.format("bad argument #1 to 'AddAddon' (string expected, got %s)", addon ~= nil and type(addon) or 'no value'), 2)
+	elseif func and type(func) ~= 'function' then
+		error(string.format("bad argument #2 to 'AddAddon' (function expected, got %s)", func ~= nil and type(func) or 'no value'), 2)
 	end
 
 	if not self.initialized then
@@ -253,7 +253,7 @@ function AC:AddAddon(addon, func)
 		end
 
 		tinsert(self.addonQueue, addon)
-		self:RegisterEvent("ADDON_LOADED")
+		self:RegisterEvent('ADDON_LOADED')
 	end
 end
 
@@ -290,7 +290,7 @@ function AC:ADDON_LOADED(_, addonName)
 			tremove(self.addonQueue, i)
 
 			if #self.addonQueue == 0 then
-				self:UnregisterEvent("ADDON_LOADED")
+				self:UnregisterEvent('ADDON_LOADED')
 			end
 
 			break

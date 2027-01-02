@@ -1,8 +1,8 @@
 local E, L, V, P, G = unpack(ElvUI)
-local EE = E:GetModule("ElvUI_Enhanced")
-if EE:IsOff("questSounds") then return end
+local EE = E:GetModule('ElvUI_Enhanced')
+if EE:IsOff('questSounds') then return end
 
-local QS = E:NewModule("Enhanced_QuestSounds", "AceEvent-3.0")
+local QS = E:NewModule('Enhanced_QuestSounds', 'AceEvent-3.0')
 local LSM = E.Libs.LSM
 
 local match = string.match
@@ -14,15 +14,15 @@ local GetQuestLogLeaderBoard = GetQuestLogLeaderBoard
 local GetQuestLogTitle = GetQuestLogTitle
 local PlaySoundFile = PlaySoundFile
 
-LSM:Register("sound", "Quest Complete", [[Sound\Creature\Peon\PeonBuildingComplete1.wav]])
-LSM:Register("sound", "Objective Complete", [[Sound\Interface\AuctionWindowOpen.wav]])
-LSM:Register("sound", "Map Ping", [[Sound\Interface\MapPing.wav]])
+LSM:Register('sound', 'Quest Complete', [[Sound\Creature\Peon\PeonBuildingComplete1.wav]])
+LSM:Register('sound', 'Objective Complete', [[Sound\Interface\AuctionWindowOpen.wav]])
+LSM:Register('sound', 'Map Ping', [[Sound\Interface\MapPing.wav]])
 
 -- what was done at the last look: 1 quest complete, finished objectives and the sum of all counters
 local completed, objectives, progress = {}, {}, {}
 
 function QS:Play(key)
-	local sound = LSM:Fetch("sound", E.db.enhanced.questSounds[key], true)
+	local sound = LSM:Fetch('sound', E.db.enhanced.questSounds[key], true)
 	if sound then
 		PlaySoundFile(sound)
 	end
@@ -42,7 +42,7 @@ function QS:QUEST_LOG_UPDATE()
 					finishedCount = finishedCount + 1
 				end
 
-				total = total + (tonumber(text and match(text, "(%d+)%s*/%s*%d+")) or 0)
+				total = total + (tonumber(text and match(text, '(%d+)%s*/%s*%d+')) or 0)
 			end
 
 			local done = isComplete == 1
@@ -57,18 +57,18 @@ function QS:QUEST_LOG_UPDATE()
 	end
 
 	if questDone then
-		self:Play("complete")
+		self:Play('complete')
 	elseif objectiveDone then
-		self:Play("objective")
+		self:Play('objective')
 	elseif moreProgress then
-		self:Play("progress")
+		self:Play('progress')
 	end
 end
 
 function QS:Initialize()
 	if not E.private.enhanced.questSounds then return end
 
-	self:RegisterEvent("QUEST_LOG_UPDATE")
+	self:RegisterEvent('QUEST_LOG_UPDATE')
 	self.Initialized = true
 end
 

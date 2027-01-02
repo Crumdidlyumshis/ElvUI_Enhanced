@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local M = E:GetModule("Enhanced_Misc")
+local M = E:GetModule('Enhanced_Misc')
 
 local select = select
 local ceil = math.ceil
@@ -46,12 +46,12 @@ end
 
 function M:BuyStackToggle()
 	if E.db.enhanced.general.altBuyMaxStack then
-		if not self:IsHooked("MerchantItemButton_OnModifiedClick") then
-			self:SecureHook("MerchantItemButton_OnModifiedClick")
+		if not self:IsHooked('MerchantItemButton_OnModifiedClick') then
+			self:SecureHook('MerchantItemButton_OnModifiedClick')
 		end
 	else
-		if self:IsHooked("MerchantItemButton_OnModifiedClick") then
-			self:Unhook("MerchantItemButton_OnModifiedClick")
+		if self:IsHooked('MerchantItemButton_OnModifiedClick') then
+			self:Unhook('MerchantItemButton_OnModifiedClick')
 		end
 	end
 end

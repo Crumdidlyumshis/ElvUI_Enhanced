@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local M = E:GetModule("Enhanced_Misc")
+local M = E:GetModule('Enhanced_Misc')
 
 local _G = _G
 local select = select
@@ -9,12 +9,12 @@ local GetNumQuestChoices = GetNumQuestChoices
 local GetQuestItemLink = GetQuestItemLink
 
 local function SelectQuestReward(id)
-	local button = _G["QuestInfoItem"..id]
+	local button = _G['QuestInfoItem'..id]
 
-	if button.type == "choice" then
+	if button.type == 'choice' then
 		if E.private.skins.blizzard.enable and E.private.skins.blizzard.quest then
 			_G[button:GetName()]:SetBackdropBorderColor(1, 0.80, 0.10)
-			_G[button:GetName().."Name"]:SetTextColor(1, 0.80, 0.10)
+			_G[button:GetName()..'Name']:SetTextColor(1, 0.80, 0.10)
 
 			if _G[button:GetName()].backdrop then
 				_G[button:GetName()].backdrop:SetBackdropBorderColor(1, 0.80, 0.10)
@@ -37,7 +37,7 @@ function M:QUEST_COMPLETE()
 	local choiceID, maxPrice = 1, 0
 
 	for i = 1, numItems do
-		link = GetQuestItemLink("choice", i)
+		link = GetQuestItemLink('choice', i)
 
 		if link then
 			sellPrice = select(11, GetItemInfo(link))
@@ -54,8 +54,8 @@ end
 
 function M:ToggleQuestReward()
 	if E.private.enhanced.selectQuestReward then
-		self:RegisterEvent("QUEST_COMPLETE")
+		self:RegisterEvent('QUEST_COMPLETE')
 	else
-		self:UnregisterEvent("QUEST_COMPLETE")
+		self:UnregisterEvent('QUEST_COMPLETE')
 	end
 end

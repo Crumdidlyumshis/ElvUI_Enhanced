@@ -1,8 +1,8 @@
 local E, L, V, P, G = unpack(ElvUI)
-if E:GetModule("ElvUI_Enhanced"):IsStandalone("ElvUI_EnhancedFriendsList") or E:GetModule("ElvUI_Enhanced"):IsOff("friendsList") then return end
+if E:GetModule('ElvUI_Enhanced'):IsStandalone('ElvUI_EnhancedFriendsList') or E:GetModule('ElvUI_Enhanced'):IsOff('friendsList') then return end
 
-local EFL = E:NewModule("EnhancedFriendsList", "AceHook-3.0")
-local LSM = LibStub("LibSharedMedia-3.0", true)
+local EFL = E:NewModule('EnhancedFriendsList', 'AceHook-3.0')
+local LSM = LibStub('LibSharedMedia-3.0', true)
 
 local unpack = unpack
 local format = format
@@ -20,16 +20,16 @@ local StatusIcons = {
 		AFK = FRIENDS_TEXTURE_AFK
 	},
 	Square = {
-		Online = "Interface\\AddOns\\ElvUI_Enhanced\\Media\\Textures\\FriendsList\\Square\\Online",
-		Offline = "Interface\\AddOns\\ElvUI_Enhanced\\Media\\Textures\\FriendsList\\Square\\Offline",
-		DND	= "Interface\\AddOns\\ElvUI_Enhanced\\Media\\Textures\\FriendsList\\Square\\DND",
-		AFK	= "Interface\\AddOns\\ElvUI_Enhanced\\Media\\Textures\\FriendsList\\Square\\AFK"
+		Online = 'Interface\\AddOns\\ElvUI_Enhanced\\Media\\Textures\\FriendsList\\Square\\Online',
+		Offline = 'Interface\\AddOns\\ElvUI_Enhanced\\Media\\Textures\\FriendsList\\Square\\Offline',
+		DND	= 'Interface\\AddOns\\ElvUI_Enhanced\\Media\\Textures\\FriendsList\\Square\\DND',
+		AFK	= 'Interface\\AddOns\\ElvUI_Enhanced\\Media\\Textures\\FriendsList\\Square\\AFK'
 	},
 	D3 = {
-		Online = "Interface\\AddOns\\ElvUI_Enhanced\\Media\\Textures\\FriendsList\\D3\\Online",
-		Offline = "Interface\\AddOns\\ElvUI_Enhanced\\Media\\Textures\\FriendsList\\D3\\Offline",
-		DND = "Interface\\AddOns\\ElvUI_Enhanced\\Media\\Textures\\FriendsList\\D3\\DND",
-		AFK = "Interface\\AddOns\\ElvUI_Enhanced\\Media\\Textures\\FriendsList\\D3\\AFK"
+		Online = 'Interface\\AddOns\\ElvUI_Enhanced\\Media\\Textures\\FriendsList\\D3\\Online',
+		Offline = 'Interface\\AddOns\\ElvUI_Enhanced\\Media\\Textures\\FriendsList\\D3\\Offline',
+		DND = 'Interface\\AddOns\\ElvUI_Enhanced\\Media\\Textures\\FriendsList\\D3\\DND',
+		AFK = 'Interface\\AddOns\\ElvUI_Enhanced\\Media\\Textures\\FriendsList\\D3\\AFK'
 	}
 }
 
@@ -42,7 +42,7 @@ local function GetLevelDiffColorHex(level, offline)
 	if level ~= 0 then
 		return GetColorHex(GetQuestDifficultyColor(level), offline)
 	else
-		return offline and E:RGBToHex(0.49, 0.52, 0.54) or "|cFFFFFFFF"
+		return offline and E:RGBToHex(0.49, 0.52, 0.54) or '|cFFFFFFFF'
 	end
 end
 
@@ -51,7 +51,7 @@ local function GetClassColorHex(class, offline)
 	if color then
 		return GetColorHex(color, offline)
 	else
-		return offline and E:RGBToHex(0.49, 0.52, 0.54) or "|cFFFFFFFF"
+		return offline and E:RGBToHex(0.49, 0.52, 0.54) or '|cFFFFFFFF'
 	end
 end
 
@@ -70,8 +70,8 @@ function EFL:Update()
 		self:Configure_Status(button)
 		self:Configure_IconFrame(button)
 
-		button.name:FontTemplate(LSM:Fetch("font", E.db.enhanceFriendsList.nameFont), E.db.enhanceFriendsList.nameFontSize, E.db.enhanceFriendsList.nameFontOutline)
-		button.info:FontTemplate(LSM:Fetch("font", E.db.enhanceFriendsList.zoneFont), E.db.enhanceFriendsList.zoneFontSize, E.db.enhanceFriendsList.zoneFontOutline)
+		button.name:FontTemplate(LSM:Fetch('font', E.db.enhanceFriendsList.nameFont), E.db.enhanceFriendsList.nameFontSize, E.db.enhanceFriendsList.nameFontOutline)
+		button.info:FontTemplate(LSM:Fetch('font', E.db.enhanceFriendsList.zoneFont), E.db.enhanceFriendsList.zoneFontSize, E.db.enhanceFriendsList.zoneFontOutline)
 	end
 end
 
@@ -79,8 +79,8 @@ end
 function EFL:Update_Status(button)
 	if not E.db.enhanceFriendsList.showStatusIcon then return end
 
-	if button.TYPE == "Online" then
-		button.status:SetTexture(StatusIcons[E.db.enhanceFriendsList.statusIcons][(button.statusType == CHAT_FLAG_DND and "DND" or button.statusType == CHAT_FLAG_AFK and "AFK" or "Online")])
+	if button.TYPE == 'Online' then
+		button.status:SetTexture(StatusIcons[E.db.enhanceFriendsList.statusIcons][(button.statusType == CHAT_FLAG_DND and 'DND' or button.statusType == CHAT_FLAG_AFK and 'AFK' or 'Online')])
 	else
 		button.status:SetTexture(StatusIcons[E.db.enhanceFriendsList.statusIcons].Offline)
 	end
@@ -96,12 +96,12 @@ end
 
 -- Name
 function EFL:Update_Name(button)
-	local isOffline = button.TYPE == "Offline" or false
+	local isOffline = button.TYPE == 'Offline' or false
 
-	local enhancedName = (self.db[button.TYPE].enhancedName and GetClassColorHex(button.class, isOffline)..button.nameText.."|r" or button.nameText)
-	local enhancedLevel = self.db[button.TYPE].level and button.levelText and format(self.db[button.TYPE].levelText and (self.db[button.TYPE].shortLevel and L["SHORT_LEVEL_TEMPLATE"] or L["LEVEL_TEMPLATE"]) or "%s", self.db[button.TYPE].levelColor and GetLevelDiffColorHex(button.levelText, isOffline)..button.levelText.."|r" or button.levelText).." " or ""
-	local enhancedClass = self.db[button.TYPE].classText and button.class or ""
-	button.name:SetText(enhancedName..((enhancedLevel ~= "" or enhancedClass ~= "") and (self.db[button.TYPE].enhancedName and " - " or ", ") or "")..enhancedLevel..enhancedClass)
+	local enhancedName = (self.db[button.TYPE].enhancedName and GetClassColorHex(button.class, isOffline)..button.nameText..'|r' or button.nameText)
+	local enhancedLevel = self.db[button.TYPE].level and button.levelText and format(self.db[button.TYPE].levelText and (self.db[button.TYPE].shortLevel and L["SHORT_LEVEL_TEMPLATE"] or L["LEVEL_TEMPLATE"]) or '%s', self.db[button.TYPE].levelColor and GetLevelDiffColorHex(button.levelText, isOffline)..button.levelText..'|r' or button.levelText)..' ' or ''
+	local enhancedClass = self.db[button.TYPE].classText and button.class or ''
+	button.name:SetText(enhancedName..((enhancedLevel ~= '' or enhancedClass ~= '') and (self.db[button.TYPE].enhancedName and ' - ' or ', ') or '')..enhancedLevel..enhancedClass)
 
 	local nameColor = self.db[button.TYPE].enhancedName and (self.db[button.TYPE].colorizeNameOnly and (isOffline and FRIENDS_GRAY_COLOR or HIGHLIGHT_FONT_COLOR) or HexToRGB(GetClassColorHex(button.class, isOffline))) or (isOffline and FRIENDS_GRAY_COLOR or FRIENDS_WOW_NAME_COLOR)
 	button.name:SetTextColor(nameColor.r, nameColor.g, nameColor.b)
@@ -109,14 +109,14 @@ function EFL:Update_Name(button)
 	local infoText
 	if isOffline then
 		if button.lastSeen then
-			infoText = (self.db[button.TYPE].zoneText and button.area and button.area..(self.db[button.TYPE].lastSeen and " - " or "") or "")..(self.db[button.TYPE].lastSeen and L["Last seen"].." "..FriendsFrame_GetLastOnline(button.lastSeen) or "")
+			infoText = (self.db[button.TYPE].zoneText and button.area and button.area..(self.db[button.TYPE].lastSeen and ' - ' or '') or '')..(self.db[button.TYPE].lastSeen and L["Last seen"]..' '..FriendsFrame_GetLastOnline(button.lastSeen) or '')
 		else
-			infoText = self.db[button.TYPE].zoneText and button.area or ""
+			infoText = self.db[button.TYPE].zoneText and button.area or ''
 		end
 
 		button.info:SetTextColor(0.49, 0.52, 0.54)
 	else
-		infoText = self.db[button.TYPE].zoneText and button.area or ""
+		infoText = self.db[button.TYPE].zoneText and button.area or ''
 
 		local playerZone = GetRealZoneText()
 		if self.db[button.TYPE].enhancedZone then
@@ -145,12 +145,12 @@ function EFL:Update_Name(button)
 
 	button.name:ClearAllPoints()
 	if button.iconFrame:IsShown() then
-		button.name:Point("LEFT", button.iconFrame, "RIGHT", 3, infoText ~= "" and 7 or 0)
+		button.name:Point('LEFT', button.iconFrame, 'RIGHT', 3, infoText ~= '' and 7 or 0)
 	else
 		if E.db.enhanceFriendsList.showStatusIcon then
-			button.name:Point("TOPLEFT", 22, infoText ~= "" and -3 or -10)
+			button.name:Point('TOPLEFT', 22, infoText ~= '' and -3 or -10)
 		else
-			button.name:Point("TOPLEFT", 3, infoText ~= "" and -3 or -10)
+			button.name:Point('TOPLEFT', 3, infoText ~= '' and -3 or -10)
 		end
 	end
 end
@@ -163,11 +163,11 @@ function EFL:Update_IconFrame(button)
 			button.iconFrame:Show()
 
 			button.iconFrame.texture:SetTexCoord(unpack(CLASS_ICON_TCOORDS[classFileName]))
-			button.iconFrame:SetAlpha(button.TYPE == "Online" and 1 or 0.6)
+			button.iconFrame:SetAlpha(button.TYPE == 'Online' and 1 or 0.6)
 
 			if E.db.enhanceFriendsList.Online.classIconStatusColor then
-				if button.TYPE == "Online" then
-					if button.statusType == "" then
+				if button.TYPE == 'Online' then
+					if button.statusType == '' then
 						if E.PixelMode then
 							button.iconFrame:SetBackdropBorderColor(0, 0, 0, 1)
 						else
@@ -186,7 +186,7 @@ function EFL:Update_IconFrame(button)
 					end
 				end
 			else
-				button.iconFrame:SetBackdropBorderColor(unpack(E["media"].bordercolor))
+				button.iconFrame:SetBackdropBorderColor(unpack(E['media'].bordercolor))
 			end
 		else
 			button.iconFrame:Hide()
@@ -199,20 +199,20 @@ end
 function EFL:Configure_IconFrame(button)
 	button.iconFrame:ClearAllPoints()
 	if E.db.enhanceFriendsList.showStatusIcon then
-		button.iconFrame:Point("LEFT", 22, 0)
+		button.iconFrame:Point('LEFT', 22, 0)
 	else
-		button.iconFrame:Point("LEFT", 3, 0)
+		button.iconFrame:Point('LEFT', 3, 0)
 	end
 end
 
 function EFL:Construct_IconFrame(button)
-	button.iconFrame = CreateFrame("Frame", "$parentIconFrame", button)
+	button.iconFrame = CreateFrame('Frame', '$parentIconFrame', button)
 	button.iconFrame:Size(26)
-	button.iconFrame:SetTemplate("Default")
+	button.iconFrame:SetTemplate('Default')
 
 	button.iconFrame.texture = button.iconFrame:CreateTexture()
 	button.iconFrame.texture:SetAllPoints()
-	button.iconFrame.texture:SetTexture("Interface\\WorldStateFrame\\Icons-Classes")
+	button.iconFrame.texture:SetTexture('Interface\\WorldStateFrame\\Icons-Classes')
 	button.iconFrame:Hide()
 end
 
@@ -220,7 +220,7 @@ end
 function EFL:Update_Background(button)
 	if not E.db.enhanceFriendsList.showBackground then return end
 
-	if button.TYPE == "Online" and E.db.enhanceFriendsList.statusBackground then
+	if button.TYPE == 'Online' and E.db.enhanceFriendsList.statusBackground then
 		local r, g, b = 0.3, 1, 0.3
 		if button.statusType == CHAT_FLAG_AFK then
 			r, g, b = 1, 1, 0
@@ -228,14 +228,14 @@ function EFL:Update_Background(button)
 			r, g, b = 1, 0, 0
 		end
 
-		button.backgroundLeft:SetGradientAlpha("Horizontal", r,g,b,0.15, r,g,b,0)
-		button.backgroundRight:SetGradientAlpha("Horizontal", r,g,b,0, r,g,b,0.15)
-	elseif button.TYPE == "Online" then
-		button.backgroundLeft:SetGradientAlpha("Horizontal", 1,0.824,0,0.05, 1,0.824,0,0)
-		button.backgroundRight:SetGradientAlpha("Horizontal", 1,0.824,0,0, 1,0.824,0,0.05)
+		button.backgroundLeft:SetGradientAlpha('Horizontal', r,g,b,0.15, r,g,b,0)
+		button.backgroundRight:SetGradientAlpha('Horizontal', r,g,b,0, r,g,b,0.15)
+	elseif button.TYPE == 'Online' then
+		button.backgroundLeft:SetGradientAlpha('Horizontal', 1,0.824,0,0.05, 1,0.824,0,0)
+		button.backgroundRight:SetGradientAlpha('Horizontal', 1,0.824,0,0, 1,0.824,0,0.05)
 	else
-		button.backgroundLeft:SetGradientAlpha("Horizontal", 0.588,0.588,0.588,0.05, 0.588,0.588,0.588,0)
-		button.backgroundRight:SetGradientAlpha("Horizontal", 0.588,0.588,0.588,0, 0.588,0.588,0.588,0.05)
+		button.backgroundLeft:SetGradientAlpha('Horizontal', 0.588,0.588,0.588,0.05, 0.588,0.588,0.588,0)
+		button.backgroundRight:SetGradientAlpha('Horizontal', 0.588,0.588,0.588,0, 0.588,0.588,0.588,0.05)
 	end
 end
 
@@ -250,19 +250,19 @@ function EFL:Configure_Background(button)
 end
 
 function EFL:Construct_Background(button)
-	button.backgroundLeft = button:CreateTexture(nil, "BACKGROUND")
+	button.backgroundLeft = button:CreateTexture(nil, 'BACKGROUND')
 	button.backgroundLeft:SetWidth(button:GetWidth() / 2)
 	button.backgroundLeft:SetHeight(32)
-	button.backgroundLeft:SetPoint("LEFT", button, "CENTER")
+	button.backgroundLeft:SetPoint('LEFT', button, 'CENTER')
 	button.backgroundLeft:SetTexture(E.media.blankTex)
-	button.backgroundLeft:SetGradientAlpha("Horizontal", 1,0.824,0.0,0.05, 1,0.824,0.0,0)
+	button.backgroundLeft:SetGradientAlpha('Horizontal', 1,0.824,0.0,0.05, 1,0.824,0.0,0)
 
-	button.backgroundRight = button:CreateTexture(nil, "BACKGROUND")
+	button.backgroundRight = button:CreateTexture(nil, 'BACKGROUND')
 	button.backgroundRight:SetWidth(button:GetWidth() / 2)
 	button.backgroundRight:SetHeight(32)
-	button.backgroundRight:SetPoint("RIGHT", button, "CENTER")
+	button.backgroundRight:SetPoint('RIGHT', button, 'CENTER')
 	button.backgroundRight:SetTexture(E.media.blankTex)
-	button.backgroundRight:SetGradientAlpha("Horizontal", 1,0.824,0.0,0, 1,0.824,0.0,0.05)
+	button.backgroundRight:SetGradientAlpha('Horizontal', 1,0.824,0.0,0, 1,0.824,0.0,0.05)
 end
 
 -- Highlight
@@ -270,37 +270,37 @@ function EFL:Update_Highlight(button)
 	button.highlightLeft:SetAlpha(E.db.enhanceFriendsList.showHighlight and 1 or 0)
 	button.highlightRight:SetAlpha(E.db.enhanceFriendsList.showHighlight and 1 or 0)
 
-	if button.TYPE == "Online" then
-		if button.statusType == "" then
-			button.highlightLeft:SetGradientAlpha("Horizontal", 0.243,0.570,1,0.35, 0.243,0.570,1,0)
-			button.highlightRight:SetGradientAlpha("Horizontal", 0.243,0.570,1,0, 0.243,0.570,1,0.35)
+	if button.TYPE == 'Online' then
+		if button.statusType == '' then
+			button.highlightLeft:SetGradientAlpha('Horizontal', 0.243,0.570,1,0.35, 0.243,0.570,1,0)
+			button.highlightRight:SetGradientAlpha('Horizontal', 0.243,0.570,1,0, 0.243,0.570,1,0.35)
 		elseif button.statusType == CHAT_FLAG_AFK then
-			button.highlightLeft:SetGradientAlpha("Horizontal", 1,1,0,0.35, 1,1,0,0)
-			button.highlightRight:SetGradientAlpha("Horizontal", 1,1,0,0, 1,1,0,0.35)
+			button.highlightLeft:SetGradientAlpha('Horizontal', 1,1,0,0.35, 1,1,0,0)
+			button.highlightRight:SetGradientAlpha('Horizontal', 1,1,0,0, 1,1,0,0.35)
 		elseif button.statusType == CHAT_FLAG_DND then
-			button.highlightLeft:SetGradientAlpha("Horizontal", 1,0,0,0.35, 1,0,0,0)
-			button.highlightRight:SetGradientAlpha("Horizontal", 1,0,0,0, 1,0,0,0.35)
+			button.highlightLeft:SetGradientAlpha('Horizontal', 1,0,0,0.35, 1,0,0,0)
+			button.highlightRight:SetGradientAlpha('Horizontal', 1,0,0,0, 1,0,0,0.35)
 		end
 	else
-		button.highlightLeft:SetGradientAlpha("Horizontal", 0.486,0.518,0.541,0.35, 0.486,0.518,0.541,0)
-		button.highlightRight:SetGradientAlpha("Horizontal", 0.486,0.518,0.541,0, 0.486,0.518,0.541,0.35)
+		button.highlightLeft:SetGradientAlpha('Horizontal', 0.486,0.518,0.541,0.35, 0.486,0.518,0.541,0)
+		button.highlightRight:SetGradientAlpha('Horizontal', 0.486,0.518,0.541,0, 0.486,0.518,0.541,0.35)
 	end
 end
 
 function EFL:Construct_Highlight(button)
-	button.highlightLeft = button:CreateTexture(nil, "HIGHLIGHT")
+	button.highlightLeft = button:CreateTexture(nil, 'HIGHLIGHT')
 	button.highlightLeft:SetWidth(button:GetWidth() / 2)
 	button.highlightLeft:SetHeight(32)
-	button.highlightLeft:SetPoint("LEFT", button, "CENTER")
+	button.highlightLeft:SetPoint('LEFT', button, 'CENTER')
 	button.highlightLeft:SetTexture(E.media.blankTex)
-	button.highlightLeft:SetGradientAlpha("Horizontal", 0.243,0.570,1,0.35, 0.243,0.570,1,0)
+	button.highlightLeft:SetGradientAlpha('Horizontal', 0.243,0.570,1,0.35, 0.243,0.570,1,0)
 
-	button.highlightRight = button:CreateTexture(nil, "HIGHLIGHT")
+	button.highlightRight = button:CreateTexture(nil, 'HIGHLIGHT')
 	button.highlightRight:SetWidth(button:GetWidth() / 2)
 	button.highlightRight:SetHeight(32)
-	button.highlightRight:SetPoint("RIGHT", button, "CENTER")
+	button.highlightRight:SetPoint('RIGHT', button, 'CENTER')
 	button.highlightRight:SetTexture(E.media.blankTex)
-	button.highlightRight:SetGradientAlpha("Horizontal", 0.243,0.570,1,0, 0.243,0.570,1,0.35)
+	button.highlightRight:SetGradientAlpha('Horizontal', 0.243,0.570,1,0, 0.243,0.570,1,0.35)
 end
 
 function EFL:GetLocalFriendInfo(name)
@@ -318,7 +318,7 @@ function EFL:EnhanceFriends_SetButton(button)
 		if not name then return end
 
 		button.nameText = name
-		button.TYPE = connected and "Online" or "Offline"
+		button.TYPE = connected and 'Online' or 'Offline'
 		button.statusType = status
 
 		if connected then
@@ -326,7 +326,7 @@ function EFL:EnhanceFriends_SetButton(button)
 				EnhancedFriendsListDB[E.myrealm][name] = {}
 			end
 
-			EnhancedFriendsListDB[E.myrealm][name] = {level, class, area, format("%i", time())}
+			EnhancedFriendsListDB[E.myrealm][name] = {level, class, area, format('%i', time())}
 		else
 			local lastSeen, lastArea
 			level, class, lastArea, lastSeen = self:GetLocalFriendInfo(name)
@@ -347,7 +347,7 @@ function EFL:EnhanceFriends_SetButton(button)
 end
 
 function EFL:FriendsFrameStatusDropDown_Update()
-	local status = (StatusIcons[E.db.enhanceFriendsList.statusIcons][(UnitIsDND("Player") and "DND" or UnitIsAFK("Player") and "AFK" or "Online")])
+	local status = (StatusIcons[E.db.enhanceFriendsList.statusIcons][(UnitIsDND('Player') and 'DND' or UnitIsAFK('Player') and 'AFK' or 'Online')])
 	FriendsFrameStatusDropDownStatus:SetTexture(status)
 end
 
@@ -382,8 +382,8 @@ function EFL:FriendListUpdate()
 
 	self:Update()
 
-	self:SecureHook("FriendsFrameStatusDropDown_Update")
-	self:SecureHook(FriendsFrameFriendsScrollFrame, "buttonFunc", "EnhanceFriends_SetButton")
+	self:SecureHook('FriendsFrameStatusDropDown_Update')
+	self:SecureHook(FriendsFrameFriendsScrollFrame, 'buttonFunc', 'EnhanceFriends_SetButton')
 end
 
 function EFL:Initialize()

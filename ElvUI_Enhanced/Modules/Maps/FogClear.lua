@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local FC = E:NewModule("Enhanced_FogClear", "AceHook-3.0")
+local FC = E:NewModule('Enhanced_FogClear', 'AceHook-3.0')
 
 local _G = _G
 local pairs = pairs
@@ -40,7 +40,7 @@ local function UpdateOverlayTextures(frame, frameName, textureCache, scale, r, g
 		if texName then
 			texName = sub(texName, pathLen)
 
-			if lower(texName) ~= "pixelfix" then
+			if lower(texName) ~= 'pixelfix' then
 				discoveredOverlays[texName] = true
 
 				if not overlayMap[texName] then
@@ -68,7 +68,7 @@ local function UpdateOverlayTextures(frame, frameName, textureCache, scale, r, g
 
 		if neededTextures > numTextures then
 			for j = numTextures + 1, neededTextures do
-				tinsert(textureCache, (frame:CreateTexture(format(frameName, j), "ARTWORK")))
+				tinsert(textureCache, (frame:CreateTexture(format(frameName, j), 'ARTWORK')))
 			end
 
 			numTextures = neededTextures
@@ -116,16 +116,16 @@ local function UpdateOverlayTextures(frame, frameName, textureCache, scale, r, g
 				end
 
 				texture:Size(texturePixelWidth * scale, texturePixelHeight * scale)
-				texture:Point("TOPLEFT", (offsetX + (256 * (k - 1))) * scale, -(offsetY + (256 * (j - 1))) * scale)
+				texture:Point('TOPLEFT', (offsetX + (256 * (k - 1))) * scale, -(offsetY + (256 * (j - 1))) * scale)
 				texture:SetTexCoord(0, texturePixelWidth / textureFileWidth, 0, texturePixelHeight / textureFileHeight)
-				texture:SetTexture(format("%s%d", textureName, ((j - 1) * numTexturesWide) + k))
+				texture:SetTexture(format('%s%d', textureName, ((j - 1) * numTexturesWide) + k))
 
 				if discoveredOverlays[texName] then
-					texture:SetDrawLayer("ARTWORK")
+					texture:SetDrawLayer('ARTWORK')
 					texture:SetVertexColor(1, 1, 1)
 					texture:SetAlpha(1)
 				else
-					texture:SetDrawLayer("BORDER")
+					texture:SetDrawLayer('BORDER')
 					texture:SetVertexColor(r, g, b)
 					texture:SetAlpha(alpha * 1)
 				end
@@ -147,19 +147,19 @@ function FC:UpdateWorldMapOverlays()
 
 	if NUM_WORLDMAP_OVERLAYS > self.NUM_WORLDMAP_OVERLAYS then
 		for i = self.NUM_WORLDMAP_OVERLAYS + 1, NUM_WORLDMAP_OVERLAYS do
-			tinsert(worldMapCache, i, _G[format("WorldMapOverlay%d", i)])
+			tinsert(worldMapCache, i, _G[format('WorldMapOverlay%d', i)])
 		end
 
 		self.NUM_WORLDMAP_OVERLAYS = NUM_WORLDMAP_OVERLAYS
 	end
 
 	local color = E.db.enhanced.map.fogClear.color
-	UpdateOverlayTextures(WorldMapDetailFrame, "WorldMapOverlay%d", worldMapCache, 1, color.r, color.g, color.b, color.a)
+	UpdateOverlayTextures(WorldMapDetailFrame, 'WorldMapOverlay%d', worldMapCache, 1, color.r, color.g, color.b, color.a)
 end
 
 function FC:UpdateFog()
 	if E.db.enhanced.map.fogClear.enable then
-		self:SecureHook("WorldMapFrame_Update", "UpdateWorldMapOverlays")
+		self:SecureHook('WorldMapFrame_Update', 'UpdateWorldMapOverlays')
 
 		twipe(worldMapCache)
 		self.NUM_WORLDMAP_OVERLAYS = 0
@@ -171,8 +171,8 @@ function FC:UpdateFog()
 		self:UnhookAll()
 
 		for i = 1, NUM_WORLDMAP_OVERLAYS do
-			local tex = _G[format("WorldMapOverlay%d", i)]
-			tex:SetDrawLayer("ARTWORK")
+			local tex = _G[format('WorldMapOverlay%d', i)]
+			tex:SetDrawLayer('ARTWORK')
 			tex:SetVertexColor(1, 1, 1)
 			tex:SetAlpha(1)
 		end
@@ -188,8 +188,8 @@ function FC:UpdateFog()
 end
 
 function FC:Initialize()
-	local _, _, _, enabled, _, reason = GetAddOnInfo("Mapster")
-	if reason ~= "MISSED" and enabled then return end
+	local _, _, _, enabled, _, reason = GetAddOnInfo('Mapster')
+	if reason ~= 'MISSED' and enabled then return end
 
 	if not E.db.enhanced.map.fogClear.enable then return end
 
