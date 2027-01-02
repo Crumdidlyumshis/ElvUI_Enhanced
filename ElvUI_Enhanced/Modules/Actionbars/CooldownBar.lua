@@ -4,6 +4,7 @@ if EE:IsOff("cooldownBar") then return end
 
 local CB = E:NewModule("Enhanced_CooldownBar", "AceEvent-3.0")
 
+local _G = _G
 local pairs, wipe = pairs, wipe
 local abs, min = math.abs, math.min
 local format, match = string.format, string.match
@@ -34,7 +35,6 @@ local SendChatMessage = SendChatMessage
 
 local BOOKTYPE_SPELL, BOOKTYPE_PET = BOOKTYPE_SPELL, BOOKTYPE_PET
 local GameTooltip = GameTooltip
-local GameTooltip_SetDefaultAnchor = GameTooltip_SetDefaultAnchor
 
 local spells, petSpells = {}, {} -- name = index in the spellbook
 local pool, active, icons, seen = {}, {}, {}, {}
@@ -155,7 +155,7 @@ local function Icon_OnEnter(self)
 	if not db.tooltips then return end
 
 	if db.tooltipAnchor == "DEFAULT" then -- where ElvUI shows the others
-		GameTooltip_SetDefaultAnchor(GameTooltip, self)
+		_G.GameTooltip_SetDefaultAnchor(GameTooltip, self) -- not a local, ElvUI hooks it after this file is loaded
 		if not GameTooltip:IsOwned(self) then return end -- hidden by its visibility options
 	else
 		GameTooltip:SetOwner(self, db.tooltipAnchor)
