@@ -151,7 +151,7 @@ local STAT_RESILIENCE = STAT_RESILIENCE
 -- GLOBALS: PaperDollFrame, PaperDollSidebarTab1, PaperDollSidebarTabs, PaperDollStatTooltip, PaperDollTitlesPane, PersonalGearScore, PetAttributesFrame, PetExpBar_Update
 -- GLOBALS: PetLevelText, PetModelFrame, PetModelFrameRotateLeftButton, PetNameText, PetPaperDollCloseButton, PetPaperDollCompanionPane, PetPaperDollFrame, PetPaperDollFrameExpBar
 -- GLOBALS: PetPaperDollFramePetFrame, PetPaperDollFrame_Update, PetPaperDollFrame_UpdateCompanionCooldowns, PetPaperDollFrame_UpdateTabs, PetResistanceFrame, PlayerTitleFrame
--- GLOBALS: PlayerTitlePickerFrame, SetButtonPulse, SetCVar, StaticPopup_Hide, UIFrameFadeIn, UIFrameFadeOut, hooksecurefunc, table
+-- GLOBALS: PlayerTitlePickerFrame, SetButtonPulse, SetCVar, StaticPopup_Hide, UIFrameFadeIn, UIFrameFadeOut, UIFrameFadeRemoveFrame, hooksecurefunc, table
 -- GLOBALS: EQUIPSET_EQUIP, SAVE
 
 local backgrounds = [[Interface\AddOns\ElvUI_Enhanced\Media\Textures\backgrounds\]]
@@ -546,6 +546,8 @@ function CF:CharacterFrame_Expand(sizeOnly)
 		CharacterStatsPane:Hide()
 		PaperDollFrame.currentSideBar:Show()
 	else
+		UIFrameFadeRemoveFrame(CharacterStatsPane) -- could still be fading out from opening another sidebar
+		CharacterStatsPane:SetAlpha(1)
 		CharacterStatsPane:Show()
 	end
 
@@ -1334,6 +1336,7 @@ function CF:PaperDollFrame_SetSidebar(button, index)
 
 					_G[PAPERDOLL_SIDEBARS[i].frame].fadeInfo.finishedFunc = function()
 						_G[PAPERDOLL_SIDEBARS[i].frame]:Hide()
+						_G[PAPERDOLL_SIDEBARS[i].frame]:SetAlpha(1)
 					end
 				else
 					_G[PAPERDOLL_SIDEBARS[i].frame]:Hide()
