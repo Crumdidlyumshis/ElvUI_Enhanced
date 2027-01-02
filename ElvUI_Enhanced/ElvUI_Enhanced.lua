@@ -4,7 +4,7 @@ local EP = E.Libs.EP
 
 local addonName = ...
 
-local format = string.format
+local format, strmatch = string.format, string.match
 
 local function gsPopupShow()
 	local url = "https://www.wowinterface.com/downloads/getfile.php?id=12245&aid=47105"
@@ -258,6 +258,13 @@ function EE:IsOff(...)
 end
 
 function EE:IsOffInProfile(...)
+	local enhanced = E.private and E.private.enhanced
+	local switches = type(enhanced) == "table" and enhanced.switches
+	local path = table.concat({...}, ".")
+	if switches and switches[path] ~= nil then
+		return not switches[path]
+	end
+
 	return IsOff(E.db, ...)
 end
 
@@ -297,6 +304,50 @@ if not IsOff(E.global, "accountWide") and E.private then
 	E.private.enhanced = E.global.enhanced.private or {}
 end
 
+-- features of the profile which are turned on for each character, or for the account with the setting below
+EE.ProfileSwitches = {
+	"blizzard.dressUpFrame.enable", "blizzard.errorFrame.enable", "blizzard.takeAllMail",
+	"character.animations", "character.characterBackground", "character.companionBackground", "character.inspectBackground", "character.petBackground",
+	"chat.dpsLinks",
+	"equipment.enable",
+	"general.alreadyKnown", "general.altBuyMaxStack", "general.declineduel", "general.pvpAutoRelease", "general.showQuestLevel", "general.trainAllSkills", "general.undressButton",
+	"map.fogClear.enable",
+	"minimap.hideincombat", "minimap.location",
+	"nameplates.chatBubbles", "nameplates.classCache", "nameplates.rememberTitles",
+	"timerTracker.enable",
+	"tooltip.progressInfo.enable", "tooltip.tooltipIcon.enable",
+	"unitframe.detachPortrait.player.enable", "unitframe.detachPortrait.target.enable", "unitframe.portraitHDModelFix.enable", "unitframe.units.target.classicon.enable",
+	"watchframe.color", "watchframe.enable", "watchframe.level", "watchframe.retail"
+}
+
+local function GetSwitch(path)
+	local parent, name = E.db.enhanced, path
+	for key, rest in function() return strmatch(name, "^([^.]+)%.(.+)$") end do
+		parent, name = parent[key], rest
+	end
+
+	return parent, name
+end
+
+function EE:SaveSwitches(onlyMissing)
+	local switches = E.private.enhanced.switches
+	for _, path in ipairs(self.ProfileSwitches) do
+		if not onlyMissing or switches[path] == nil then
+			local parent, name = GetSwitch(path)
+			switches[path] = parent[name] and true or false
+		end
+	end
+end
+
+function EE:LoadSwitches()
+	self:SaveSwitches(true) -- starts with the ones of the profile
+
+	for path, value in pairs(E.private.enhanced.switches) do
+		local parent, name = GetSwitch(path)
+		parent[name] = value
+	end
+end
+
 -- uses the settings of the account in place of the ones of the character, which are kept
 local character
 function EE:UpdateAccountWide()
@@ -304,6 +355,7 @@ function EE:UpdateAccountWide()
 
 	if E.global.enhanced.accountWide then
 		if E.private.enhanced ~= shared then
+			self:SaveSwitches(true)
 			character = {profile = E.private, enhanced = E.private.enhanced}
 			E.private.enhanced = shared
 		end
@@ -328,6 +380,7 @@ function EE:SetAccountWide(value)
 
 	E.global.enhanced.accountWide = value
 	self:UpdateAccountWide()
+	self:LoadSwitches()
 end
 
 -- the game finds new files only after a restart, not after a reload
@@ -380,6 +433,8 @@ function EE:Initialize()
 	E.charSettings.RegisterCallback(self, "OnProfileShutdown", "RestoreCharacter")
 
 	self:DBConversions()
+	self:LoadSwitches()
+	hooksecurefunc(E, "UpdateDB", function() self:LoadSwitches() end) -- another profile
 
 	EP:RegisterPlugin(addonName, self.GetOptions)
 

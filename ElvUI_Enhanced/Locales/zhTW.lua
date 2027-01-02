@@ -158,6 +158,9 @@ L["PvP"] = true
 L["Raid"] = "團隊"
 L["Color quests by difficulty and progress in the Quest Tracker."] = true
 L["Colorize Quests"] = true
+L["All Objectives"] = "所有目標"
+L["Retail Style"] = "正式服風格"
+L["Shows quests and achievements in sections of their own, which can be collapsed, with quests on top."] = "將任務和成就顯示在各自可摺疊的區塊中，任務在上方。"
 L["Display quest levels at Quest Tracker."] = true
 
 --

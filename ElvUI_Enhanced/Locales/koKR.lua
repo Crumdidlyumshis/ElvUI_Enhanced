@@ -158,6 +158,9 @@ L["Party"] = true
 L["Raid"] = true
 L["Color quests by difficulty and progress in the Quest Tracker."] = true
 L["Colorize Quests"] = true
+L["All Objectives"] = "모든 목표"
+L["Retail Style"] = "리테일 스타일"
+L["Shows quests and achievements in sections of their own, which can be collapsed, with quests on top."] = "퀘스트와 업적을 접을 수 있는 별도의 구역으로 표시하며, 퀘스트가 위에 표시됩니다."
 L["Display quest levels at Quest Tracker."] = true
 
 --

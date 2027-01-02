@@ -158,6 +158,9 @@ L["Party"] = "Groupe"
 L["Raid"] = "Raid"
 L["Color quests by difficulty and progress in the Quest Tracker."] = true
 L["Colorize Quests"] = true
+L["All Objectives"] = "Tous les objectifs"
+L["Retail Style"] = "Style retail"
+L["Shows quests and achievements in sections of their own, which can be collapsed, with quests on top."] = "Affiche les quêtes et les hauts faits dans leurs propres sections, qui peuvent être réduites, avec les quêtes en haut."
 L["Display quest levels at Quest Tracker."] = true
 
 --

@@ -166,6 +166,9 @@ L["Party"] = "小队"
 L["Raid"] = "团队"
 L["Color quests by difficulty and progress in the Quest Tracker."] = true
 L["Colorize Quests"] = true
+L["All Objectives"] = "所有目标"
+L["Retail Style"] = "正式服风格"
+L["Shows quests and achievements in sections of their own, which can be collapsed, with quests on top."] = "将任务和成就显示在各自可折叠的分区中，任务在上方。"
 L["Display quest levels at Quest Tracker."] = true
 
 --

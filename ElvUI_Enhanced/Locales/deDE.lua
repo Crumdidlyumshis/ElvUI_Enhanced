@@ -158,6 +158,9 @@ L["PvP"] = "PvP"
 L["Raid"] = "Schlachtzug"
 L["Color quests by difficulty and progress in the Quest Tracker."] = true
 L["Colorize Quests"] = true
+L["All Objectives"] = "Alle Ziele"
+L["Retail Style"] = "Retail-Stil"
+L["Shows quests and achievements in sections of their own, which can be collapsed, with quests on top."] = "Zeigt Quests und Erfolge in eigenen Abschnitten, die sich einklappen lassen, mit den Quests oben."
 L["Display quest levels at Quest Tracker."] = true
 
 --

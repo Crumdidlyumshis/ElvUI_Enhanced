@@ -158,6 +158,9 @@ L["PvP"] = "PvP"
 L["Raid"] = "Рейд"
 L["Color quests by difficulty and progress in the Quest Tracker."] = "Окрашивать задания в списке отслеживания в зависимости от сложности и прогресса."
 L["Colorize Quests"] = "Окрашивать задания"
+L["All Objectives"] = "Все цели"
+L["Retail Style"] = "Стиль Retail"
+L["Shows quests and achievements in sections of their own, which can be collapsed, with quests on top."] = "Показывает задания и достижения в отдельных разделах, которые можно свернуть, задания сверху."
 L["Display quest levels at Quest Tracker."] = "Отображать уровни заданий в списке отслеживания заданий."
 
 --

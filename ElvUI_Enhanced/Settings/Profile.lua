@@ -284,6 +284,7 @@ P.enhanced = {
 		enable = false,
 		level = false,
 		color = false,
+		retail = false,
 		city = "COLLAPSED",
 		pvp = "HIDDEN",
 		arena = "HIDDEN",

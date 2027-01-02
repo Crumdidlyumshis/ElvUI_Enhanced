@@ -16,6 +16,7 @@ V.enhanced = {
 	questSounds = false,
 	selectQuestReward = false,
 	swingBar = false,
+	switches = {}, -- the ones of the profile, see EE.ProfileSwitches
 	trackingIcons = false,
 	visualProcs = false,
 	actionbar = {

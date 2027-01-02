@@ -386,7 +386,9 @@ local function QuestOptions()
 	tracker.args.level = ACH:Toggle(L["Show Quest Level"], L["Display quest levels at Quest Tracker."], 1, nil, nil, nil, nil, function(_, value) E.db.enhanced.watchframe.level = value WF:QuestLevelToggle() end)
 	tracker.args.color = ACH:Toggle(L["Colorize Quests"], L["Color quests by difficulty and progress in the Quest Tracker."], 2, nil, nil, nil, nil, function(_, value) E.db.enhanced.watchframe.color = value WF:QuestColorToggle() end)
 
-	local visibility = InlineGroup(L["Visibility State"], 3, nil, function(info, value) E.db.enhanced.watchframe[info[#info]] = value WF:ChangeState() end, function() return not E.db.enhanced.watchframe.enable end)
+	tracker.args.retail = ACH:Toggle(L["Retail Style"], L["Shows quests and achievements in sections of their own, which can be collapsed, with quests on top."], 3, nil, nil, nil, nil, function(_, value) E.db.enhanced.watchframe.retail = value WF:RetailStyleToggle() end)
+
+	local visibility = InlineGroup(L["Visibility State"], 4, nil, function(info, value) E.db.enhanced.watchframe[info[#info]] = value WF:ChangeState() end, function() return not E.db.enhanced.watchframe.enable end)
 	tracker.args.settings = visibility
 	visibility.args.enable = ACH:Toggle(ENABLE, nil, 1, nil, nil, "full", nil, function(_, value) E.db.enhanced.watchframe.enable = value WF:UpdateSettings() end, false)
 	visibility.args.city = ACH:Select(L["City (Resting)"], nil, 2, states)
@@ -998,6 +1000,7 @@ local whatsNew = {
 	{"maps", "minimapButtons", "layout", "strata"},
 	{"maps", "minimapButtons", "layout", "visibility"},
 	{"quests", "questSounds"},
+	{"quests", "watchframe", "retail"},
 	{"social", "friendsList", "statusBackground"},
 	{"social", "friendsList", "showHighlight"},
 	{"actionbars", "cooldownBar"},
@@ -1019,6 +1022,23 @@ local function MarkNewOptions(options)
 
 		if option then
 			option.name = E.NewSign..option.name
+		end
+	end
+end
+
+-- keeps the switches of the profile for this character or the account, after any of the options is changed
+local function SaveAfterSet(group)
+	for _, option in pairs(group.args) do
+		local set = option.set
+		if type(set) == "function" then
+			option.set = function(...)
+				set(...)
+				EE:SaveSwitches()
+			end
+		end
+
+		if option.args then
+			SaveAfterSet(option)
 		end
 	end
 end
@@ -1049,5 +1069,6 @@ function EE:GetOptions()
 	options.args.misc = MiscOptions()
 	options.args.information = InformationOptions()
 
+	SaveAfterSet(options)
 	MarkNewOptions(options)
 end

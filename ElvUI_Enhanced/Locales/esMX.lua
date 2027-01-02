@@ -158,6 +158,9 @@ L["Party"] = "Grupo"
 L["Raid"] = "Banda"
 L["Color quests by difficulty and progress in the Quest Tracker."] = "Colorea las misiones por dificultad y progreso en el Rastreador de Misiones."
 L["Colorize Quests"] = "Colorear Misiones"
+L["All Objectives"] = "Todos los objetivos"
+L["Retail Style"] = "Estilo retail"
+L["Shows quests and achievements in sections of their own, which can be collapsed, with quests on top."] = "Muestra las misiones y los logros en secciones propias que se pueden contraer, con las misiones arriba."
 L["Display quest levels at Quest Tracker."] = "Muestra los niveles de las misiones en el Rastreador de Misiones."
 
 --
