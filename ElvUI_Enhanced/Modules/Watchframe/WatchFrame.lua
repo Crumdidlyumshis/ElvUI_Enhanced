@@ -20,15 +20,20 @@ local wipe = wipe
 local WatchFrame = _G.WatchFrame
 local WATCHFRAME_LINKBUTTONS = _G.WATCHFRAME_LINKBUTTONS
 
+-- only when something changes, using the quest items can taint after we call these
 local statedriver = {
 	['NONE'] = function()
-		WatchFrame.userCollapsed = false
-		WatchFrame_Expand(WatchFrame)
+		if WatchFrame.userCollapsed then
+			WatchFrame.userCollapsed = false
+			WatchFrame_Expand(WatchFrame)
+		end
 		WatchFrame:Show()
 	end,
 	['COLLAPSED'] = function()
-		WatchFrame.userCollapsed = true
-		WatchFrame_Collapse(WatchFrame)
+		if not (WatchFrame.userCollapsed and WatchFrame.collapsed) then
+			WatchFrame.userCollapsed = true
+			WatchFrame_Collapse(WatchFrame)
+		end
 		WatchFrame:Show()
 	end,
 	['HIDDEN'] = function()
@@ -411,7 +416,10 @@ function WF:QuestLevelToggle()
 	elseif WF:IsHooked('WatchFrame_Update') then
 		WF:Unhook('WatchFrame_Update')
 	end
-	WatchFrame_Update()
+
+	if WF.Initialized then -- the client does it on login
+		WatchFrame_Update()
+	end
 end
 
 function WF:QuestColorToggle()
@@ -443,6 +451,8 @@ function WF:Initialize()
 	if WF.db.level or WF.db.color or WF.db.retail then
 		WF:QuestLevelToggle()
 	end
+
+	WF.Initialized = true
 end
 
 E:RegisterModule(WF:GetName())
