@@ -2006,7 +2006,7 @@ do -- CharacterFrame
 	titlePane.scrollBar = CreateFrame('Slider', '$parentScrollBar', titlePane, 'HybridScrollBarTemplate')
 	titlePane.scrollBar:Point('TOPLEFT', titlePane, 'TOPRIGHT', 3, -19)
 	titlePane.scrollBar:Point('BOTTOMLEFT', titlePane, 'BOTTOMRIGHT', 3, 17)
-	S:HandleScrollBar(titlePane.scrollBar)
+	S:HandleTrimScrollBar(titlePane.scrollBar, true)
 
 	CreateSmoothScrollAnimation(titlePane.scrollBar, true)
 
@@ -2047,7 +2047,7 @@ do -- CharacterFrame
 	statsPane.scrollBar = CharacterStatsPaneScrollBar
 	CharacterStatsPaneScrollBar:Point('TOPLEFT', CharacterStatsPane, 'TOPRIGHT', 3, -19)
 	CharacterStatsPaneScrollBar:Point('BOTTOMLEFT', CharacterStatsPane, 'BOTTOMRIGHT', 3, 17)
-	S:HandleScrollBar(CharacterStatsPaneScrollBar)
+	S:HandleTrimScrollBar(CharacterStatsPaneScrollBar, true)
 
 	CharacterStatsPaneScrollBar.scrollStep = 50
 	CharacterStatsPane.scrollBarHideable = 1
@@ -2173,7 +2173,7 @@ do -- CharacterFrame
 	equipmentManagerPane.scrollBar = CreateFrame('Slider', '$parentScrollBar', equipmentManagerPane, 'HybridScrollBarTemplate')
 	equipmentManagerPane.scrollBar:Point('TOPLEFT', equipmentManagerPane, 'TOPRIGHT', 3, -19)
 	equipmentManagerPane.scrollBar:Point('BOTTOMLEFT', equipmentManagerPane, 'BOTTOMRIGHT', 3, 17)
-	S:HandleScrollBar(equipmentManagerPane.scrollBar)
+	S:HandleTrimScrollBar(equipmentManagerPane.scrollBar, true)
 
 	CreateSmoothScrollAnimation(equipmentManagerPane.scrollBar, true)
 
@@ -2499,7 +2499,7 @@ do -- CompanionFrame
 	companionPane.scrollBar = CreateFrame('Slider', '$parentScrollBar', companionPane, 'HybridScrollBarTemplate')
 	companionPane.scrollBar:Point('TOPLEFT', companionPane, 'TOPRIGHT', 3, -19)
 	companionPane.scrollBar:Point('BOTTOMLEFT', companionPane, 'BOTTOMRIGHT', 3, 17)
-	S:HandleScrollBar(companionPane.scrollBar)
+	S:HandleTrimScrollBar(companionPane.scrollBar, true)
 
 	CreateSmoothScrollAnimation(companionPane.scrollBar, true)
 
