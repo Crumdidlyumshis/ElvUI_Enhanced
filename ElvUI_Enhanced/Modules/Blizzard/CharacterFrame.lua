@@ -7,7 +7,7 @@ local LSM = E.Libs.LSM
 local LC = E.Libs.Compat
 
 local _G = _G
-local select, next, ipairs, pairs, tonumber, getmetatable = select, next, ipairs, pairs, tonumber, getmetatable
+local next, ipairs, pairs, tonumber, getmetatable = next, ipairs, pairs, tonumber, getmetatable
 local abs, floor, max, min = math.abs, math.floor, math.max, math.min
 local find, format, gmatch, lower, sub, trim = string.find, string.format, string.gmatch, string.lower, string.sub, string.trim
 local tconcat, tinsert, tremove, sort, wipe = table.concat, table.insert, table.remove, table.sort, table.wipe
@@ -1833,65 +1833,6 @@ function CF:UpdateCompanionModelFrame()
 	end
 end
 
-local function SetScrollValue(self, value)
-	if self.scrollBar.anim:IsPlaying() then
-		self.scrollBar.anim:Stop()
-	end
-	self.scrollBar.anim.progress:SetChange(value)
-	self.scrollBar.anim:Play()
-end
-
-local function Animation_OnMouseWheel(self, delta, stepSize)
-	if not self.scrollBar:IsVisible() then return end
-
-	self.times = self.times + 1
-
-	if self.direction ~= delta then
-		self.direction = delta
-		self.times = 1
-	end
-
-	local minVal, maxVal = 0, self.range
-	stepSize = stepSize or self.stepSize or self.buttonHeight or self.scrollBar.scrollStep
-
-	if delta == 1 then
-		SetScrollValue(self, max(minVal, self.scrollBar:GetValue() - (stepSize * self.times)))
-	else
-		SetScrollValue(self, min(maxVal, self.scrollBar:GetValue() + (stepSize * self.times)))
-	end
-end
-
-local function CreateSmoothScrollAnimation(scrollBar, hybridScroll)
-	if not E.db.enhanced.character.animations then return end
-
-	local scrollFrame = scrollBar:GetParent()
-	scrollFrame.times = 0
-	scrollFrame.direction = -1
-
-	scrollBar.anim = CreateAnimationGroup(scrollBar)
-	scrollBar.anim.progress = scrollBar.anim:CreateAnimation('Progress')
-	scrollBar.anim.progress:SetSmoothing('Out')
-	scrollBar.anim.progress:SetDuration(0.5)
-
-	scrollBar.anim.progress:SetScript('OnPlay', function(self)
-		if (self:GetChange() >= self.Parent:GetParent().range) or (self:GetChange() <= 0) then
-			self.Parent:GetParent().times = self.Parent:GetParent().times - 1
-		end
-	end)
-
-	scrollBar.anim.progress:SetScript('OnFinished', function(self)
-		self.Parent:GetParent().times = 0
-	end)
-
-	scrollFrame:SetScript('OnMouseWheel', Animation_OnMouseWheel)
-
-	if not hybridScroll then
-		scrollFrame:HookScript('OnScrollRangeChanged', function(self)
-			self.range = select(2, self.scrollBar:GetMinMaxValues())
-		end)
-	end
-end
-
 function CF:Initialize()
 	if not E.private.enhanced.character.enable or not E.private.skins.blizzard.enable or not E.private.skins.blizzard.character or E:IsHDPatch() then return end
 
@@ -2011,8 +1952,6 @@ do -- CharacterFrame
 	titlePane.scrollBar:Point('BOTTOMLEFT', titlePane, 'BOTTOMRIGHT', 3, 17)
 	S:HandleTrimScrollBar(titlePane.scrollBar, true)
 
-	CreateSmoothScrollAnimation(titlePane.scrollBar, true)
-
 	titlePane:SetScript('OnShow', function(self)
 		CF:PaperDollTitlesPane_Update()
 	end)
@@ -2050,7 +1989,6 @@ do -- CharacterFrame
 	statsPane.scrollBar = CharacterStatsPaneScrollBar
 	CharacterStatsPaneScrollBar:Point('TOPLEFT', CharacterStatsPane, 'TOPRIGHT', 3, -19)
 	CharacterStatsPaneScrollBar:Point('BOTTOMLEFT', CharacterStatsPane, 'BOTTOMRIGHT', 3, 17)
-	S:HandleTrimScrollBar(CharacterStatsPaneScrollBar, true)
 
 	CharacterStatsPaneScrollBar.scrollStep = 50
 	CharacterStatsPane.scrollBarHideable = 1
@@ -2079,7 +2017,7 @@ do -- CharacterFrame
 		PlaySound('UChatScrollButton')
 	end)
 
-	CreateSmoothScrollAnimation(CharacterStatsPaneScrollBar)
+	S:HandleTrimScrollBar(CharacterStatsPaneScrollBar, true)
 
 	local statsPaneScrollChild = CreateFrame('Frame', 'CharacterStatsPaneScrollChild', statsPane)
 	statsPaneScrollChild:Size(169, 0)
@@ -2177,8 +2115,6 @@ do -- CharacterFrame
 	equipmentManagerPane.scrollBar:Point('TOPLEFT', equipmentManagerPane, 'TOPRIGHT', 3, -19)
 	equipmentManagerPane.scrollBar:Point('BOTTOMLEFT', equipmentManagerPane, 'BOTTOMRIGHT', 3, 17)
 	S:HandleTrimScrollBar(equipmentManagerPane.scrollBar, true)
-
-	CreateSmoothScrollAnimation(equipmentManagerPane.scrollBar, true)
 
 	equipmentManagerPane.scrollBar.Show = function(self)
 		equipmentManagerPane.EquipSet:Width(83)
@@ -2503,8 +2439,6 @@ do -- CompanionFrame
 	companionPane.scrollBar:Point('TOPLEFT', companionPane, 'TOPRIGHT', 3, -19)
 	companionPane.scrollBar:Point('BOTTOMLEFT', companionPane, 'BOTTOMRIGHT', 3, 17)
 	S:HandleTrimScrollBar(companionPane.scrollBar, true)
-
-	CreateSmoothScrollAnimation(companionPane.scrollBar, true)
 
 	companionPane.scrollBar.Show = function(self)
 		companionPane:Width(169)

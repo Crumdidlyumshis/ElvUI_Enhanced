@@ -53,6 +53,8 @@ L["Inspect Background"] = "观察界面背景"
 L["Paperdoll Backgrounds"] = "纸娃娃系统背景"
 L["Pet Background"] = "宠物界面背景"
 L["Smooth Animations"] = "平滑动画"
+L["Smooth Scrolling"] = true
+L["Lists and pages glide when you use the mouse wheel. Lists that only show whole rows, like the auction house, stay as they are."] = true
 
 -- Equipment
 L["Damaged Only"] = "仅显示受损"

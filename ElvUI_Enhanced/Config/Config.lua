@@ -951,6 +951,11 @@ local function BlizzardOptions()
 		end, function() return levelDisabled() or E.db.enhanced.levelUp.classColor end)
 	end
 
+	-- Smooth Scrolling
+	local scrolling = Section(L["Smooth Scrolling"], 10, L["Lists and pages glide when you use the mouse wheel. Lists that only show whole rows, like the auction house, stay as they are."])
+	page.args.smoothScrolling = scrolling
+	scrolling.args.smoothScrolling = ACH:Toggle(ENABLE, nil, 1, nil, nil, 'full', function() return E.private.enhanced.smoothScrolling end, function(_, value) E.private.enhanced.smoothScrolling = value ReloadPrivate() end)
+
 	return page
 end
 
