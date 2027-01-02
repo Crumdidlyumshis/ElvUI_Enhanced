@@ -30,7 +30,9 @@ local SendChatMessage = SendChatMessage
 local CLASS_ICON_TCOORDS = CLASS_ICON_TCOORDS
 local CLASS_ICONS = [[Interface\Glues\CharacterCreate\UI-CharacterCreate-Classes]]
 local TOAST_ICONS = [[Interface\FriendsFrame\UI-Toast-ToastIcons]]
-local MAX_LINE_WIDTH = BN_TOAST_MAX_LINE_WIDTH or 196
+local ICON_SIZE, ICON_SPACING = 34, 8
+local TEXT_OFFSET = ICON_SIZE + ICON_SPACING * 2
+local MAX_LINE_WIDTH = (BN_TOAST_MAX_LINE_WIDTH or 196) - (TEXT_OFFSET - 44) -- the text of the game starts at 44
 local BREATH_TIME = 2.4
 local RAINBOW_TIME, RAINBOW_PIECE = 4, 6
 local SHINES, SHINE_TIME, SHINE_LENGTH = 2, 1.2, 190
@@ -695,6 +697,12 @@ function FT:Initialize()
 	self:RegisterEvent("FRIENDLIST_UPDATE", "UpdateInfo")
 	self:RegisterEvent("GUILD_ROSTER_UPDATE", "UpdateInfo")
 	ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", ChatFilter)
+
+	-- the game leaves no space between the icon and the text
+	_G.BNToastFrameIconTexture:Size(ICON_SIZE)
+	_G.BNToastFrameIconTexture:Point("LEFT", ICON_SPACING, 0)
+	_G.BNToastFrameTopLine:Point("TOPLEFT", TEXT_OFFSET, -10)
+	_G.BNToastFrameDoubleLine:Point("TOPLEFT", TEXT_OFFSET, 0)
 
 	_G.BNToastFrameClickFrame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	_G.BNToastFrameClickFrame:SetScript("OnClick", OnClick)
