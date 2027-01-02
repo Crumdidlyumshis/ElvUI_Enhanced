@@ -1016,9 +1016,12 @@ local whatsNew = {
 	{'social', 'friendsList', 'statusBackground'},
 	{'social', 'friendsList', 'showHighlight'},
 	{'actionbars', 'cooldownBar'},
+	{'actionbars', 'cooldownBar', 'tooltipAnchor'},
+	{'actionbars', 'cooldownBar', 'test'},
 	{'actionbars', 'microBar'},
 	{'tooltip', 'mouseoverAuras'},
 	{'blizzard', 'movableFrames'},
+	{'blizzard', 'smoothScrolling'},
 	{'blizzard', 'levelUp'},
 	{'maps', 'trackingIcons'},
 	{'unitframes', 'dragonOverlay'}
